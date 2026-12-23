@@ -56,11 +56,28 @@ to an art component:
 - Adventurers' Guild: its own 2D view, with the quest board in place of workers and
   inventory.
 - The registry must name a view for every building except the Market. A missing entry
-  fails `vue-tsc`, so no building renders blank.
+  fails `vue-tsc`, so no building renders blank. The 2D views load with the app, so they
+  also open after the server has stopped.
 
 All of these read one view-model from `src/modules/environment-view/`. The composable in
 `useEnvironmentView.ts` makes it reactive through the per-tick heartbeat. None of them
 mutate game state.
+
+### City camera
+
+The controls work while the pointer is over the 3D city:
+
+| Input | Effect |
+|---|---|
+| Mouse wheel | Zoom |
+| Left button drag, or one-finger drag | Move the map |
+| Pointer within 50 px of an edge | Move that way |
+| `W` `A` `S` `D`, or the arrow keys | Move the map |
+| `Q` and `E` | Rotate |
+
+The camera stops before the edge of the map. A white ring follows the mouse and widens
+around a game building. A click on a building does nothing yet. Smoke, walkers, water and
+the ring's pulse stop when the system asks for reduced motion.
 
 ### Market panel
 

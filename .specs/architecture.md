@@ -26,6 +26,10 @@ The application is a client-only SPA.
 - `components/Button.vue`: small reusable button primitive
 - `components/left-menu/BuildingsList.vue`: building selector sidebar
 - `components/adventurers/AdventurerRoster.vue`: the roster — every adventurer's location, current action, progress, claimed quest and carried goods. Read-only, and deliberately outside `environment-registry.ts`, which is keyed by `BuildingID`
+- `components/environment/views/CityGlobalView3D.vue`: the 3D city, lazy-loaded so `three` stays out of the initial bundle. It reads the shared `CityView` and nothing else from the game
+- `components/environment/views/city/*.vue`: the parts of the 3D city that touch `three`: camera, light, land, water, houses, nature, townsfolk, smoke and the cursor ring
+- `components/environment/views/city/*.ts`: the plain, tested half: the grid and town layout, the shore, the camera math, the walkers' routes and the palette
+- `components/environment/views/city/kit/`: builds every shape in the city as plain arrays, which `KitMesh.vue` and `KitInstances.vue` draw
 
 ### Game domain layer
 

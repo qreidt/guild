@@ -1,12 +1,21 @@
-import { defineAsyncComponent, type Component } from "vue";
+import type { Component } from "vue";
 import { BuildingID } from "../../game/city/buildings/common/Building.ts";
+import AdventurersGuildView2D from "./views/AdventurersGuildView2D.vue";
+import ApothecaryView2D from "./views/ApothecaryView2D.vue";
+import BlacksmithView2D from "./views/BlacksmithView2D.vue";
+import IronMineView2D from "./views/IronMineView2D.vue";
+import LumberMillView2D from "./views/LumberMillView2D.vue";
 
 /**
  * Single source of truth for `BuildingID -> art component`.
  *
- * Components are async-imported so heavy art dependencies (e.g. the 3D arm's
- * `three`) are only fetched when that view actually renders. Adding a new
- * environment art view is one component + one entry here — no view-model change.
+ * These views load with the app. They used to load on first click, and a click
+ * that could not reach the server left the page empty. They are small 2D drawings,
+ * so waiting saved almost nothing. Only the 3D city loads later, because of `three`.
+ * Never import `three` in a view listed here.
+ *
+ * Adding a new environment art view is one component + one entry here — no
+ * view-model change.
  *
  * All production environments share the `BuildingInterior2D` shell; only
  * the banner art and accent theme differ. The Market keeps its own `MarketPanel`
@@ -20,9 +29,9 @@ import { BuildingID } from "../../game/city/buildings/common/Building.ts";
  * for.
  */
 export const environmentArtRegistry: Partial<Record<BuildingID, Component>> = {
-    [BuildingID.BlackSmith]: defineAsyncComponent(() => import('./views/BlacksmithView2D.vue')),
-    [BuildingID.LumberMill]: defineAsyncComponent(() => import('./views/LumberMillView2D.vue')),
-    [BuildingID.IronMine]: defineAsyncComponent(() => import('./views/IronMineView2D.vue')),
-    [BuildingID.Apothecary]: defineAsyncComponent(() => import('./views/ApothecaryView2D.vue')),
-    [BuildingID.AdventurersGuild]: defineAsyncComponent(() => import('./views/AdventurersGuildView2D.vue')),
+    [BuildingID.BlackSmith]: BlacksmithView2D,
+    [BuildingID.LumberMill]: LumberMillView2D,
+    [BuildingID.IronMine]: IronMineView2D,
+    [BuildingID.Apothecary]: ApothecaryView2D,
+    [BuildingID.AdventurersGuild]: AdventurersGuildView2D,
 } satisfies Record<Exclude<BuildingID, BuildingID.Market>, Component>;

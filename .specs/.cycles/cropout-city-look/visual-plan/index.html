@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cropout look plan</title>
+<meta name="claude:search" content="A visual plan for restyling a browser game's 3D town in a chunky, toy-like farming style. The top is a live 3D town you can pan, zoom and rotate, with a stepper that shows it after each task. Below are a mock-up of the money and citizen counters on the 3D view, before and after sliders, four choices to confirm, a camera settings table and notes on moving to Unreal Engine 5.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito+Sans:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b2624);--ink:light-dark(#17302d,#e9f5ef);--soft:light-dark(#4b6662,#a9c7c0);--line:light-dark(#d5e4df,#24504b);--sand:light-dark(#f6e3b8,#3d3420);--teal:#0b4f4a;--sea:light-dark(#0c7f7a,#58d5cd);--roof:light-dark(#b8464d,#f08a88);--card:light-dark(#ffffff,#123431)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2","Nunito Sans",system-ui,sans-serif;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,50px);font-weight:800}
+h2{font-size:clamp(27px,3.6vw,38px);font-weight:800}
+h3{font-size:24px;font-weight:700}
+p{margin:0;max-width:68ch}
+a{color:var(--sea)}
+code{font-size:.9em;overflow-wrap:anywhere}
+.band{padding:clamp(32px,5vw,68px) max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto;display:grid;gap:22px}
+.scroll{overflow-x:auto}
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #ffb43d;outline-offset:2px}
+
+/* live town */
+#town{background:var(--teal);color:#fff}
+#town .head{padding:clamp(20px,3vw,34px) max(5vw,16px) 16px;display:grid;gap:8px;max-width:calc(1240px + 10vw);margin:0 auto}
+#town .head p{color:#d3ece6}
+#stage{position:relative;height:min(66vh,680px);min-height:360px;background:#0f9aa6 url(stills/whole-town.jpg) center/cover}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab;opacity:0}
+canvas.on{opacity:1}canvas.drag{cursor:grabbing}
+.blur{position:absolute;left:0;right:0;height:24%;pointer-events:none;display:none}
+.focus .blur{display:block}
+.blur.t{top:0;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);mask-image:linear-gradient(#000,transparent);-webkit-mask-image:linear-gradient(#000,transparent)}
+.blur.b{bottom:0;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);mask-image:linear-gradient(transparent,#000);-webkit-mask-image:linear-gradient(transparent,#000)}
+#note{position:absolute;left:14px;top:14px;max-width:min(360px,calc(100% - 28px));background:#0b3733e6;color:#fff;border-radius:14px;padding:10px 14px;pointer-events:none}
+#note b{display:block;font:700 19px/1.2 "Baloo 2",system-ui,sans-serif}
+#pad{position:absolute;right:14px;bottom:14px;display:flex;gap:8px;align-items:center;background:#0b3733e6;border-radius:14px;padding:6px 10px}
+#pad label{font-size:14px;color:#fff}
+#pad button{width:44px;height:44px;border:0;border-radius:10px;background:#ffffff24;color:#fff;font-size:20px}
+#zoom{width:clamp(90px,16vw,180px);height:44px;accent-color:#ffd36b}
+#steps{scrollbar-width:thin;scrollbar-color:#ffffff66 transparent;display:flex;gap:6px;padding:12px max(5vw,16px);max-width:calc(1240px + 10vw);margin:0 auto}
+#steps button{flex:1 0 auto;min-height:48px;padding:6px 9px;border:0;border-radius:12px;background:#ffffff1f;color:#fff;font-weight:700;font-size:14px}
+#steps button[aria-pressed=true]{background:#ffd36b;color:#2a2206}
+
+/* numbers on the view */
+.hud{position:absolute;inset:0;pointer-events:none;color:#fff;font:700 19px/1 "Baloo 2",system-ui,sans-serif}
+.hud p{position:absolute;top:14px;display:flex;align-items:center;gap:9px;height:42px;padding:3px 14px 0 9px;border-radius:12px;background:#08353ac7;max-width:none}
+.hud p svg{width:27px;height:27px;margin-top:-3px}
+.hud .m{left:14px}.hud .c{right:14px;padding:3px 9px 0 14px;border-radius:21px}
+.hud em{position:absolute;left:45px;top:64px;font-style:normal;color:#ffe08a;text-shadow:0 1px 3px #0009;opacity:0}
+.hud em.pop{animation:pop 1.5s ease-out}
+@keyframes pop{0%{opacity:0;transform:translateY(-5px)}20%,65%{opacity:1;transform:none}100%{opacity:0;transform:translateY(12px)}}
+@media(prefers-reduced-motion:reduce){.hud em.pop{animation:hold 1.5s step-end}@keyframes hold{0%{opacity:1}100%{opacity:0}}}
+#stage .hud{display:none}#stage.nums .hud{display:block}#stage.nums #note{top:auto;bottom:14px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px}
+.tabs button{min-height:44px;padding:8px 16px;border-radius:12px;border:2px solid var(--sea);background:none;color:var(--sea);font-weight:700}
+.tabs button[aria-pressed=true]{background:#0b4f4a;border-color:#0b4f4a;color:#fff}
+#frame{border-radius:14px;overflow:hidden;background:#fff;color:#111;box-shadow:0 10px 34px #0b2f2c38;font:15px/1.4 system-ui,"Segoe UI",sans-serif}
+#frame i{font-style:normal}
+.fh,.ff{background:#1f2937;color:#fff;display:flex;align-items:center;gap:clamp(16px,5vw,64px);padding:0 16px;height:56px}
+.fh b{color:#fcd34d;font-size:22px;font-weight:400;margin-right:auto}.fh .nums:last-child{margin-right:auto}
+#frame.on .fh .nums{visibility:hidden}#frame:not(.on) .hud{display:none}
+.ff{justify-content:space-between}.btns{display:flex;gap:18px}.btns span{border:1px solid #fff;padding:4px 9px}
+.fb{display:grid;grid-template-columns:190px minmax(0,1fr)}
+.fb ul{list-style:none;margin:0;padding:0;background:#f3f4f6;border-right:1px solid #111}.fb li{padding:8px 16px;border-bottom:1px solid #6b7280}.fb .h{font-size:17px;padding:12px 9px}
+.fm{padding:14px}.fv{position:relative;border-radius:9px;overflow:hidden;border:1px solid #374151;aspect-ratio:16/10}.fv img{display:block;width:100%;height:100%;object-fit:cover}
+
+/* tasks */
+.task{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:center;padding-block:clamp(20px,3vw,34px);border-top:1px solid var(--line)}
+.task:first-of-type{border-top:0}
+.task .txt{display:grid;gap:12px}
+.task ul{margin:0;padding-left:1.15em;display:grid;gap:5px}
+.done{color:var(--soft)}.done b{color:var(--ink)}
+.see{justify-self:start;min-height:44px;padding:8px 16px;border-radius:12px;border:2px solid var(--sea);background:none;color:var(--sea);font-weight:700}
+.cmp{position:relative;border-radius:16px;overflow:hidden;aspect-ratio:8/5;background:#0f9aa6}
+.cmp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cmp img+img{clip-path:inset(0 0 0 var(--x,50%))}
+.cmp i{position:absolute;top:0;bottom:0;left:var(--x,50%);width:4px;margin-left:-2px;background:#fff;pointer-events:none}
+.cmp i::after{content:"";position:absolute;top:50%;left:50%;width:34px;height:34px;margin:-17px;border-radius:50%;background:#fff;box-shadow:0 2px 8px #0006}
+.cmp>span{position:absolute;bottom:10px;background:#0b3733e6;color:#fff;border-radius:9px;padding:3px 10px;font-size:14px;font-weight:700;pointer-events:none}
+.cmp>span.a{left:10px}.cmp>span.z{right:10px}
+.cmp input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize}
+.cmp:focus-within{outline:3px solid #ffb43d;outline-offset:2px}
+
+/* choices */
+#choices{background:var(--sand)}
+fieldset{border:0;margin:0;padding:18px 0;border-top:1px solid light-dark(#dcc489,#5d5030);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:10px 32px}
+legend{float:left;font:700 20px/1.25 "Baloo 2",system-ui,sans-serif;padding:0}
+.opt{display:grid;gap:8px}
+.opt label{display:flex;gap:12px;align-items:flex-start;padding:11px 14px;border-radius:12px;background:light-dark(#fffaf0,#2b2517);min-height:44px;cursor:pointer}
+.opt input{width:20px;height:20px;margin:2px 0 0;flex:none;accent-color:#0c7f7a}
+textarea{width:100%;min-height:84px;padding:12px 14px;border-radius:12px;border:1px solid light-dark(#cdb277,#5d5030);background:light-dark(#fffaf0,#2b2517);color:var(--ink);font-size:16px}
+#send{justify-self:start;min-height:52px;padding:10px 24px;border:0;border-radius:14px;background:#0b4f4a;color:#fff;font:700 18px "Baloo 2",system-ui,sans-serif}
+#out:empty{display:none}
+#out{white-space:pre-wrap;margin:0;padding:14px 16px;border-radius:12px;background:light-dark(#fffaf0,#2b2517);font:15px/1.5 "Nunito Sans",system-ui,sans-serif}
+
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:11px 14px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(22px,4vw,56px)}
+.two>div{display:grid;gap:12px;align-content:start}
+.two ul{margin:0;padding-left:1.15em;display:grid;gap:7px}
+.big{font:800 clamp(36px,5vw,54px)/1 "Baloo 2",system-ui,sans-serif;color:var(--roof)}
+@media(max-width:820px){.task,.two,fieldset{grid-template-columns:minmax(0,1fr)}legend{float:none}#steps button{min-width:48px}#note{font-size:14px}}
+@media(max-width:600px){.fb{grid-template-columns:minmax(0,1fr)}.fb ul{display:none}.fm{padding:8px}.fv{aspect-ratio:4/5}.fh{gap:14px}.hud{font-size:17px}#stage.nums #note{bottom:80px}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td,.stack th{display:flow-root;border:0;padding:3px 0}.stack td{padding-inline-start:6.5em}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--soft)}#pad label{display:none}}
+</style>
+</head>
+<body>
+
+<header id="town">
+  <div class="head">
+    <h1>Your town in the Cropout look</h1>
+    <p>Nine tasks, one commit each, camera first, and an optional tenth for the interface. This is a prototype built on your real layout. No game code changes until you approve. <a href="#choices" style="color:#ffd36b">Four choices are left.</a></p>
+  </div>
+  <div id="stage">
+    <canvas id="c" tabindex="0" aria-label="Live 3D town. Drag to pan. Click it, then use the wheel to zoom."></canvas>
+    <div class="blur t"></div><div class="blur b"></div>
+    <div class="hud"></div>
+    <div id="note"><b id="nt">Loading the 3D town</b><span id="nd">The picture behind this is a still of the finished look.</span></div>
+    <div id="pad"><button id="rl" aria-label="Rotate left">&#8634;</button><button id="rr" aria-label="Rotate right">&#8635;</button><label for="zoom">Zoom out</label><input id="zoom" type="range" min="0.2" max="1.6" step="0.01" value="1.6" aria-label="Zoom out"></div>
+  </div>
+  <nav id="steps" class="scroll" aria-label="Show the town after each task"></nav>
+</header>
+
+<section class="band" id="hud"><div class="in">
+  <h2>How money and citizens would look on the 3D view</h2>
+  <p>This is your game's screen, redrawn, with the finished town in it. Cropout keeps resources in a dark see-through box at the top left and the villager count at the top right, so I used the same spots.</p>
+  <div class="tabs"><button type="button" id="hud-now" aria-pressed="false">Today, in the top bar</button><button type="button" id="hud-new" aria-pressed="true">On the 3D view</button><button type="button" id="sale">Try a sale</button></div>
+  <div id="frame">
+    <div class="fh"><b>City</b><span class="nums">$ <i class="cash">500</i></span><span class="nums">Citizens: 100</span></div>
+    <div class="fb"><ul><li class="h">Buildings</li><li>LumberMill</li><li>Iron Mine</li><li>BlackSmith</li><li>Apothecary</li><li>Adventurers' Guild</li><li>Market</li><li class="h">People</li><li>Adventurers</li></ul>
+      <div class="fm"><div class="fv"><img src="stills/in-game.jpg" alt="The finished town inside the game's main area"><div class="hud"></div></div></div></div>
+    <div class="ff"><span>tick: 0</span><span class="btns"><span>Resume</span><span>Next Tick</span></span></div>
+  </div>
+  <div class="two">
+    <div><h3>I would do it</h3><p>It matches where the numbers sit in Cropout, so the Unreal port keeps the same screen. The numbers stay next to the town you are watching, and a sale can pop up under your money. It is a small task, so it goes last.</p></div>
+    <div><h3>The catch</h3><p>The 3D view is gone when you open a building or the adventurer list. On those screens the numbers go back to the top bar, so you never lose them. An earlier cycle removed numbers from the 3D view because they repeated the top bar. Here they only ever show in one place.</p></div>
+  </div>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>What each task changes</h2>
+  <p>Drag across a picture to compare. Task 1's left side is a screenshot of the game today. Every other picture is a prototype render, where today's main buildings are simple stand-ins.</p>
+  <div id="tasks"></div>
+</div></section>
+
+<section class="band" id="choices"><div class="in">
+  <h2>Four choices left</h2>
+  <p>The map edge is settled: land to the north, and the camera stops before the edge. For the rest, the first option is what the plan assumes. Change what you like, copy the message, and paste it in our chat.</p>
+  <form id="f"></form>
+  <label for="extra"><b>Anything else to change</b></label>
+  <textarea id="extra" placeholder="Colors, buildings, order of tasks"></textarea>
+  <button id="send" type="button">Copy my approval</button>
+  <pre id="out" aria-live="polite"></pre>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>The camera uses Cropout's own numbers</h2>
+  <p>Three public code ports of Cropout's player agree on these values. I set one unit in our world to 200 Unreal units. At that scale a house is as wide as a Cropout house, and Cropout's map limit covers your town and its land.</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>Setting</th><th>Cropout</th><th>Your game, after</th><th>Your game, today</th></tr></thead><tbody id="cam"></tbody></table></div>
+  <div class="two">
+    <div><h3>One number I could not get</h3><p>Cropout shapes its zoom with a curve called <code>C_Zoom</code>, stored in a binary file. I matched it by eye to the screenshots. If you open it in the Unreal project and send me its keys, the zoom will match exactly.</p></div>
+    <div><h3>Zooming out farther than Cropout</h3><p>Cropout stops at about 53 of our units across, too close to fit your town, farms and mine. Ours carries on to about 133. Past Cropout's limit only the distance grows, so the tilt and lens stay the same. The map limit tightens as you pull back, so the town stays in view.</p></div>
+  </div>
+</div></section>
+
+<section class="band" style="background:light-dark(#e3f6f1,#0f322f)"><div class="in">
+  <h2>More detail, far fewer objects</h2>
+  <div class="two">
+    <div><div class="big">750 to 46</div><p>Separate meshes in the game today, against draw calls in the finished prototype. Each building becomes one merged shape, and repeated things draw as copies. The triangle count is about 780,000 with everything in view. Task 9 measures the frame rate in the real game.</p></div>
+    <div><h3>What carries over to Unreal Engine 5</h3><ul><li>The camera numbers. Multiply distances by 200.</li><li>The town layout, with every position in one file.</li><li>The palette and the roof color code.</li><li>Building shapes, if you want them. They are plain number arrays, though this plan does not build an exporter.</li></ul><p>The water, the painted ground and the Vue components stay behind. Cropout has its own.</p></div>
+  </div>
+</div></section>
+
+<section class="band"><div class="in">
+  <div class="two">
+    <div><h3>Every shape here is ours</h3><p>I match Cropout's style and copy none of its models, textures or code. I could not confirm that its license allows use outside Unreal. In the Unreal port you can use the originals under Epic's terms.</p></div>
+    <div><h3>Left out on purpose</h3><p>Placing buildings, clicking buildings, any change to the economy or engine, the 2D interiors, sound, and day and night.</p></div>
+  </div>
+  <p>See the original: <a href="https://www.unrealengine.com/en-US/blog/cropout-casual-rts-game-sample-project">Epic's Cropout page</a>, <a href="https://www.fab.com/listings/bd733d81-7c29-44fe-b53f-65b14d06a9e2">screenshots on Fab</a>. Camera sources: <a href="https://github.com/UnrealSharp/UnrealSharp-Cropout">UnrealSharp-Cropout</a>, <a href="https://github.com/ChoiJK/Cropout_Clone_Cpp">Cropout_Clone_Cpp</a>.</p>
+</div></section>
+
+<script>
+{
+  // view: [x, z, zoom] the live town glides to
+  const TASKS = [
+    { t: "Camera", d: "Long lens, zoom, pan, rotate", view: [-1, -3, .8], a: "Today", li: ["Wheel zooms, drag or WASD pans, Q and E rotate", "The farthest zoom fits the town, farms, mill and mine, past where Cropout stops", "Moving the pointer to the edge scrolls the map", "The lens is long, so buildings look like models on a table"], done: "the view matches Cropout across its zoom range, the farthest zoom fits the town and its farms, mill and mine, and the camera stops before the land does." },
+    { t: "Light and color", d: "Side sun, long shadows, no grid", view: [2, 1, .74], li: ["Fixes the bug that keeps shadows off today", "The sun moves to the side, so shadows fall across the ground", "The sky fills shadows with teal instead of black", "The debug grid goes away"], done: "shadows stay sharp at every zoom." },
+    { t: "Coast and land", d: "Beach, turquoise water, worn dirt", view: [10, -3, .76], li: ["The sea stays to the south, now with a curved sandy shore and moving foam", "Land carries on north, east and west, well past what the camera can see", "Dirt with ragged edges under every road, house and field", "Grass tufts, white flowers and drifting cloud shadows"], done: "no map edge is visible anywhere the camera can go." },
+    { t: "Houses", d: "Chunky timber frames and fat tiles", view: [-7, 7, .6], li: ["A kit of bevelled beams, tiles and stones that every later task uses", "Three house models in four shades of red", "Corners sit slightly crooked, so nothing looks machine-made"], done: "the same seed still gives the same town." },
+    { t: "Main buildings", d: "Each gets its own roof color", view: [8.6, 10.2, .6], li: ["Adventurers' Guild: blue, with a spire. It is the landmark", "Blacksmith slate, Apothecary violet, Lumber Mill orange", "Port and storage straw yellow, Market striped awnings", "The Iron Mine is a rock crag with an ore cart"], done: "each building still shows only when the city has it." },
+    { t: "Walls and trees", d: "Stone blocks, conifers, rocks", view: [-25, -7, .84], li: ["Block walls with battlements and flags, in the same places as today", "Two conifers and a round tree, in teal, green and yellow-green", "Forest spreads north and west, up to a ridge of snow-topped mountains"], done: "every wall stands on the same cell and the gates are open." },
+    { t: "Crops", d: "Wheat, pumpkins, cabbages", view: [.5, -27.5, .74], li: ["Both fields fill with 2 by 2 plots", "Four growth stages, from bare soil to ripe", "The stages are decoration and do not follow the game clock"], done: "all plots sit inside today's field areas." },
+    { t: "Townsfolk", d: "Walkers, smoke, cursor ring", view: [2, .6, .52], li: ["About 22 people walk the roads, some with crates", "Chimneys smoke and the boat rocks", "A white ring follows the pointer and widens over main buildings"], done: "walkers stay on roads, and motion stops if your system asks for less of it." },
+    { t: "Finish", d: "Focus blur, speed, docs", view: [-12, -6, 1.6], li: ["A soft blur at the top and bottom, for the miniature feel", "Frame rate measured in the real game, then tuned", "Specs and CLAUDE.md brought up to date"], done: "the build passes and the measured frame rate is written in the plan." },
+    { t: "Interface", d: "Money and citizens sit on the 3D view", view: [-12, -6, 1.6], li: ["Money at the top left, citizens at the top right, with their own icons", "A sale pops up under the money", "The top bar shows them only when a building or the adventurer list is open"], done: "each number shows in exactly one place on every screen." },
+  ];
+  const CHOICES = [
+    ["walls", "Do the town walls stay? Cropout has none.", "Keep them, in chunky stone", "Remove them"],
+    ["folk", "Who walks the streets?", "Decorative townsfolk", "Nobody for now"],
+    ["hud", "Does the interface change?", "No, money and citizens stay in the top bar", "Move them onto the 3D view, as a tenth task"],
+    ["scroll", "Does the map scroll at the screen edge, as in Cropout?", "Yes, and it stops when the pointer leaves the view", "No, drag and keys only"],
+  ];
+  const CAM = [
+    ["Distance", "800 to 40,000", "4 to 200, then on to 506", "58, fixed"],
+    ["Widest view", "53 of our units", "133, the town and its land", "whole town"],
+    ["Tilt", "40° to 55° down", "40° to 55° down", "35°, fixed"],
+    ["Lens, horizontal", "20° to 15°", "20° to 15°", "52° vertical"],
+    ["Pan speed per second", "1,000 to 6,000", "5 to 30, then on to 69", "none"],
+    ["Map limit", "9,000 from center", "45 from center, 12 at the farthest zoom", "none"],
+    ["Edge scroll", "outer 50 px", "outer 50 px", "none"],
+    ["Focus blur", "f/3 on a 150 mm sensor", "blur at top and bottom", "none"],
+  ];
+  const $ = (id) => document.getElementById(id);
+  $("tasks").innerHTML = TASKS.map((k, i) => {
+    const n = i + 1;
+    const pic = n < 9
+      ? `<div class="cmp"><img src="stills/task-${n}-before.jpg" alt="${n === 1 ? "The game today" : "Before task " + n}"><img src="stills/task-${n}-after.jpg" alt="After task ${n}: ${k.d}"><i></i><span class="a">${k.a || "Before"}</span><span class="z">After</span><input id="cmp${n}" type="range" min="0" max="100" value="50" aria-label="Compare before and after task ${n}"></div>`
+      : n === 9 ? `<div class="cmp"><img src="stills/whole-town.jpg" alt="The finished town at the farthest zoom"></div>`
+      : `<div class="cmp"><img src="stills/in-game.jpg" alt="The town with money and citizens on the view"><div class="hud"></div></div>`;
+    return `<article class="task">${pic}<div class="txt"><h3>${n}. ${k.t}${n === 10 ? " (optional)" : ""}</h3><ul>${k.li.map((l) => `<li>${l}</li>`).join("")}</ul><p class="done"><b>Done when</b> ${k.done}</p><button class="see" type="button" data-n="${n}">See it in 3D</button></div></article>`;
+  }).join("");
+  document.querySelectorAll(".cmp input").forEach((e) => e.addEventListener("input", () => e.parentElement.style.setProperty("--x", e.value + "%")));
+  $("cam").innerHTML = CAM.map((r) => `<tr><th scope="row">${r[0]}</th><td data-l="Cropout">${r[1]}</td><td data-l="After">${r[2]}</td><td data-l="Today">${r[3]}</td></tr>`).join("");
+  $("f").innerHTML = CHOICES.map(([id, q, a, b]) => `<fieldset><legend>${q}</legend><div class="opt"><label><input type="radio" name="${id}" id="${id}-a" value="${a}" checked>${a}</label><label><input type="radio" name="${id}" id="${id}-b" value="${b}">${b}</label></div></fieldset>`).join("");
+  $("send").addEventListener("click", async () => {
+    const v = new FormData($("f")), x = $("extra").value.trim();
+    const msg = "I approve the Cropout look plan. Start with task 1.\n" + CHOICES.map(([id, q]) => `- ${q} ${v.get(id)}`).join("\n") + (x ? `\n- Also: ${x}` : "");
+    $("out").textContent = msg;
+    try { await navigator.clipboard.writeText(msg); $("send").textContent = "Copied. Paste it in the chat"; } catch { $("send").textContent = "Select the text below and copy it"; }
+  });
+
+  const STEPS = [{ t: "Today", d: "The current view, redrawn. Main buildings are simple stand-ins.", view: [2, 3, .74] }, ...TASKS];
+  $("steps").innerHTML = STEPS.map((s, i) => `<button type="button" data-n="${i}" aria-pressed="false">${i ? i + ". " : ""}${s.t}</button>`).join("");
+  const COIN = `<svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="15" r="11.5" fill="#b8761c"/><circle cx="14" cy="13" r="11.5" fill="#f7c548"/><circle cx="14" cy="13" r="8.2" fill="#e5a32c"/><path d="M14 7.2l1.8 3.7 4 .5-2.9 2.8.7 4-3.6-1.9-3.6 1.9.7-4-2.9-2.8 4-.5z" fill="#ffe59a"/></svg>`;
+  const FACE = `<svg viewBox="0 0 28 28" aria-hidden="true"><path d="M5 27c0-5 4-7 9-7s9 2 9 7z" fill="#4b86b4"/><circle cx="14" cy="14.5" r="6.8" fill="#d9a074"/><circle cx="11.6" cy="15" r="1" fill="#3d2b24"/><circle cx="16.4" cy="15" r="1" fill="#3d2b24"/><ellipse cx="14" cy="10.2" rx="12" ry="3" fill="#d9b25a"/><path d="M8 9.6C8 4.6 10.5 3 14 3s6 1.6 6 6.6c-2 1.2-10 1.2-12 0z" fill="#f0d58a"/></svg>`;
+  document.querySelectorAll(".hud").forEach((h) => (h.innerHTML = `<p class="m">${COIN}<span class="cash">500</span></p><em></em><p class="c">100${FACE}</p>`));
+  const place = (on) => { $("frame").classList.toggle("on", on); $("hud-new").setAttribute("aria-pressed", on); $("hud-now").setAttribute("aria-pressed", !on); };
+  $("hud-new").addEventListener("click", () => place(true)); $("hud-now").addEventListener("click", () => place(false)); place(true);
+  let cash = 500;
+  $("sale").addEventListener("click", () => { const n = 12 + (cash * 7) % 31; cash += n; document.querySelectorAll(".cash").forEach((e) => (e.textContent = cash)); document.querySelectorAll(".hud em").forEach((e) => { e.textContent = "+" + n; e.classList.remove("pop"); void e.offsetWidth; e.classList.add("pop"); }); });
+
+  let city = null, now = 10;
+  window.showStep = (n, jump) => {
+    now = n;
+    $("steps").querySelectorAll("button").forEach((b, i) => b.setAttribute("aria-pressed", i === n));
+    $("stage").classList.toggle("focus", n >= 9); $("stage").classList.toggle("nums", n === 10);
+    if (!city) return;
+    $("nt").textContent = n === 10 ? "Optional task 10" : n ? `After task ${n}: ${STEPS[n].t.toLowerCase()}` : "Today"; $("nd").textContent = STEPS[n].d;
+    city.setStage(n); city[jump ? "look" : "glide"](...STEPS[n].view); $("zoom").value = STEPS[n].view[2]; $("pad").style.visibility = n ? "" : "hidden";
+  };
+  document.addEventListener("click", (e) => { const b = e.target.closest("[data-n]"); if (!b) return; window.showStep(+b.dataset.n); if (b.className === "see") $("town").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" }); });
+  window.showStep(10);
+  window.townReady = (c) => { city = c; window.showStep(now, true); };
+  window.townFailed = () => { $("nt").textContent = "3D view unavailable here"; $("nd").textContent = "This is a still of the finished look. The pictures below show every step."; $("pad").style.display = "none"; };
+}
+</script>
+<script type="module">
+  // Live town. If the library or WebGL is missing, the still behind the canvas stays.
+  try {
+    const { createCity } = await import("./scene.js");
+    const town = await (await fetch("./town.json")).json();
+    const c = document.getElementById("c"), stage = document.getElementById("stage"), zoom = document.getElementById("zoom");
+    const calm = matchMedia("(prefers-reduced-motion:reduce)").matches, dpr = Math.min(devicePixelRatio || 1, 1.5);
+    const city = createCity(c, town);
+    city.resize(dpr); new ResizeObserver(() => city.resize(dpr)).observe(stage);
+    let vis = true, last = 0, t = 3, drag = null, armed = false;
+    new IntersectionObserver((e) => (vis = e[0].isIntersecting)).observe(stage);
+    const ndc = (e) => { const r = c.getBoundingClientRect(); return [((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1]; };
+    c.addEventListener("pointerdown", (e) => { armed = true; drag = city.ground(...ndc(e)); c.setPointerCapture(e.pointerId); c.classList.add("drag"); });
+    c.addEventListener("pointermove", (e) => {
+      const p = ndc(e); city.point(...p);
+      if (!drag || !city.st.stage) return;
+      const g = city.ground(...p); if (!g) return;
+      const s = city.st, dx = drag.x - g.x, dz = drag.z - g.z; s.x += dx; s.z += dz; s.tx = s.x; s.tz = s.z;
+      city.frame(t, 0);
+    });
+    const up = () => { drag = null; c.classList.remove("drag"); };
+    c.addEventListener("pointerup", up); c.addEventListener("pointercancel", up); c.addEventListener("pointerleave", () => { armed = false; });
+    c.addEventListener("wheel", (e) => { if (!armed) return; e.preventDefault(); city.zoom(Math.sign(e.deltaY) * .04); zoom.value = city.st.tv; }, { passive: false });
+    c.addEventListener("keydown", (e) => { const m = { ArrowLeft: [-2, 0], ArrowRight: [2, 0], ArrowUp: [0, -2], ArrowDown: [0, 2], a: [-2, 0], d: [2, 0], w: [0, -2], s: [0, 2] }[e.key]; if (m) { e.preventDefault(); city.pan(...m); } if (e.key === "q") city.spin(-.26); if (e.key === "e") city.spin(.26); });
+    zoom.addEventListener("input", () => { city.st.tv = +zoom.value; });
+    document.getElementById("rl").addEventListener("click", () => city.spin(-Math.PI / 4)); document.getElementById("rr").addEventListener("click", () => city.spin(Math.PI / 4));
+    window.townReady(city); city.frame(t, 0); c.classList.add("on");
+    const loop = (ms) => { const dt = Math.min(.05, (ms - last) / 1000); last = ms; if (vis) { if (!calm) t += dt; city.frame(t, dt); } requestAnimationFrame(loop); };
+    requestAnimationFrame(loop);
+  } catch (err) { console.error(err); window.townFailed(); }
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

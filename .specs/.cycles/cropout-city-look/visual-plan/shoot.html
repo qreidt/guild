@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Prototype stills</title>
+    <style>
+      html, body { margin: 0; height: 100%; background: #123; }
+      canvas { display: block; width: 100vw; height: 100vh; }
+    </style>
+  </head>
+  <body>
+    <canvas id="c"></canvas>
+    <script type="module">
+      // Still camera for the visual plan: window.shot(stage, x, z, zoom, yaw) draws one frame.
+      import { createCity } from "./scene.js";
+      const town = await (await fetch("./town.json")).json();
+      const canvas = document.getElementById("c");
+      const city = createCity(canvas, town, { still: true });
+      window.city = city;
+      window.shot = (stage, x, z, v, yaw = Math.PI / 4, t = 3) => {
+        city.setStage(stage);
+        city.look(x, z, v, yaw);
+        city.resize(1);
+        city.frame(t);
+        const i = city.renderer.info.render;
+        return { stage, calls: i.calls, triangles: i.triangles };
+      };
+      window.ready = window.shot(8, 2, 3, 0.62);
+    </script>
+  </body>
+</html>

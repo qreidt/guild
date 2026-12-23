@@ -26,18 +26,37 @@ inventory, and a market economy.
   `src/components/`; the game engine in `src/game/`.
 - **3D city view** (`src/components/environment/views/`): `three` / `@tresjs/core` are
   imported **only** in the `.vue` mesh components, and `CityGlobalView3D.vue` is
-  lazy-loaded so `three` stays out of the 2D / initial bundle. Keep it that way.
+  lazy-loaded so `three` stays out of the 2D / initial bundle. Keep it that way. The
+  `.ts` files beside them are plain math and arrays, so `npm test` covers them.
+- The city follows the look and camera of Epic's Cropout sample, ahead of a UE 5 port. The
+  numbers and their sources are in `.specs/.cycles/cropout-city-look/plan.md`. All shapes
+  and textures are ours. Never copy an asset or code from the sample.
+  - **Camera**: `city/camera-rig.ts` holds the math, 1 world unit = 200 Unreal units.
+    `CityCameraRig.vue` turns mouse and keys into its input.
+  - **Shore**: `city/coast.ts` says where land ends. The `SEA` rectangle in
+    `town-layout.ts` only marks cells nobody can build on.
+  - **Shapes**: `city/kit/` builds them as arrays. A new game building needs a plot in
+    `BUILDING_PLOTS` and a model in `kit/landmarks.ts`. A test fails if a plot has no model.
+  - **Colors**: all in `city/palette.ts`. Each game building has its own roof color.
+  - **Motion**: anything that moves by itself checks `prefersStill()` from
+    `city/motion.ts`.
 - The city backdrop is an **authored grid map** (`city/grid.ts` model + `city/town-layout.ts`
   data): `CELL = 3` world units, **one occupant per cell** enforced by `buildOccupancy()`
   at module load — a bad authored placement throws on load. New authored structures must
   be added as grid occupants. Full design lives under
   `.specs/.cycles/cqr-53-read-only-environment-interfaces/3d-city-grid/`, as amended by
   `.specs/.cycles/cqr-59-apothecary-herbs-and-potions/` Phase A.
-- The walled town is an **inland rectangle**, not a symmetric ring: interior cells
-  `i −8…4`, `j −6…6`, walls at `i = −9` (N) and `j = ∓7` (E/W), south (`i = +5`) open to
-  the sea. It grew inland because water starts at world `x = 14` — cell column `i = 5` —
-  so symmetric growth would pull sea into the interior. Everything downstream derives
-  from the four `INTERIOR_*` bounds in `town-layout.ts`; there is no `TOWN_HALF_CELLS`.
+- The walled town is an **inland rectangle**, not a symmetric ring: interior cells `i −8…4`,
+  `j −6…18`, walls at `i = −9` (N), `j = −7` (E) and `j = +19` (W), south open to the sea.
+  The two side walls run on across the beach and end in the shallows. The town grew inland
+  because water starts at world `x = 14` — cell column `i = 5` — so symmetric growth would
+  pull sea into the interior. Room for new buildings is in the north-east, `i −8…−5` and
+  `j −6…−1`, and along the east wall.
+  Everything downstream derives from the four `INTERIOR_*` bounds in `town-layout.ts`; there
+  is no `TOWN_HALF_CELLS`.
+- The **west quarter** is off the grid on purpose. `city/lanes.ts` holds its winding lanes and
+  lines them with houses at any angle. Those houses hold no cells. A new plot replaces the
+  ones in its way, and a plot on a lane throws at load.
 - Map compass (a labeling convention only): N = −x, S = +x (sea), E = −z (farms),
   W = +z. The source-of-truth comment is at the top of `city/town-layout.ts`.
 

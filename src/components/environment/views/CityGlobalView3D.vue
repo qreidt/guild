@@ -1,220 +1,145 @@
 <script setup lang="ts">
-import { computed, onMounted, shallowRef, type Component } from "vue";
+import { computed } from "vue";
 import { TresCanvas } from "@tresjs/core";
-import type { DirectionalLight } from "three";
+import { PCFShadowMap } from "three";
 import { BuildingID } from "../../../game/city/buildings/common/Building.ts";
 import type { CityView } from "../../../modules/environment-view/types.ts";
-import HouseMesh from "./city/HouseMesh.vue";
-import HouseDenseMesh from "./city/HouseDenseMesh.vue";
-import TreeMesh from "./city/TreeMesh.vue";
-import MarketMesh from "./city/MarketMesh.vue";
-import BlacksmithMesh from "./city/BlacksmithMesh.vue";
-import LumberMillMesh from "./city/LumberMillMesh.vue";
-import MineMesh from "./city/MineMesh.vue";
-import ApothecaryMesh from "./city/ApothecaryMesh.vue";
-import AdventurersGuildMesh from "./city/AdventurersGuildMesh.vue";
-import MountainMesh from "./city/MountainMesh.vue";
-import PortMesh from "./city/PortMesh.vue";
-import StorageMesh from "./city/StorageMesh.vue";
-import {
-  DECORATIVE_HOUSES,
-  DENSE_HOUSES,
-  GROUND_PATCHES,
-  GROUND_SIZE,
-  HERO_PLOTS,
-  MOUNTAINS,
-  PALETTE,
-  STRUCTURES,
-  TREES,
-  WALL_BOXES,
-  type HeroPlot,
-} from "./city/town-layout.ts";
+import CityCameraRig from "./city/CityCameraRig.vue";
+import CityLight from "./city/CityLight.vue";
+import LandMesh from "./city/LandMesh.vue";
+import WaterMesh from "./city/WaterMesh.vue";
+import GroundCover from "./city/GroundCover.vue";
+import HousesMesh from "./city/HousesMesh.vue";
+import BoatMesh from "./city/BoatMesh.vue";
+import ChimneySmoke from "./city/ChimneySmoke.vue";
+import CursorRing from "./city/CursorRing.vue";
+import Townsfolk from "./city/Townsfolk.vue";
+import NatureMesh from "./city/NatureMesh.vue";
+import KitMesh from "./city/kit/KitMesh.vue";
+import { CROPS_MESH } from "./city/kit/crops.ts";
+import { SMOKING_CHIMNEYS } from "./city/kit/houses.ts";
+import { CHIMNEYS, FORGE, LANDMARKS, STRUCTURE_MODELS } from "./city/kit/landmarks.ts";
+import type { Vec3 } from "./city/kit/kit.ts";
+import type { MeshData } from "./city/kit/mesh-data.ts";
+import { WALLS_MESH } from "./city/kit/walls.ts";
+import { PALETTE } from "./city/palette.ts";
+import { createRig } from "./city/camera-rig.ts";
+import { HERO_PLOTS, STRUCTURES, type HeroPlot } from "./city/town-layout.ts";
 
 /**
- * Kingdoms & Castles–style 45° village backdrop for the no-active-tab state.
+ * The 3D city, shown when no building or list is open. It follows the look of
+ * Epic's Cropout sample (`.specs/.cycles/cropout-city-look/`).
  *
- * The town is authored, static geometry (see `town-layout.ts`) built once from
- * `three` primitives — fixed camera, grass terrain, walls + towers, water,
- * fields, decorative houses and a forest. The real buildings render as larger,
- * flagged "hero" structures driven by the shared `CityView` (which buildings
- * exist); the town is otherwise static and never rebuilds on a tick. City money
- * and citizens are shown in the app's top bar, not over the canvas.
+ * `town-layout.ts` says where things stand, `coast.ts` where the land ends, and
+ * the files in `kit/` build the shapes. The game decides one thing here: which of
+ * its buildings exist, through the shared `CityView`. The rest is scenery, built
+ * once and never on a tick. City money and citizens are in the app's top bar, not
+ * over the canvas.
  *
- * Reads exclusively from the `CityView` prop — no engine access (R4.2).
- * `three` / `@tresjs/core` are imported only here; the container lazy-loads this
- * component so they stay out of the 2D / initial bundle.
+ * Reads exclusively from the `CityView` prop, with no engine access (R4.2).
+ * `three` and `@tresjs/core` are imported only in the `.vue` files here, and the
+ * container lazy-loads this component, so they stay out of the initial bundle.
  */
 const props = defineProps<{
   view: CityView;
 }>();
 
-const GROUND_ROT: [number, number, number] = [-Math.PI / 2, 0, 0];
+// Plain object on purpose: it changes every frame, and nothing in the template reads it.
+const rig = createRig();
 
 // ── Debug toggle ──────────────────────────────────────────────────────────
 // Flip to `true` to overlay the cell grid (lines fall on cell boundaries, one
 // square per grid cell) — handy for visualising placement. Purely cosmetic.
-const SHOW_GRID = true;
+const SHOW_GRID = false;
 
 // 32 cells × CELL(3) = 96 units; offset by half a cell so lines sit on the
 // cell boundaries rather than through cell centres.
 const GRID_ARGS: [number, number, string, string] = [96, 32, "#1e293b", "#334155"];
 const GRID_POS: [number, number, number] = [1.5, 0.02, 1.5];
 
-// Real buildings placed at their fixed plots. Keyed by id so per-tick
-// re-renders patch the existing nodes rather than recreating them.
-const heroBuildings = computed(() => {
-  const out: { id: BuildingID; plot: HeroPlot }[] = [];
-  for (const b of props.view.buildings) {
-    const plot = HERO_PLOTS[b.id];
-    if (plot) out.push({ id: b.id, plot });
+// The game's buildings at their fixed plots. The mesh data never changes, so a
+// tick patches the existing nodes and rebuilds nothing.
+const landmarks = computed(() => {
+  const out: { id: BuildingID; plot: HeroPlot; model: MeshData; chimneys?: readonly Vec3[] }[] = [];
+  for (const { id } of props.view.buildings) {
+    const plot = HERO_PLOTS[id];
+    const model = LANDMARKS[id];
+    if (plot && model) out.push({ id, plot, model, chimneys: CHIMNEYS[id] });
   }
   return out;
 });
-
-// A distinct model per building id, kept out of reactive state.
-const HERO_MODELS: Partial<Record<BuildingID, Component>> = {
-  [BuildingID.Market]: MarketMesh,
-  [BuildingID.BlackSmith]: BlacksmithMesh,
-  [BuildingID.LumberMill]: LumberMillMesh,
-  [BuildingID.IronMine]: MineMesh,
-  [BuildingID.Apothecary]: ApothecaryMesh,
-  [BuildingID.AdventurersGuild]: AdventurersGuildMesh,
-};
-function heroModel(id: BuildingID): Component | undefined {
-  return HERO_MODELS[id];
-}
-
-// Decorative authored structures (port, storage), keyed by model string.
-const STRUCTURE_MODELS: Record<string, Component> = {
-  port: PortMesh,
-  storage: StorageMesh,
-};
-function structureModel(model: string): Component | undefined {
-  return STRUCTURE_MODELS[model];
-}
-
-// Configure the sun's shadow camera imperatively — pierced props alone don't
-// re-run updateProjectionMatrix(), so the frustum wouldn't take effect.
-const sun = shallowRef<DirectionalLight | null>(null);
-onMounted(() => {
-  const light = sun.value;
-  if (!light || !light.shadow) return;
-  light.castShadow = true;
-  light.shadow.mapSize.set(2048, 2048);
-  const cam = light.shadow.camera;
-  cam.left = -36;
-  cam.right = 36;
-  cam.top = 36;
-  cam.bottom = -36;
-  cam.near = 1;
-  cam.far = 100;
-  cam.updateProjectionMatrix();
-});
+const landmark_spots = computed(() => landmarks.value.map((b) => b.plot.position));
 </script>
 
 <template>
-  <div class="relative w-full h-[72vh] min-h-[380px] rounded-lg overflow-hidden border border-gray-700">
-    <TresCanvas :clear-color="PALETTE.sky" shadows>
-      <TresPerspectiveCamera :position="[30, 35, 27]" :look-at="[-4, 2, -7]" :fov="52" />
-      <TresAmbientLight :intensity="0.75" />
-      <TresDirectionalLight ref="sun" :position="[26, 34, 14]" :intensity="1.45" color="#fff2dd" />
-      <TresFog :args="[PALETTE.sky, 60, 150]" />
+  <div class="relative w-full h-full min-h-[380px] rounded-lg overflow-hidden border border-gray-700">
+    <TresCanvas
+      :clear-color="PALETTE.waterDeep"
+      :shadow-map-type="PCFShadowMap"
+      :tone-mapping-exposure="0.98"
+      shadows
+    >
+      <CityCameraRig :rig="rig" />
+      <CityLight :rig="rig" />
 
-      <!-- grass ground -->
-      <TresMesh :rotation="GROUND_ROT" receive-shadow>
-        <TresPlaneGeometry :args="[GROUND_SIZE, GROUND_SIZE]" />
-        <TresMeshStandardMaterial :color="PALETTE.grass" />
-      </TresMesh>
+      <WaterMesh />
+      <LandMesh />
+      <GroundCover />
 
       <!-- cell grid overlay (debug; toggle SHOW_GRID) -->
       <TresGridHelper v-if="SHOW_GRID" :args="GRID_ARGS" :position="GRID_POS" />
 
-      <!-- background mountains (north-west) -->
-      <MountainMesh
-        v-for="m in MOUNTAINS"
-        :key="m.id"
-        :position="[m.position[0], 0, m.position[1]]"
-        :radius="m.radius"
-        :height="m.height"
-      />
+      <NatureMesh />
+      <KitMesh :data="WALLS_MESH" />
+      <KitMesh :data="CROPS_MESH" />
 
-      <!-- water / fields / paths: flat plates just above the grass -->
-      <TresMesh
-        v-for="p in GROUND_PATCHES"
-        :key="p.id"
-        :position="p.position"
-        :rotation="GROUND_ROT"
-        receive-shadow
-      >
-        <TresPlaneGeometry :args="[p.size[0], p.size[1]]" />
-        <TresMeshStandardMaterial :color="p.color" />
-      </TresMesh>
-
-      <!-- perimeter walls + corner towers -->
-      <TresMesh
-        v-for="w in WALL_BOXES"
-        :key="w.id"
-        :position="w.position"
-        :rotation="[0, w.rotationY ?? 0, 0]"
-        cast-shadow
-        receive-shadow
-      >
-        <TresBoxGeometry :args="w.size" />
-        <TresMeshStandardMaterial :color="w.color" />
-      </TresMesh>
-
-      <!-- hero buildings (real game data) — a distinct model per building -->
-      <template v-for="h in heroBuildings" :key="h.id">
-        <component
-          :is="heroModel(h.id)"
-          v-if="heroModel(h.id)"
-          :position="[h.plot.position[0], 0, h.plot.position[1]]"
-          :scale="h.plot.scale"
-        />
-      </template>
-
-      <!-- decorative structures (port, storage) — model-keyed meshes -->
-      <template v-for="s in STRUCTURES" :key="s.id">
-        <component
-          :is="structureModel(s.model)"
-          v-if="structureModel(s.model)"
-          :position="[s.position[0], 0, s.position[1]]"
-          :rotation-y="s.rotationY"
-          :scale="s.scale"
-        />
-      </template>
-
-      <!-- decorative houses -->
-      <HouseMesh
-        v-for="d in DECORATIVE_HOUSES"
-        :key="d.id"
-        :position="[d.position[0], 0, d.position[1]]"
-        :rotation-y="d.rotationY"
-        :width="d.width"
-        :depth="d.depth"
-        :base-height="d.baseHeight"
-        :roof-height="d.roofHeight"
-        :wall-color="d.wallColor"
-        :roof-color="d.roofColor"
-      />
-
-      <!-- dense "5+" housing blocks (a merged 2×2 of houses) -->
-      <HouseDenseMesh
-        v-for="b in DENSE_HOUSES"
+      <!-- the game's buildings -->
+      <TresGroup
+        v-for="b in landmarks"
         :key="b.id"
-        :position="[b.position[0], 0, b.position[1]]"
-        :rotation-y="b.rotationY"
-        :seed="b.seed"
-      />
+        :position="[b.plot.position[0], 0, b.plot.position[1]]"
+        :rotation="[0, b.plot.rotationY, 0]"
+        :scale="b.plot.scale"
+      >
+        <KitMesh :data="b.model" />
+        <ChimneySmoke v-if="b.chimneys" :tops="b.chimneys" />
+        <TresMesh v-if="b.id === BuildingID.BlackSmith" :position="FORGE">
+          <TresBoxGeometry :args="[0.62, 0.2, 0.5]" />
+          <TresMeshStandardMaterial :color="PALETTE.forge" :emissive="PALETTE.forgeGlow" :emissive-intensity="2.2" />
+        </TresMesh>
+      </TresGroup>
 
-      <!-- trees -->
-      <TreeMesh
-        v-for="t in TREES"
-        :key="t.id"
-        :position="[t.position[0], 0, t.position[1]]"
-        :scale="t.scale"
-        :foliage-color="PALETTE.foliage[0]"
-      />
+      <!-- decorative port and storage -->
+      <TresGroup
+        v-for="s in STRUCTURES"
+        :key="s.id"
+        :position="[s.position[0], 0, s.position[1]]"
+        :rotation="[0, s.rotationY, 0]"
+        :scale="s.scale"
+      >
+        <KitMesh :data="STRUCTURE_MODELS[s.model]" />
+      </TresGroup>
+      <BoatMesh />
+
+      <HousesMesh />
+      <ChimneySmoke :tops="SMOKING_CHIMNEYS" />
+      <Townsfolk />
+      <CursorRing :rig="rig" :plots="landmark_spots" />
     </TresCanvas>
+    <div class="focus-blur top-0" />
+    <div class="focus-blur bottom-0 rotate-180" />
   </div>
 </template>
+
+<style scoped>
+/* A soft blur at the top and bottom, like a photo of a miniature. It fades toward the middle. */
+.focus-blur {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 24%;
+  pointer-events: none;
+  backdrop-filter: blur(3px);
+  mask-image: linear-gradient(#000, transparent);
+}
+</style>

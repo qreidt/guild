@@ -1,0 +1,66 @@
+<script setup lang="ts">
+import { onUnmounted } from "vue";
+import { useLoop } from "@tresjs/core";
+import { DoubleSide, Mesh, MeshBasicMaterial } from "three";
+import { toGeometry } from "./kit/KitMesh.vue";
+import { COAST, shoreBand } from "./coast.ts";
+import { prefersStill } from "./motion.ts";
+import { PALETTE } from "./palette.ts";
+
+/** Turquoise water over a flat seabed, with two foam lines that wash along the beach. */
+
+const FLAT: [number, number, number] = [-Math.PI / 2, 0, 0];
+const WATER_Y = -0.5;
+const FOAM_Y = -0.47;
+/** Wide enough to pass the edge of the farthest view. */
+const SEA_SIZE = 700;
+
+const foam = [0.85, 0.35].map((opacity) => {
+  const edge = { out: 2, y: FOAM_Y, color: PALETTE.foam };
+  const material = new MeshBasicMaterial({ color: PALETTE.foam, transparent: true, opacity, side: DoubleSide });
+  return new Mesh(toGeometry(shoreBand(edge, { ...edge, out: 2.2 })), material);
+});
+
+function wash(time: number) {
+  foam.forEach((line, k) => {
+    const position = line.geometry.getAttribute("position");
+    COAST.forEach((p, i) => {
+      const along = i * 0.0125;
+      const out =
+        1.95 +
+        k * 0.75 +
+        Math.sin(time * 0.8 + along * 9) * 0.16 +
+        Math.sin(along * 41 + k) * 0.07 +
+        Math.sin(time * 0.55 + k * 2) * 0.12;
+      const width = 0.13 + 0.07 * Math.sin(along * 23 + time);
+      position.setXYZ(i * 2, p.x + p.nx * out, FOAM_Y, p.z + p.nz * out);
+      position.setXYZ(i * 2 + 1, p.x + p.nx * (out + width), FOAM_Y, p.z + p.nz * (out + width));
+    });
+    position.needsUpdate = true;
+  });
+}
+
+wash(0);
+useLoop().onBeforeRender(({ elapsed }) => {
+  if (!prefersStill()) wash(elapsed);
+});
+
+onUnmounted(() => {
+  for (const line of foam) {
+    line.geometry.dispose();
+    line.material.dispose();
+  }
+});
+</script>
+
+<template>
+  <TresMesh :rotation="FLAT" :position="[0, -3.02, 0]" receive-shadow>
+    <TresPlaneGeometry :args="[SEA_SIZE, SEA_SIZE]" />
+    <TresMeshStandardMaterial :color="PALETTE.waterDeep" :roughness="0.35" />
+  </TresMesh>
+  <TresMesh :rotation="FLAT" :position="[0, WATER_Y, 0]" receive-shadow>
+    <TresPlaneGeometry :args="[SEA_SIZE, SEA_SIZE]" />
+    <TresMeshStandardMaterial :color="PALETTE.water" :roughness="0.35" transparent :opacity="0.62" />
+  </TresMesh>
+  <primitive v-for="(line, i) in foam" :key="i" :object="line" />
+</template>
