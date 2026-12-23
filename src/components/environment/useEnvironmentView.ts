@@ -6,13 +6,16 @@ import {
     mapEnvironmentView,
     mapQuestBoard,
     mapRoster,
+    mapTrades,
 } from "../../modules/environment-view/environment-view.ts";
 import type {
     AdventurerView,
     CityView,
     EnvironmentView,
     QuestRow,
+    TradeRow,
 } from "../../modules/environment-view/types.ts";
+import marketService from "../../modules/market/market.service.ts";
 import questService from "../../modules/quests/quest.service.ts";
 import adventurerService from "../../modules/adventurers/adventurer.service.ts";
 
@@ -76,5 +79,13 @@ export function useAdventurerRoster(): ComputedRef<AdventurerView[]> {
     return computed(() => {
         void controller.tick; // per-tick heartbeat
         return mapRoster(adventurerService.getAll(), questService.getAll(), controller.city);
+    });
+}
+
+/** The Market's last trades, newest first. */
+export function useTrades(): ComputedRef<TradeRow[]> {
+    return computed(() => {
+        void controller.tick; // per-tick heartbeat
+        return mapTrades(marketService.recentTrades, controller.city);
     });
 }

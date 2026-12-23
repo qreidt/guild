@@ -41,7 +41,7 @@ Every task is done only when all of these hold:
     the contrast test passes.
   - Commit: `feat(ui): house-shaped panels for the workshops`
 
-- [ ] **5. Quest board, Market and adventurers.**
+- [x] **5. Quest board, Market and adventurers.**
   - Move the three other screens into the house panel. Remove the last 2D view and the
     registry.
   - Done when: export works, fulfilled quests fold and unfold, and an empty list says so.
