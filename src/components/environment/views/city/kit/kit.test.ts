@@ -5,6 +5,9 @@ import { HOUSE_MODELS, HOUSES, placeHouses } from "./houses.ts";
 import { cross, dot, Kit, sub, type Vec3 } from "./kit.ts";
 import { BOAT, LANDMARKS, STRUCTURE_MODELS } from "./landmarks.ts";
 import type { MeshData } from "./mesh-data.ts";
+import { byArea, MOUNTAINS_MESH, PLANTINGS } from "./nature.ts";
+import { WALLS_MESH } from "./walls.ts";
+import { insideCoast } from "../coast.ts";
 import { HERO_PLOTS, STRUCTURES } from "../town-layout.ts";
 
 type Triangle = { points: Vec3[]; normals: Vec3[] };
@@ -106,4 +109,24 @@ test("every plot in the layout has a sound model", () => {
     for (const id of Object.keys(HERO_PLOTS)) assert.ok(LANDMARKS[id as keyof typeof LANDMARKS], `no model for ${id}`);
     for (const { model } of STRUCTURES) assert.ok(STRUCTURE_MODELS[model], `no model for ${model}`);
     for (const [name, mesh] of Object.entries({ ...LANDMARKS, ...STRUCTURE_MODELS, boat: BOAT })) checkMesh(name, mesh);
+});
+
+test("walls, mountains and plants are sound, and nothing grows in the sea", () => {
+    checkMesh("walls", WALLS_MESH);
+    checkMesh("mountains", MOUNTAINS_MESH);
+    for (const { id, data, instances } of PLANTINGS) {
+        checkMesh(id, data);
+        assert.ok(instances.length > 0, `no ${id} was planted`);
+        assert.ok(instances.every((it) => insideCoast(it.x, it.z)));
+    }
+});
+
+test("splitting copies by area keeps every copy", () => {
+    const all = PLANTINGS.flatMap((p) => p.instances);
+    const areas = byArea(all, 40);
+    assert.equal(areas.flat().length, all.length);
+    for (const area of areas) {
+        const xs = area.map((it) => it.x);
+        assert.ok(Math.max(...xs) - Math.min(...xs) <= 40);
+    }
 });

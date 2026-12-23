@@ -4,8 +4,6 @@ import { TresCanvas } from "@tresjs/core";
 import { PCFShadowMap } from "three";
 import { BuildingID } from "../../../game/city/buildings/common/Building.ts";
 import type { CityView } from "../../../modules/environment-view/types.ts";
-import TreeMesh from "./city/TreeMesh.vue";
-import MountainMesh from "./city/MountainMesh.vue";
 import CityCameraRig from "./city/CityCameraRig.vue";
 import CityLight from "./city/CityLight.vue";
 import LandMesh from "./city/LandMesh.vue";
@@ -13,34 +11,28 @@ import WaterMesh from "./city/WaterMesh.vue";
 import GroundCover from "./city/GroundCover.vue";
 import HousesMesh from "./city/HousesMesh.vue";
 import BoatMesh from "./city/BoatMesh.vue";
+import NatureMesh from "./city/NatureMesh.vue";
 import KitMesh from "./city/kit/KitMesh.vue";
 import { FORGE, LANDMARKS, STRUCTURE_MODELS } from "./city/kit/landmarks.ts";
 import type { MeshData } from "./city/kit/mesh-data.ts";
+import { WALLS_MESH } from "./city/kit/walls.ts";
 import { PALETTE } from "./city/palette.ts";
 import { createRig } from "./city/camera-rig.ts";
-import {
-  HERO_PLOTS,
-  MOUNTAINS,
-  STRUCTURES,
-  TREES,
-  WALL_BOXES,
-  type HeroPlot,
-} from "./city/town-layout.ts";
+import { HERO_PLOTS, STRUCTURES, type HeroPlot } from "./city/town-layout.ts";
 
 /**
  * The 3D city, shown when no building or list is open. It follows the look of
  * Epic's Cropout sample (`.specs/.cycles/cropout-city-look/`).
  *
- * The town is authored, static geometry (see `town-layout.ts`) built once from
- * `three` primitives — a movable camera, grass terrain, walls + towers, water,
- * fields, decorative houses and a forest. The real buildings render as larger,
- * flagged "hero" structures driven by the shared `CityView` (which buildings
- * exist); the town is otherwise static and never rebuilds on a tick. City money
- * and citizens are shown in the app's top bar, not over the canvas.
+ * `town-layout.ts` says where things stand, `coast.ts` where the land ends, and
+ * the files in `kit/` build the shapes. The game decides one thing here: which of
+ * its buildings exist, through the shared `CityView`. The rest is scenery, built
+ * once and never on a tick. City money and citizens are in the app's top bar, not
+ * over the canvas.
  *
- * Reads exclusively from the `CityView` prop — no engine access (R4.2).
- * `three` / `@tresjs/core` are imported only here; the container lazy-loads this
- * component so they stay out of the 2D / initial bundle.
+ * Reads exclusively from the `CityView` prop, with no engine access (R4.2).
+ * `three` and `@tresjs/core` are imported only in the `.vue` files here, and the
+ * container lazy-loads this component, so they stay out of the initial bundle.
  */
 const props = defineProps<{
   view: CityView;
@@ -90,27 +82,8 @@ const landmarks = computed(() => {
       <!-- cell grid overlay (debug; toggle SHOW_GRID) -->
       <TresGridHelper v-if="SHOW_GRID" :args="GRID_ARGS" :position="GRID_POS" />
 
-      <!-- background mountains (north-west) -->
-      <MountainMesh
-        v-for="m in MOUNTAINS"
-        :key="m.id"
-        :position="[m.position[0], 0, m.position[1]]"
-        :radius="m.radius"
-        :height="m.height"
-      />
-
-      <!-- perimeter walls + corner towers -->
-      <TresMesh
-        v-for="w in WALL_BOXES"
-        :key="w.id"
-        :position="w.position"
-        :rotation="[0, w.rotationY ?? 0, 0]"
-        cast-shadow
-        receive-shadow
-      >
-        <TresBoxGeometry :args="w.size" />
-        <TresMeshStandardMaterial :color="w.color" />
-      </TresMesh>
+      <NatureMesh />
+      <KitMesh :data="WALLS_MESH" />
 
       <!-- the game's buildings -->
       <TresGroup
@@ -139,15 +112,6 @@ const landmarks = computed(() => {
       <BoatMesh />
 
       <HousesMesh />
-
-      <!-- trees -->
-      <TreeMesh
-        v-for="t in TREES"
-        :key="t.id"
-        :position="[t.position[0], 0, t.position[1]]"
-        :scale="t.scale"
-        :foliage-color="PALETTE.foliage[0]"
-      />
     </TresCanvas>
   </div>
 </template>

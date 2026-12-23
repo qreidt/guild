@@ -1,7 +1,6 @@
 import { BuildingID } from "../../../../game/city/buildings/common/Building.ts";
 import { mulberry32 } from "../../../../modules/random/random.ts";
 import { insideCoast } from "./coast.ts";
-import { PALETTE } from "./palette.ts";
 import {
     blockCenter,
     buildOccupancy,
@@ -24,7 +23,7 @@ import {
  *
  * Everything is computed ONCE at module load (fixed seed) so the reactive per-tick
  * re-render never rebuilds meshes — only the money/citizens overlay updates. The
- * exported render arrays (`WALL_BOXES`, `ROADS`, `DIRT`, `FIELDS`, `HERO_PLOTS`,
+ * exported render arrays (`WALLS`, `ROADS`, `DIRT`, `FIELDS`, `HERO_PLOTS`,
  * `DECORATIVE_HOUSES`, `DENSE_HOUSES`, `TREES`) are derived from the grid so the
  * renderer stays "iterate data, not geometry". The shore is in `coast.ts`.
  */
@@ -40,7 +39,6 @@ import {
  */
 
 export type Vec2 = [number, number]; // (x, z) on the ground plane
-export type Vec3 = [number, number, number];
 
 export interface HeroPlot {
     /** (x, z) plot centre (block centre + per-model offset). */
@@ -71,14 +69,13 @@ export interface TreeTransform {
     scale: number;
 }
 
-export interface BoxRect {
-    id: string;
-    /** Centre, including Y. */
-    position: Vec3;
-    /** (width, height, depth). */
-    size: Vec3;
-    rotationY?: number;
-    color: string;
+/** One cell of the town wall. `kit/walls.ts` builds the stones. */
+export interface WallPiece {
+    kind: "wall" | "tower";
+    x: number;
+    z: number;
+    /** The way a wall runs. A tower is square. */
+    axis: "x" | "z";
 }
 
 /** A rectangle on the ground, by its centre. */
@@ -321,12 +318,6 @@ function buildWallCells(): WallCell[] {
 
 const WALL_CELLS = buildWallCells();
 
-// Wall mesh dimensions (carried over from the old continuous walls).
-const WALL_T = 0.6;
-const WALL_H = 2.4;
-const TOWER_H = 3.6;
-const TOWER_W = 2.0;
-
 // ---------------------------------------------------------------------------
 // Houses — 1×1 grass cells; clean 2×2 blocks merge into a dense "5+" mesh.
 // Hand-authored interior cluster (kept clear of plots, roads and gates).
@@ -449,20 +440,17 @@ export const STRUCTURES: StructureTransform[] = STRUCTURE_PLOTS.map((s) => {
     };
 });
 
-/** Per-cell wall + tower boxes (BoxRect, ready to render). */
-export const WALL_BOXES: BoxRect[] = WALL_CELLS.map((w) => {
-    const [cx, cz] = cellCenter(w.cell[0], w.cell[1]);
-    if (w.variant === "tower") {
-        return {
-            id: `tower-${w.cell[0]}-${w.cell[1]}`,
-            position: [cx, TOWER_H / 2, cz],
-            size: [TOWER_W, TOWER_H, TOWER_W],
-            color: PALETTE.stoneDark,
-        };
-    }
-    const size: Vec3 = w.axis === "z" ? [WALL_T, WALL_H, CELL] : [CELL, WALL_H, WALL_T];
-    return { id: `wall-${w.cell[0]}-${w.cell[1]}`, position: [cx, WALL_H / 2, cz], size, color: PALETTE.stone };
+/** The wall and tower cells, ready to build. */
+export const WALLS: WallPiece[] = WALL_CELLS.map(({ cell, variant, axis }) => {
+    const [x, z] = cellCenter(cell[0], cell[1]);
+    return { kind: variant, x, z, axis: axis ?? "x" };
 });
+
+/** Half the ground a wall piece takes up along x and z, with some room. */
+function wallReach({ kind, axis }: WallPiece): Vec2 {
+    if (kind === "tower") return [1.75, 1.75];
+    return axis === "x" ? [CELL / 2 + 0.5, 0.95] : [0.95, CELL / 2 + 0.5];
+}
 
 /** The two farm fields. */
 export const FIELDS: GroundRect[] = [FIELD_1, FIELD_2].map((f) => ({
@@ -513,13 +501,13 @@ function distanceToRoad(x: number, z: number, { from, to }: Road): number {
     return Math.hypot(x - from[0] - dx * t, z - from[1] - dz * t);
 }
 
-/** True on grass that nothing stands on, `margin` units clear of dirt, roads, walls and the shore. */
-export function isOpenGrass(x: number, z: number, margin = 0): boolean {
+/** True on grass that nothing stands on, `margin` units clear of dirt and the shore. */
+export function isOpenGrass(x: number, z: number, margin = 0, road_margin = margin): boolean {
     return (
         insideCoast(x, z, margin) &&
         !DIRT.some((r) => Math.abs(x - r.x) < r.w / 2 + margin && Math.abs(z - r.z) < r.d / 2 + margin) &&
-        !ROADS.some((r) => distanceToRoad(x, z, r) < r.width / 2 + margin) &&
-        !WALL_BOXES.some(({ position: p, size }) => Math.abs(x - p[0]) < size[0] / 2 + 0.5 && Math.abs(z - p[2]) < size[2] / 2 + 0.5) &&
+        !ROADS.some((r) => distanceToRoad(x, z, r) < r.width / 2 + road_margin) &&
+        !WALLS.some((w) => Math.abs(x - w.x) < wallReach(w)[0] && Math.abs(z - w.z) < wallReach(w)[1]) &&
         !onMountain(x, z)
     );
 }

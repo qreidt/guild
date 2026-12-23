@@ -27,6 +27,7 @@ export const PALETTE = {
     timberDark: "#7d452c",
     stoneLight: "#b4b6ca",
     stone: "#a9abbb",
+    stoneBlue: "#8f92ad",
     stoneDark: "#84879c",
     door: "#6f9a48",
     doorRed: "#c9553f",
@@ -71,7 +72,7 @@ export const PALETTE = {
     roofMill: "#c9803f",
     roofStore: "#dba545",
 
-    // Used by the old tree and mountain meshes
-    foliage: ["#2f9a78", "#3aa884", "#4db98c"],
-    rock: "#84879c",
+    // Trees. The first four are for conifers.
+    leaves: ["#2fa37c", "#49b27a", "#a9c451", "#3b9a86", "#d2c04e"],
+    snow: "#f4f8fb",
 };

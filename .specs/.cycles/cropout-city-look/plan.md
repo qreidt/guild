@@ -199,3 +199,9 @@ no console errors, and a screenshot beside the prototype still. Then one commit.
   121. The land runs to 260, so no edge shows.
 - **Task 3.** `KitMesh.vue` and `KitInstances.vue` came in here, because the shore and the
   grass tufts need them. The plan had them in task 4.
+- **Task 5.** The forge stands beside the lean-to, not under it. Under the roof, the camera
+  could not see its glow.
+- **Task 6.** The forest runs out to 172 units north and 168 east, past the farthest ground
+  the camera can see. Clearings stay between the woods, as in the approved still.
+- **Task 6.** The far trees are split into areas 80 units wide, so the renderer skips the
+  ones out of view.

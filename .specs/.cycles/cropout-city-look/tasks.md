@@ -53,7 +53,7 @@ Every task is done only when all of these hold:
     roof color in the plan.
   - Commit: `feat(city): rebuild the main buildings, port and storage`
 
-- [ ] **6. Walls, trees and rocks.**
+- [x] **6. Walls, trees and rocks.**
   - Add `city/kit/nature.ts` and `city/kit/walls.ts`. Remove `TreeMesh.vue` and
     `MountainMesh.vue`.
   - Plant the forest to the north and west, and build the mountain ridge behind it.
