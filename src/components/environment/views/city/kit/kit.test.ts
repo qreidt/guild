@@ -5,6 +5,8 @@ import { HOUSE_MODELS, HOUSES, placeHouses } from "./houses.ts";
 import { cross, dot, Kit, sub, type Vec3 } from "./kit.ts";
 import { BOAT, LANDMARKS, STRUCTURE_MODELS } from "./landmarks.ts";
 import { CROP_PLOTS, CROPS, CROPS_MESH } from "./crops.ts";
+import { FOLK_MODELS } from "./folk.ts";
+import { PUFF } from "./smoke.ts";
 import type { MeshData } from "./mesh-data.ts";
 import { byArea, MOUNTAINS_MESH, PLANTINGS } from "./nature.ts";
 import { WALLS_MESH } from "./walls.ts";
@@ -147,4 +149,9 @@ test("both fields hold every crop, at mixed stages, inside their edges", () => {
         const [x, , z] = CROPS_MESH.position.slice(i, i + 3);
         assert.ok(FIELDS.some((f) => inside(f, x, z)), `a plant leaves the field at ${x}, ${z}`);
     }
+});
+
+test("townsfolk and smoke are sound", () => {
+    FOLK_MODELS.forEach((mesh, i) => checkMesh(`person ${i}`, mesh));
+    checkMesh("puff", PUFF);
 });

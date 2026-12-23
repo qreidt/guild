@@ -76,6 +76,14 @@ export const PALETTE = {
     // Trees. The first four are for conifers.
     leaves: ["#2fa37c", "#49b27a", "#a9c451", "#3b9a86", "#d2c04e"],
     snow: "#f4f8fb",
+    smoke: "#ffffff",
+    folk: {
+        shirts: ["#d9534f", "#4b86b4", "#e2b650", "#6aa84f"],
+        skin: ["#c98a5e", "#e8b58c", "#a86b45", "#d9a074"],
+        hair: ["#6b3f2a", "#3d2b24"],
+        straw: "#f0d58a",
+        boots: "#5b3a2c",
+    },
     crops: {
         sprout: "#8fd06a",
         leaf: "#4da66b",

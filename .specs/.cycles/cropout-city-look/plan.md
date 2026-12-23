@@ -207,3 +207,9 @@ no console errors, and a screenshot beside the prototype still. Then one commit.
   ones out of view.
 - **Task 7.** Each field is split into three even blocks, one per crop. The prototype used
   blocks of three plots, which left wheat out of the smaller field.
+- **Task 8.** There are 24 walkers, not 22. Each walks a closed loop, out on one side of the
+  road and back on the other. The prototype's walkers jumped sideways at corners.
+- **Task 8.** The ring finds a building by its roof as well as its base. The prototype only
+  looked at the ground, which is behind the building when the pointer is on the roof.
+- **Task 8.** The Blacksmith and the Apothecary smoke only while the game has them. The ring
+  widens over the six game buildings, not over the port or the storage house.

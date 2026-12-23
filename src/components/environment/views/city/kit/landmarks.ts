@@ -1,6 +1,7 @@
 import { BuildingID } from "../../../../../game/city/buildings/common/Building.ts";
 import { PALETTE } from "../palette.ts";
 import { BuildingKit } from "./building-kit.ts";
+import type { Vec3 } from "./kit.ts";
 import type { MeshData } from "./mesh-data.ts";
 import { barrel, crate, flag, logs, posts, steps } from "./props.ts";
 
@@ -136,7 +137,7 @@ function market(k: BuildingKit): void {
 }
 
 /** Where the forge burns. The view puts a glowing block there. */
-export const FORGE: [number, number, number] = [2.15, 0.78, 0.35];
+export const FORGE: Vec3 = [2.15, 0.78, 0.35];
 
 function blacksmith(k: BuildingKit): void {
     const roof = PALETTE.roofSmith;
@@ -323,6 +324,12 @@ export const LANDMARKS: Partial<Record<BuildingID, MeshData>> = {
     [BuildingID.Apothecary]: build(131, apothecary),
     [BuildingID.LumberMill]: build(132, lumberMill),
     [BuildingID.IronMine]: build(104, ironMine),
+};
+
+/** Chimney tops that smoke, in the building's own space. */
+export const CHIMNEYS: Partial<Record<BuildingID, readonly Vec3[]>> = {
+    [BuildingID.BlackSmith]: [[1.35, 4.45, -0.9]],
+    [BuildingID.Apothecary]: [[1.15, 4.05, -0.7]],
 };
 
 /** Decorative structures, keyed by the `model` of their plot in `town-layout.ts`. */

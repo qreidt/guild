@@ -111,3 +111,13 @@ export function placeHouses(): HousePlacement[] {
 }
 
 export const HOUSES: readonly HousePlacement[] = placeHouses();
+
+/** Where smoke leaves a house's chimney, in the town. */
+function chimneyTop({ model, x, z, rotationY = 0, scale = 1 }: HousePlacement): Vec3 {
+    const [cx, cy, cz] = HOUSE_MODELS[model].chimney;
+    const [cos, sin] = [Math.cos(rotationY), Math.sin(rotationY)];
+    return [x + (cx * cos + cz * sin) * scale, cy * scale, z + (cz * cos - cx * sin) * scale];
+}
+
+/** One fire in five is lit. */
+export const SMOKING_CHIMNEYS: readonly Vec3[] = HOUSES.filter((_, i) => i % 5 === 2).map(chimneyTop);

@@ -104,10 +104,16 @@ export function eyeAt(pose: Pose): [number, number, number] {
 }
 
 /**
- * Ground point under a screen point. `nx` and `ny` run from -1 to 1, with `ny`
- * up. Null when the ray never comes down.
+ * Ground point under a screen point, or the point `height` above the ground. `nx`
+ * and `ny` run from -1 to 1, with `ny` up. Null when the ray never comes down.
  */
-export function groundAt(pose: Pose, aspect: number, nx: number, ny: number): { x: number; z: number } | null {
+export function groundAt(
+    pose: Pose,
+    aspect: number,
+    nx: number,
+    ny: number,
+    height = 0,
+): { x: number; z: number } | null {
     const { pitch, fov } = lensAt(pose.zoom);
     const tanV = Math.tan(verticalFov(fov, aspect) / 2);
     const right = nx * tanV * aspect;
@@ -116,7 +122,7 @@ export function groundAt(pose: Pose, aspect: number, nx: number, ny: number): { 
     if (down <= 1e-6) return null;
 
     const [ex, ey, ez] = eyeAt(pose);
-    const t = ey / down;
+    const t = (ey - height) / down;
     const forward = (Math.cos(pitch) + up * Math.sin(pitch)) * t;
     const [dx, dz] = onGround(pose.yaw, right * t, forward);
     return { x: ex + dx, z: ez + dz };

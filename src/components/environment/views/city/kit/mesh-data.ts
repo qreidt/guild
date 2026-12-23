@@ -32,6 +32,8 @@ export interface Instance {
     z: number;
     y?: number;
     rotationY?: number;
+    /** Tilt to its own side, in radians. */
+    lean?: number;
     scale?: number;
     /** Multiplies the vertex colors. */
     color?: string;

@@ -494,7 +494,8 @@ function rectAt([x, z]: Vec2, r: GroundRect): GroundRect {
     return { x: x + r.x, z: z + r.z, w: r.w, d: r.d };
 }
 
-function distanceToRoad(x: number, z: number, { from, to }: Road): number {
+/** Distance to the middle line of a road. */
+export function distanceToRoad(x: number, z: number, { from, to }: Road): number {
     const dx = to[0] - from[0];
     const dz = to[1] - from[1];
     const t = Math.min(1, Math.max(0, ((x - from[0]) * dx + (z - from[1]) * dz) / (dx * dx + dz * dz)));

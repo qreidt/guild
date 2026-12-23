@@ -67,7 +67,7 @@ Every task is done only when all of these hold:
     current field rectangles.
   - Commit: `feat(city): crop fields with growth stages`
 
-- [ ] **8. Townsfolk, smoke and the cursor ring.**
+- [x] **8. Townsfolk, smoke and the cursor ring.**
   - Add `Townsfolk.vue`, `ChimneySmoke.vue`, `CursorRing.vue`.
   - Done when: walkers stay on the roads, the ring widens over a main building, and all
     motion stops under `prefers-reduced-motion`.

@@ -11,10 +11,15 @@ import WaterMesh from "./city/WaterMesh.vue";
 import GroundCover from "./city/GroundCover.vue";
 import HousesMesh from "./city/HousesMesh.vue";
 import BoatMesh from "./city/BoatMesh.vue";
+import ChimneySmoke from "./city/ChimneySmoke.vue";
+import CursorRing from "./city/CursorRing.vue";
+import Townsfolk from "./city/Townsfolk.vue";
 import NatureMesh from "./city/NatureMesh.vue";
 import KitMesh from "./city/kit/KitMesh.vue";
 import { CROPS_MESH } from "./city/kit/crops.ts";
-import { FORGE, LANDMARKS, STRUCTURE_MODELS } from "./city/kit/landmarks.ts";
+import { SMOKING_CHIMNEYS } from "./city/kit/houses.ts";
+import { CHIMNEYS, FORGE, LANDMARKS, STRUCTURE_MODELS } from "./city/kit/landmarks.ts";
+import type { Vec3 } from "./city/kit/kit.ts";
 import type { MeshData } from "./city/kit/mesh-data.ts";
 import { WALLS_MESH } from "./city/kit/walls.ts";
 import { PALETTE } from "./city/palette.ts";
@@ -55,14 +60,15 @@ const GRID_POS: [number, number, number] = [1.5, 0.02, 1.5];
 // The game's buildings at their fixed plots. The mesh data never changes, so a
 // tick patches the existing nodes and rebuilds nothing.
 const landmarks = computed(() => {
-  const out: { id: BuildingID; plot: HeroPlot; model: MeshData }[] = [];
+  const out: { id: BuildingID; plot: HeroPlot; model: MeshData; chimneys?: readonly Vec3[] }[] = [];
   for (const { id } of props.view.buildings) {
     const plot = HERO_PLOTS[id];
     const model = LANDMARKS[id];
-    if (plot && model) out.push({ id, plot, model });
+    if (plot && model) out.push({ id, plot, model, chimneys: CHIMNEYS[id] });
   }
   return out;
 });
+const landmark_spots = computed(() => landmarks.value.map((b) => b.plot.position));
 </script>
 
 <template>
@@ -95,6 +101,7 @@ const landmarks = computed(() => {
         :scale="b.plot.scale"
       >
         <KitMesh :data="b.model" />
+        <ChimneySmoke v-if="b.chimneys" :tops="b.chimneys" />
         <TresMesh v-if="b.id === BuildingID.BlackSmith" :position="FORGE">
           <TresBoxGeometry :args="[0.62, 0.2, 0.5]" />
           <TresMeshStandardMaterial :color="PALETTE.forge" :emissive="PALETTE.forgeGlow" :emissive-intensity="2.2" />
@@ -114,6 +121,9 @@ const landmarks = computed(() => {
       <BoatMesh />
 
       <HousesMesh />
+      <ChimneySmoke :tops="SMOKING_CHIMNEYS" />
+      <Townsfolk />
+      <CursorRing :rig="rig" :plots="landmark_spots" />
     </TresCanvas>
   </div>
 </template>
