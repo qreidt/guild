@@ -234,3 +234,6 @@ no console errors, and a screenshot beside the prototype still. Then one commit.
 - **After task 9, the camera.** `MAP_CENTER` moved from `(-12, -6)` to `(-21, -5)`, so the
   camera can still rest over every building. A test checks that. The painted ground, the
   detailed trees and the far forest moved north with it.
+- **After task 9, the height.** The view fills the page between the top and bottom bars. It
+  used to be 72% of the window height, which left an empty strip below it. It never gets
+  shorter than 380 pixels. In a lower window the page scrolls.

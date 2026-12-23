@@ -72,7 +72,7 @@ const landmark_spots = computed(() => landmarks.value.map((b) => b.plot.position
 </script>
 
 <template>
-  <div class="relative w-full h-[72vh] min-h-[380px] rounded-lg overflow-hidden border border-gray-700">
+  <div class="relative w-full h-full min-h-[380px] rounded-lg overflow-hidden border border-gray-700">
     <TresCanvas
       :clear-color="PALETTE.waterDeep"
       :shadow-map-type="PCFShadowMap"
