@@ -5,18 +5,22 @@ import {
     dragTo,
     edgeScroll,
     eyeAt,
+    frameShot,
     groundAt,
+    leave,
     lensAt,
     MAP_CENTER,
     mapLimit,
     stepRig,
     verticalFov,
     viewRadius,
+    visit,
     ZOOM_MAX,
     ZOOM_MIN,
     zoomBy,
     type CameraRig,
 } from "./camera-rig.ts";
+import { SHOTS } from "./shots.ts";
 import { FIELDS, HERO_PLOTS, WALLS } from "./town-layout.ts";
 
 const DEG = Math.PI / 180;
@@ -156,4 +160,145 @@ test("only the outer 50 pixels scroll the map", () => {
     assert.deepEqual(edgeScroll(0, 300, 800, 600), { right: -1, forward: 0 });
     assert.deepEqual(edgeScroll(800, 0, 800, 600), { right: 1, forward: 1 });
     assert.deepEqual(edgeScroll(400, 600, 800, 600), { right: 0, forward: -1 });
+});
+
+const PANEL = 484;
+const FORGE = { x: -4, z: -4, yaw: Math.PI / 4, zoom: 0.45 };
+const MINE = { x: -64, z: 2, yaw: Math.PI / 4, zoom: 0.45 };
+/** Where the player stands before a panel opens. */
+const SPOT = { x: 6, z: 20, yaw: 1, zoom: 0.7 };
+
+function rigAt(spot: typeof SPOT): CameraRig {
+    const rig = createRig();
+    Object.assign(rig.view, spot);
+    Object.assign(rig.goal, spot);
+    return rig;
+}
+
+test("a shot stands in the middle of the free part, with room, in every window", () => {
+    for (const [width, height] of [[792, 576], [1208, 776], [1688, 956], [2328, 1316], [1688, 500], [600, 900]]) {
+        const aspect = width / height;
+        for (const [id, shot] of Object.entries(SHOTS)) {
+            const pose = frameShot(shot, width, height, PANEL);
+            const free = Math.max(1 - PANEL / width, 0.3);
+            const spot = groundAt(pose, aspect, free - 1, -0.2);
+            assert.ok(spot);
+            near(spot.x, shot.x, 1e-6);
+            near(spot.z, shot.z, 1e-6);
+
+            const { distance, fov } = lensAt(pose.zoom);
+            const tall = 2 * distance * Math.tan(verticalFov(fov, aspect) / 2);
+            assert.ok(tall >= 8 && tall * aspect * free >= 8, `${id} does not fit in ${width}×${height}`);
+
+            const { limit, band } = mapLimit(pose.zoom);
+            assert.ok(fromCenter(pose) <= limit + band, `${id} is off the map in ${width}×${height}`);
+        }
+    }
+});
+
+test("a flight ends exactly on the building and stays there", () => {
+    for (const place of [FORGE, MINE]) {
+        const rig = rigAt(SPOT);
+        visit(rig, place);
+        run(rig, STILL, 0.3);
+        assert.ok(rig.flight, "it takes some time");
+        run(rig, STILL, 3);
+        assert.equal(rig.flight, null);
+        assert.deepEqual(rig.view, place);
+        run(rig, STILL, 5);
+        near(rig.view.x, place.x);
+        near(rig.view.z, place.z);
+    }
+});
+
+test("a long flight rises on the way, and a short one does not", () => {
+    const highest = (x: number): number => {
+        const rig = rigAt({ ...FORGE, x });
+        visit(rig, FORGE);
+        let zoom = 0;
+        while (rig.flight) {
+            stepRig(rig, STILL, FRAME);
+            zoom = Math.max(zoom, rig.view.zoom);
+        }
+        return zoom;
+    };
+    near(highest(4), FORGE.zoom);
+    assert.ok(highest(-60) > FORGE.zoom + 0.2);
+});
+
+test("a flight turns the short way around", () => {
+    const rig = rigAt({ ...SPOT, yaw: 2 * Math.PI + 1 });
+    visit(rig, FORGE);
+    run(rig, STILL, 3);
+    near(rig.view.yaw, 2 * Math.PI + FORGE.yaw);
+});
+
+test("closing returns the camera, also after a second building and in mid-flight", () => {
+    const rig = rigAt(SPOT);
+    visit(rig, FORGE);
+    run(rig, STILL, 3);
+    visit(rig, MINE);
+    run(rig, STILL, 0.4);
+    leave(rig);
+    run(rig, STILL, 0.4);
+    // Opened again on the way back: home is still the first spot.
+    visit(rig, FORGE);
+    run(rig, STILL, 3);
+    leave(rig);
+    run(rig, STILL, 3);
+    for (const key of ["x", "z", "yaw", "zoom"] as const) near(rig.view[key], SPOT[key]);
+});
+
+test("any move by the player ends a flight, and closing then leaves the camera there", () => {
+    const grab = (rig: CameraRig): void => {
+        const ground = groundAt(rig.view, 1.6, 0, 0);
+        assert.ok(ground);
+        dragTo(rig, ground, 1.6, 0.02, 0);
+    };
+    const moves: ((rig: CameraRig) => void)[] = [
+        (rig) => zoomBy(rig, 1),
+        (rig) => stepRig(rig, { ...STILL, forward: 1 }, FRAME),
+        (rig) => stepRig(rig, { ...STILL, spin: 1 }, FRAME),
+        grab,
+    ];
+    for (const move of moves) {
+        const rig = rigAt(SPOT);
+        visit(rig, FORGE);
+        run(rig, STILL, 0.4);
+        const before = { ...rig.view };
+        move(rig);
+        assert.equal(rig.flight, null);
+        assert.ok(Math.hypot(rig.view.x - before.x, rig.view.z - before.z) < 1.5, "it does not jump");
+        run(rig, STILL, 2);
+        const rest = { ...rig.view };
+        leave(rig);
+        assert.equal(rig.flight, null);
+        run(rig, STILL, 2);
+        near(rig.view.x, rest.x, 1e-3);
+        near(rig.view.z, rest.z, 1e-3);
+    }
+});
+
+test("home follows the player when they move and then open another building", () => {
+    const rig = rigAt(SPOT);
+    visit(rig, FORGE);
+    run(rig, STILL, 3);
+    run(rig, { ...STILL, right: 1 }, 0.5);
+    run(rig, STILL, 2);
+    const rest = { ...rig.goal };
+    visit(rig, MINE);
+    run(rig, STILL, 3);
+    leave(rig);
+    run(rig, STILL, 3);
+    near(rig.view.x, rest.x, 1e-3);
+    near(rig.view.z, rest.z, 1e-3);
+});
+
+test("with less motion the camera jumps there and back", () => {
+    const rig = rigAt(SPOT);
+    visit(rig, MINE, true);
+    assert.deepEqual(rig.view, MINE);
+    assert.equal(rig.flight, null);
+    leave(rig, true);
+    for (const key of ["x", "z", "yaw", "zoom"] as const) near(rig.view[key], SPOT[key]);
 });

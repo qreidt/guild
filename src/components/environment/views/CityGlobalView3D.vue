@@ -4,6 +4,7 @@ import { TresCanvas } from "@tresjs/core";
 import { PCFShadowMap } from "three";
 import { BuildingID } from "../../../game/city/buildings/common/Building.ts";
 import type { CityView } from "../../../modules/environment-view/types.ts";
+import type { PanelID } from "../../panels/panels.ts";
 import CityCameraRig from "./city/CityCameraRig.vue";
 import CityLight from "./city/CityLight.vue";
 import LandMesh from "./city/LandMesh.vue";
@@ -24,10 +25,11 @@ import type { MeshData } from "./city/kit/mesh-data.ts";
 import { WALLS_MESH } from "./city/kit/walls.ts";
 import { PALETTE } from "./city/palette.ts";
 import { createRig } from "./city/camera-rig.ts";
+import { SHOTS } from "./city/shots.ts";
 import { HERO_PLOTS, STRUCTURES, type HeroPlot } from "./city/town-layout.ts";
 
 /**
- * The 3D city, shown when no building or list is open. It follows the look of
+ * The 3D city. It is always on screen, behind any open panel. It follows the look of
  * Epic's Cropout sample (`.specs/.cycles/cropout-city-look/`).
  *
  * `town-layout.ts` says where things stand, `coast.ts` where the land ends, and
@@ -36,12 +38,14 @@ import { HERO_PLOTS, STRUCTURES, type HeroPlot } from "./city/town-layout.ts";
  * once and never on a tick. City money and citizens are in the app's top bar, not
  * over the canvas.
  *
- * Reads exclusively from the `CityView` prop, with no engine access (R4.2).
- * `three` and `@tresjs/core` are imported only in the `.vue` files here, and the
- * container lazy-loads this component, so they stay out of the initial bundle.
+ * It reads only its props, with no engine access. `three` and `@tresjs/core` are
+ * imported only in the `.vue` files here, and `App.vue` loads this component later,
+ * so they stay out of the first bundle.
  */
 const props = defineProps<{
   view: CityView;
+  /** The open panel. The camera shows what it is about. */
+  open: PanelID | null;
 }>();
 
 // Plain object on purpose: it changes every frame, and nothing in the template reads it.
@@ -72,14 +76,14 @@ const landmark_spots = computed(() => landmarks.value.map((b) => b.plot.position
 </script>
 
 <template>
-  <div class="relative w-full h-full min-h-[380px] rounded-lg overflow-hidden border border-gray-700">
+  <div class="relative size-full overflow-hidden">
     <TresCanvas
       :clear-color="PALETTE.waterDeep"
       :shadow-map-type="PCFShadowMap"
       :tone-mapping-exposure="0.98"
       shadows
     >
-      <CityCameraRig :rig="rig" />
+      <CityCameraRig :rig="rig" :shot="open && (SHOTS[open] ?? null)" />
       <CityLight :rig="rig" />
 
       <WaterMesh />

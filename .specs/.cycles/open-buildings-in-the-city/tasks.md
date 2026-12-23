@@ -47,7 +47,7 @@ Every task is done only when all of these hold:
   - Done when: export works, fulfilled quests fold and unfold, and an empty list says so.
   - Commit: `feat(ui): house-shaped panels for quests, market and adventurers`
 
-- [ ] **6. The city stays, and the camera flies.**
+- [x] **6. The city stays, and the camera flies.**
   - Keep the city mounted behind every panel. Add flights and framing to `camera-rig.ts`,
     with tests.
   - Done when: each building lands in the free part of the canvas, closing returns the

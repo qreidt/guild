@@ -22,8 +22,8 @@
       <LeftMenu :buildings="city.buildings" :open="open_panel" @open="open_panel = $event" />
     </template>
 
-    <CityGlobalView3D v-if="open_panel === null" :view="city_view" />
-    <div v-else class="absolute inset-0 flex items-start justify-end px-5 py-4">
+    <CityGlobalView3D :view="city_view" :open="open_panel" />
+    <div v-if="open_panel !== null" class="pointer-events-none absolute inset-y-4 right-5 flex max-w-full items-start *:pointer-events-auto">
       <OpenPanel :id="open_panel" @close="open_panel = null" />
     </div>
 
@@ -58,6 +58,6 @@ const c = reactive(GameControllerSingleton) as GameController;
 const city = c.city;
 const city_view = useCityView();
 
-/** Null shows the city alone. */
+/** The panel over the city. Null shows the city alone. */
 const open_panel = ref<PanelID|null>(null);
 </script>
