@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { computed, onMounted, shallowRef, type Component } from "vue";
+import { computed, type Component } from "vue";
 import { TresCanvas } from "@tresjs/core";
-import type { DirectionalLight } from "three";
+import { PCFShadowMap } from "three";
 import { BuildingID } from "../../../game/city/buildings/common/Building.ts";
 import type { CityView } from "../../../modules/environment-view/types.ts";
 import HouseMesh from "./city/HouseMesh.vue";
@@ -17,6 +17,7 @@ import MountainMesh from "./city/MountainMesh.vue";
 import PortMesh from "./city/PortMesh.vue";
 import StorageMesh from "./city/StorageMesh.vue";
 import CityCameraRig from "./city/CityCameraRig.vue";
+import CityLight from "./city/CityLight.vue";
 import { createRig } from "./city/camera-rig.ts";
 import {
   DECORATIVE_HOUSES,
@@ -59,7 +60,7 @@ const GROUND_ROT: [number, number, number] = [-Math.PI / 2, 0, 0];
 // ── Debug toggle ──────────────────────────────────────────────────────────
 // Flip to `true` to overlay the cell grid (lines fall on cell boundaries, one
 // square per grid cell) — handy for visualising placement. Purely cosmetic.
-const SHOW_GRID = true;
+const SHOW_GRID = false;
 
 // 32 cells × CELL(3) = 96 units; offset by half a cell so lines sit on the
 // cell boundaries rather than through cell centres.
@@ -98,32 +99,18 @@ const STRUCTURE_MODELS: Record<string, Component> = {
 function structureModel(model: string): Component | undefined {
   return STRUCTURE_MODELS[model];
 }
-
-// Configure the sun's shadow camera imperatively — pierced props alone don't
-// re-run updateProjectionMatrix(), so the frustum wouldn't take effect.
-const sun = shallowRef<DirectionalLight | null>(null);
-onMounted(() => {
-  const light = sun.value;
-  if (!light || !light.shadow) return;
-  light.castShadow = true;
-  light.shadow.mapSize.set(2048, 2048);
-  const cam = light.shadow.camera;
-  cam.left = -36;
-  cam.right = 36;
-  cam.top = 36;
-  cam.bottom = -36;
-  cam.near = 1;
-  cam.far = 100;
-  cam.updateProjectionMatrix();
-});
 </script>
 
 <template>
   <div class="relative w-full h-[72vh] min-h-[380px] rounded-lg overflow-hidden border border-gray-700">
-    <TresCanvas :clear-color="PALETTE.sky" shadows>
+    <TresCanvas
+      :clear-color="PALETTE.waterDeep"
+      :shadow-map-type="PCFShadowMap"
+      :tone-mapping-exposure="0.98"
+      shadows
+    >
       <CityCameraRig :rig="rig" />
-      <TresAmbientLight :intensity="0.75" />
-      <TresDirectionalLight ref="sun" :position="[26, 34, 14]" :intensity="1.45" color="#fff2dd" />
+      <CityLight :rig="rig" />
 
       <!-- grass ground -->
       <TresMesh :rotation="GROUND_ROT" receive-shadow>

@@ -24,7 +24,7 @@ Every task is done only when all of these hold:
     canvas, and the camera cannot leave the map.
   - Commit: `feat(city): Cropout camera rig with zoom, pan and rotate`
 
-- [ ] **2. Light and color.**
+- [x] **2. Light and color.**
   - Fix the shadow setup in `CityGlobalView3D.vue`. Side sun, sky fill, shadow area that
     follows the camera. New `PALETTE`. `SHOW_GRID = false`.
   - Done when: the live light reports `castShadow: true`, shadows fall across the ground at

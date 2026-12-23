@@ -103,28 +103,31 @@ export interface Mountain {
 }
 
 export const PALETTE = {
-    sky: "#bfe1ff",
-    grass: "#74ad57",
-    field: "#b98a4b",
-    water: "#4a90d9",
-    stone: "#a7adb3",
-    towerStone: "#969ca2",
-    path: "#cdb083",
-    flag: "#d23b3b",
-    trunk: "#7a5234",
-    foliage: ["#3f7d3a", "#4e9a45", "#357a37"],
-    /** House wall tints (stucco / timber). */
-    walls: ["#e8dcc2", "#dccaa8", "#d6c19c", "#cdb89e", "#e3d2b0"],
-    /** Roof tints (terracotta / red / brown). */
-    roofs: ["#b4502c", "#9c3f24", "#c2613a", "#a8472a", "#8f3a20", "#6b4f3a"],
-    /** Hero-model materials. */
-    wood: "#8a6038",
-    plank: "#caa86a",
-    rock: "#8a8f94",
-    ironDark: "#3b3f44",
-    forge: "#ff6a00",
-    /** Muted Manor Lords–style market-stall canopy cloths. */
-    cloth: ["#e0d4b4", "#b5524a", "#caa14e", "#6f8fa8", "#7d8a5a", "#9c6b43"],
+    /** Light. */
+    sun: "#ffe9c4",
+    skyFill: "#cfeaff",
+    groundFill: "#4a9a86",
+    /** Ground and water. */
+    grass: "#4fae7c",
+    field: "#8a6248",
+    path: "#d9bd86",
+    water: "#1fc3bd",
+    waterDeep: "#0f9aa6",
+    trunk: "#7d452c",
+    foliage: ["#2f9a78", "#3aa884", "#4db98c"],
+    /** Plaster on house walls. */
+    walls: ["#f0e2c4", "#ead9b8", "#f3e8d0", "#e6d3ae", "#eedcba"],
+    /** Rose-red tiles, four shades. */
+    roofs: ["#c4696c", "#b85d64", "#cd7a72", "#b9605c"],
+    stone: "#a9abbb",
+    towerStone: "#84879c",
+    wood: "#a5613c",
+    plank: "#d29a5c",
+    rock: "#84879c",
+    ironDark: "#3b3f52",
+    forge: "#ff8a2a",
+    flag: "#4b86b4",
+    cloth: ["#f4ead2", "#d9596a", "#e8b04a", "#4b86b4", "#6fae62", "#c9803f"],
 };
 
 export const GROUND_SIZE = 100;

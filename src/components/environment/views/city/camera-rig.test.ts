@@ -11,6 +11,7 @@ import {
     mapLimit,
     stepRig,
     verticalFov,
+    viewRadius,
     ZOOM_MAX,
     ZOOM_MIN,
     zoomBy,
@@ -78,6 +79,20 @@ test("the right of the screen is to the right of the eye", () => {
     assert.ok(hit);
     near(hit.x, widthAt(1) / 2, 1e-6);
     near(hit.z, 0, 1e-6);
+});
+
+test("the view radius covers all four corners, at every zoom and window shape", () => {
+    for (const zoom of [ZOOM_MIN, 0.5, 1, ZOOM_MAX]) {
+        for (const aspect of [0.5, 4 / 3, 16 / 9, 21 / 9]) {
+            const pose = { x: 3, z: -4, yaw: 0.9, zoom };
+            const radius = viewRadius(pose, aspect);
+            for (const [nx, ny] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) {
+                const hit = groundAt(pose, aspect, nx, ny);
+                assert.ok(hit);
+                assert.ok(Math.hypot(hit.x - pose.x, hit.z - pose.z) <= radius + 1e-6);
+            }
+        }
+    }
 });
 
 test("a drag keeps the grabbed ground under the pointer", () => {

@@ -122,6 +122,13 @@ export function groundAt(pose: Pose, aspect: number, nx: number, ny: number): { 
     return { x: ex + dx, z: ez + dz };
 }
 
+/** Distance from the target to the farthest ground point on screen. */
+export function viewRadius(pose: Pose, aspect: number): number {
+    const corner = groundAt(pose, aspect, 1, 1);
+    // The top corners are farthest, since the camera looks down at the ground at a slant.
+    return corner ? Math.hypot(corner.x - pose.x, corner.z - pose.z) : 0;
+}
+
 /** Turn screen-right and screen-forward into a world `(x, z)` step. */
 function onGround(yaw: number, right: number, forward: number): [number, number] {
     const s = Math.sin(yaw);

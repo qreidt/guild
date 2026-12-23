@@ -51,7 +51,7 @@ const CRATES: [number, number, number][] = [
     <!-- timber gable roof -->
     <TresMesh :position="[-2.0, 2.1, 0.4]" :rotation="[0, Math.PI / 4, 0]" cast-shadow>
       <TresConeGeometry :args="[1.9, 1.0, 4]" />
-      <TresMeshStandardMaterial :color="PALETTE.roofs[5]" />
+      <TresMeshStandardMaterial :color="PALETTE.roofs[0]" />
     </TresMesh>
     <!-- a low stone quay wall edging the water -->
     <TresMesh :position="[-0.4, 0.3, 0.4]" cast-shadow receive-shadow>
