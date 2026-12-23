@@ -3,7 +3,7 @@ import { onMounted, shallowRef } from "vue";
 import { useLoop, useTres } from "@tresjs/core";
 import { Vector3, type DirectionalLight } from "three";
 import { viewRadius, type CameraRig } from "./camera-rig.ts";
-import { PALETTE } from "./town-layout.ts";
+import { PALETTE } from "./palette.ts";
 
 /**
  * A warm sun low on the left of the start view, and a sky fill that is pale blue

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import HouseMesh from "./HouseMesh.vue";
-import { PALETTE } from "./town-layout.ts";
+import { PALETTE } from "./palette.ts";
 
 /**
  * Blacksmith workshop: a timber building shell (reusing HouseMesh) with a tall
@@ -40,7 +40,7 @@ const SOOT_ROOF = "#4a4640";
     </TresMesh>
     <TresMesh :position="[1.1, 4.25, -0.8]" cast-shadow>
       <TresBoxGeometry :args="[0.9, 0.25, 0.9]" />
-      <TresMeshStandardMaterial :color="PALETTE.towerStone" />
+      <TresMeshStandardMaterial :color="PALETTE.stoneDark" />
     </TresMesh>
 
     <!-- forge hearth + glowing coals at the front -->

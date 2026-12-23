@@ -1,5 +1,6 @@
 import { mulberry32, type RandomFn } from "../../../../modules/random/random.ts";
-import { DIRT, FIELDS, PALETTE, ROADS, type GroundRect, type Road } from "./town-layout.ts";
+import { PALETTE } from "./palette.ts";
+import { DIRT, FIELDS, ROADS, type GroundRect, type Road } from "./town-layout.ts";
 
 /**
  * Paints the ground on canvases: grass tones, roads and dirt with ragged edges,

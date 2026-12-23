@@ -5,7 +5,7 @@ import { DoubleSide, Mesh, MeshBasicMaterial } from "three";
 import { toGeometry } from "./kit/KitMesh.vue";
 import { COAST, shoreBand } from "./coast.ts";
 import { prefersStill } from "./motion.ts";
-import { PALETTE } from "./town-layout.ts";
+import { PALETTE } from "./palette.ts";
 
 /** Turquoise water over a flat seabed, with two foam lines that wash along the beach. */
 

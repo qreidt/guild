@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { PALETTE } from "./town-layout.ts";
+import { PALETTE } from "./palette.ts";
 
 /**
  * Manor Lords–style marketplace: a loose cluster of open stalls (wooden counter
@@ -65,12 +65,12 @@ const CANOPY_ROT: [number, number, number] = [0.34, 0, 0];
       <!-- counter -->
       <TresMesh :position="[0, 0.35, 0]" cast-shadow receive-shadow>
         <TresBoxGeometry :args="[1.3, 0.7, 0.8]" />
-        <TresMeshStandardMaterial :color="PALETTE.wood" />
+        <TresMeshStandardMaterial :color="PALETTE.timber" />
       </TresMesh>
       <!-- corner poles -->
       <TresMesh v-for="(p, j) in POLE_OFFSETS" :key="j" :position="[p[0], 0.75, p[1]]" cast-shadow>
         <TresBoxGeometry :args="[0.08, 1.5, 0.08]" />
-        <TresMeshStandardMaterial :color="PALETTE.wood" />
+        <TresMeshStandardMaterial :color="PALETTE.timber" />
       </TresMesh>
       <!-- slanted cloth canopy -->
       <TresMesh :position="[0, 1.55, 0]" :rotation="CANOPY_ROT" cast-shadow>
@@ -84,7 +84,7 @@ const CANOPY_ROT: [number, number, number] = [0.34, 0, 0];
       </TresMesh>
       <TresMesh :position="[0.45, 0.95, 0.1]" cast-shadow>
         <TresCylinderGeometry :args="[0.2, 0.2, 0.5, 8]" />
-        <TresMeshStandardMaterial :color="PALETTE.wood" />
+        <TresMeshStandardMaterial :color="PALETTE.timber" />
       </TresMesh>
     </TresGroup>
   </TresGroup>

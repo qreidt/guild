@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import HouseMesh from "./HouseMesh.vue";
-import { PALETTE } from "./town-layout.ts";
+import { PALETTE } from "./palette.ts";
 
 /**
  * Lumber mill: a small cabin (reusing HouseMesh) flanked by the signature
@@ -48,13 +48,13 @@ const LOG_STACK: [number, number, number][] = [
     <TresGroup :position="[-1.6, 0, 0.8]">
       <TresMesh v-for="(l, i) in LOG_STACK" :key="i" :position="l" :rotation="LOG_ROT" cast-shadow receive-shadow>
         <TresCylinderGeometry :args="[0.24, 0.24, 2.4, 8]" />
-        <TresMeshStandardMaterial :color="PALETTE.wood" />
+        <TresMeshStandardMaterial :color="PALETTE.timber" />
       </TresMesh>
     </TresGroup>
     <TresGroup :position="[-1.6, 0, -1.9]">
       <TresMesh v-for="(l, i) in LOG_STACK" :key="'b' + i" :position="l" :rotation="LOG_ROT" cast-shadow receive-shadow>
         <TresCylinderGeometry :args="[0.22, 0.22, 2.4, 8]" />
-        <TresMeshStandardMaterial :color="PALETTE.wood" />
+        <TresMeshStandardMaterial :color="PALETTE.timber" />
       </TresMesh>
     </TresGroup>
 
@@ -71,15 +71,15 @@ const LOG_STACK: [number, number, number][] = [
     <!-- sawhorse with a log -->
     <TresMesh :position="[3.1, 0.55, -0.6]" :rotation="LOG_ROT" cast-shadow>
       <TresCylinderGeometry :args="[0.2, 0.2, 1.8, 8]" />
-      <TresMeshStandardMaterial :color="PALETTE.wood" />
+      <TresMeshStandardMaterial :color="PALETTE.timber" />
     </TresMesh>
     <TresMesh :position="[2.6, 0.27, -0.6]" cast-shadow>
       <TresBoxGeometry :args="[0.1, 0.55, 0.5]" />
-      <TresMeshStandardMaterial :color="PALETTE.wood" />
+      <TresMeshStandardMaterial :color="PALETTE.timber" />
     </TresMesh>
     <TresMesh :position="[3.6, 0.27, -0.6]" cast-shadow>
       <TresBoxGeometry :args="[0.1, 0.55, 0.5]" />
-      <TresMeshStandardMaterial :color="PALETTE.wood" />
+      <TresMeshStandardMaterial :color="PALETTE.timber" />
     </TresMesh>
   </TresGroup>
 </template>

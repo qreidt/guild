@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import HouseMesh from "./HouseMesh.vue";
-import { PALETTE } from "./town-layout.ts";
+import { PALETTE } from "./palette.ts";
 
 /**
  * Adventurers' Guild: a broad timber-and-plaster hall with a stone porch, a
@@ -53,24 +53,24 @@ const NOTICES: [number, number][] = [
     <!-- porch posts + lintel -->
     <TresMesh v-for="x in [-0.75, 0.75]" :key="x" :position="[x, 0.95, 1.95]" cast-shadow>
       <TresBoxGeometry :args="[0.16, 1.7, 0.16]" />
-      <TresMeshStandardMaterial :color="PALETTE.wood" />
+      <TresMeshStandardMaterial :color="PALETTE.timber" />
     </TresMesh>
     <TresMesh :position="[0, 1.88, 1.95]" cast-shadow>
       <TresBoxGeometry :args="[1.9, 0.18, 0.24]" />
-      <TresMeshStandardMaterial :color="PALETTE.wood" />
+      <TresMeshStandardMaterial :color="PALETTE.timber" />
     </TresMesh>
 
     <!-- door -->
     <TresMesh :position="[0, 0.75, 1.42]">
       <TresBoxGeometry :args="[0.9, 1.5, 0.1]" />
-      <TresMeshStandardMaterial :color="PALETTE.trunk" />
+      <TresMeshStandardMaterial :color="PALETTE.timberDark" />
     </TresMesh>
 
     <!-- the quest board, standing beside the porch -->
     <TresGroup :position="[-1.55, 0, 1.6]" :rotation="[0, 0.5, 0]">
       <TresMesh v-for="x in [-0.42, 0.42]" :key="x" :position="[x, 0.55, 0]" cast-shadow>
         <TresBoxGeometry :args="[0.12, 1.1, 0.12]" />
-        <TresMeshStandardMaterial :color="PALETTE.wood" />
+        <TresMeshStandardMaterial :color="PALETTE.timber" />
       </TresMesh>
       <TresMesh :position="[0, 1.15, 0]" cast-shadow receive-shadow>
         <TresBoxGeometry :args="[1.1, 0.85, 0.1]" />
@@ -86,7 +86,7 @@ const NOTICES: [number, number][] = [
     <!-- banner pole + hanging guild banner -->
     <TresMesh :position="[1.7, 1.8, 1.5]" cast-shadow>
       <TresCylinderGeometry :args="[0.07, 0.07, 3.6, 8]" />
-      <TresMeshStandardMaterial :color="PALETTE.wood" />
+      <TresMeshStandardMaterial :color="PALETTE.timber" />
     </TresMesh>
     <TresMesh :position="[1.7, 2.75, 1.72]" cast-shadow>
       <TresBoxGeometry :args="[0.06, 1.3, 0.5]" />

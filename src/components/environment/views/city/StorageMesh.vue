@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import HouseMesh from "./HouseMesh.vue";
-import { PALETTE } from "./town-layout.ts";
+import { PALETTE } from "./palette.ts";
 
 /**
  * A medieval storage warehouse / granary: a large timber barn shell (reusing
@@ -43,7 +43,7 @@ const SACKS: [number, number][] = [[1.9, 0.0], [2.2, 0.35], [1.7, -0.3]];
     <!-- big plank doors on the gable end (facing +x) -->
     <TresMesh :position="[1.82, 1.0, 0]" cast-shadow>
       <TresBoxGeometry :args="[0.1, 1.9, 1.8]" />
-      <TresMeshStandardMaterial :color="PALETTE.wood" />
+      <TresMeshStandardMaterial :color="PALETTE.timber" />
     </TresMesh>
     <!-- door cross-braces -->
     <TresMesh :position="[1.88, 1.0, 0]" :rotation="[0.6, 0, 0]" cast-shadow>
@@ -68,7 +68,7 @@ const SACKS: [number, number][] = [[1.9, 0.0], [2.2, 0.35], [1.7, -0.3]];
     <!-- barrels -->
     <TresMesh v-for="(b, i) in BARRELS" :key="'bar' + i" :position="[b[0], 0.32, b[1]]" cast-shadow>
       <TresCylinderGeometry :args="[0.26, 0.26, 0.64, 8]" />
-      <TresMeshStandardMaterial :color="PALETTE.wood" />
+      <TresMeshStandardMaterial :color="PALETTE.timber" />
     </TresMesh>
 
     <!-- grain sacks (rounded) -->

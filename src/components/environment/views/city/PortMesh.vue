@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { PALETTE } from "./town-layout.ts";
+import { PALETTE } from "./palette.ts";
 
 /**
  * A medieval harbour. A small stone-and-timber quay hut sits on the land side
@@ -21,8 +21,8 @@ withDefaults(
   { rotationY: 0, scale: 1 },
 );
 
-const STONE = PALETTE.towerStone;
-const TIMBER = PALETTE.wood;
+const STONE = PALETTE.stoneDark;
+const TIMBER = PALETTE.timber;
 const PLANK = PALETTE.plank;
 const DECK_Y = 0.34;
 

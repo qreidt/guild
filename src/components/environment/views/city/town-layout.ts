@@ -1,6 +1,7 @@
 import { BuildingID } from "../../../../game/city/buildings/common/Building.ts";
 import { mulberry32 } from "../../../../modules/random/random.ts";
 import { insideCoast } from "./coast.ts";
+import { PALETTE } from "./palette.ts";
 import {
     blockCenter,
     buildOccupancy,
@@ -53,20 +54,14 @@ export interface HeroPlot {
 export interface HouseTransform {
     id: string;
     position: Vec2;
+    /** A whole number of quarter turns. */
     rotationY: number;
-    width: number;
-    depth: number;
-    baseHeight: number;
-    roofHeight: number;
-    wallColor: string;
-    roofColor: string;
 }
 
 export interface DenseHouseTransform {
     id: string;
     /** (x, z) centre of the 2×2 block. */
     position: Vec2;
-    rotationY: number;
     seed: number;
 }
 
@@ -109,42 +104,6 @@ export interface Mountain {
     radius: number;
     height: number;
 }
-
-export const PALETTE = {
-    /** Light. */
-    sun: "#ffe9c4",
-    skyFill: "#cfeaff",
-    groundFill: "#4a9a86",
-    /** Ground and water. */
-    grass: "#4fae7c",
-    grassLight: "#6cc290",
-    grassDark: "#3a9670",
-    tuft: ["#8fdcae", "#6fcf9a"],
-    dirt: "#d9bd86",
-    dirtDark: "#c4a26c",
-    soil: "#8a6248",
-    bank: "#a98a5c",
-    sand: "#ecd3a0",
-    shallows: "#37bdb3",
-    water: "#1fc3bd",
-    waterDeep: "#0f9aa6",
-    foam: "#ffffff",
-    trunk: "#7d452c",
-    foliage: ["#2f9a78", "#3aa884", "#4db98c"],
-    /** Plaster on house walls. */
-    walls: ["#f0e2c4", "#ead9b8", "#f3e8d0", "#e6d3ae", "#eedcba"],
-    /** Rose-red tiles, four shades. */
-    roofs: ["#c4696c", "#b85d64", "#cd7a72", "#b9605c"],
-    stone: "#a9abbb",
-    towerStone: "#84879c",
-    wood: "#a5613c",
-    plank: "#d29a5c",
-    rock: "#84879c",
-    ironDark: "#3b3f52",
-    forge: "#ff8a2a",
-    flag: "#4b86b4",
-    cloth: ["#f4ead2", "#d9596a", "#e8b04a", "#4b86b4", "#6fae62", "#c9803f"],
-};
 
 // ---------------------------------------------------------------------------
 // Town extents — an INLAND rectangle, not a symmetric ring. The town grew north
@@ -455,10 +414,6 @@ for (const { anchor, w, d, occ } of PLACED) {
 // 0005). The seeds below are unchanged, so the town is placed identically.
 // ---------------------------------------------------------------------------
 
-function pick<T>(rnd: () => number, arr: T[]): T {
-    return arr[Math.floor(rnd() * arr.length)];
-}
-
 /** Stable per-cell seed. */
 const cellSeed = (i: number, j: number): number => (Math.imul(i | 0, 73856093) ^ Math.imul(j | 0, 19349663) ^ 0x9e3779b9) >>> 0;
 
@@ -502,7 +457,7 @@ export const WALL_BOXES: BoxRect[] = WALL_CELLS.map((w) => {
             id: `tower-${w.cell[0]}-${w.cell[1]}`,
             position: [cx, TOWER_H / 2, cz],
             size: [TOWER_W, TOWER_H, TOWER_W],
-            color: PALETTE.towerStone,
+            color: PALETTE.stoneDark,
         };
     }
     const size: Vec3 = w.axis === "z" ? [WALL_T, WALL_H, CELL] : [CELL, WALL_H, WALL_T];
@@ -569,28 +524,19 @@ export function isOpenGrass(x: number, z: number, margin = 0): boolean {
     );
 }
 
-/** Single houses (1×1) — deterministic dims/colours per cell. */
-export const DECORATIVE_HOUSES: HouseTransform[] = HOUSE_SINGLES.map(([i, j]) => {
-    const rnd = mulberry32(cellSeed(i, j));
-    const [cx, cz] = cellCenter(i, j);
-    return {
-        id: `house-${i}-${j}`,
-        position: [cx, cz],
-        rotationY: Math.round(rnd() * 3) * (Math.PI / 2) + (rnd() - 0.5) * 0.25,
-        width: 1.3 + rnd() * 0.8,
-        depth: 1.3 + rnd() * 0.8,
-        baseHeight: 1.0 + rnd() * 0.9,
-        roofHeight: 0.8 + rnd() * 0.6,
-        wallColor: pick(rnd, PALETTE.walls),
-        roofColor: pick(rnd, PALETTE.roofs),
-    };
-});
+/** Single houses (1×1). `kit/houses.ts` picks their model and roof. */
+export const DECORATIVE_HOUSES: HouseTransform[] = HOUSE_SINGLES.map(([i, j]) => ({
+    id: `house-${i}-${j}`,
+    position: cellCenter(i, j),
+    rotationY: Math.round(mulberry32(cellSeed(i, j))() * 3) * (Math.PI / 2),
+}));
 
 /** Dense "5+" housing blocks (2×2) — centre of each merged block. */
-export const DENSE_HOUSES: DenseHouseTransform[] = DENSE_ANCHORS.map(([i, j]) => {
-    const [cx, cz] = blockCenter(i, j, 2, 2);
-    return { id: `dense-${i}-${j}`, position: [cx, cz], rotationY: 0, seed: cellSeed(i, j) };
-});
+export const DENSE_HOUSES: DenseHouseTransform[] = DENSE_ANCHORS.map(([i, j]) => ({
+    id: `dense-${i}-${j}`,
+    position: blockCenter(i, j, 2, 2),
+    seed: cellSeed(i, j),
+}));
 
 // ---------------------------------------------------------------------------
 // Trees — non-occupying decoration. Generated near the old forest/edge regions,

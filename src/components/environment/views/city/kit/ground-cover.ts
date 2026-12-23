@@ -1,5 +1,6 @@
 import { mulberry32 } from "../../../../../modules/random/random.ts";
-import { isOpenGrass, PALETTE } from "../town-layout.ts";
+import { PALETTE } from "../palette.ts";
+import { isOpenGrass } from "../town-layout.ts";
 import { linearRgb, type Instance, type MeshData, type Rgb } from "./mesh-data.ts";
 
 /** Grass tufts and small white flowers, and where they grow. */

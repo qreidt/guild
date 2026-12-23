@@ -38,7 +38,7 @@ Every task is done only when all of these hold:
     the coast by a check at module load, and roads and dirt have ragged edges.
   - Commit: `feat(city): curved coast, open land and painted ground`
 
-- [ ] **4. Part kit and houses.**
+- [x] **4. Part kit and houses.**
   - Add `city/kit/kit.ts` with a test, `city/kit/houses.ts`, `KitMesh.vue`,
     `KitInstances.vue`. Remove `HouseDenseMesh.vue`. `HouseMesh.vue` stays until task 5,
     because the main buildings use it.

@@ -1,0 +1,101 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { BuildingKit } from "./building-kit.ts";
+import { HOUSE_MODELS, HOUSES, placeHouses } from "./houses.ts";
+import { cross, dot, Kit, sub, type Vec3 } from "./kit.ts";
+import type { MeshData } from "./mesh-data.ts";
+
+type Triangle = { points: Vec3[]; normals: Vec3[] };
+
+function triangles(mesh: MeshData): Triangle[] {
+    const read = (from: Float32Array, v: number): Vec3 => [from[v * 3], from[v * 3 + 1], from[v * 3 + 2]];
+    const out: Triangle[] = [];
+    for (let v = 0; v < mesh.position.length / 3; v += 3) {
+        const at = [v, v + 1, v + 2];
+        out.push({ points: at.map((i) => read(mesh.position, i)), normals: at.map((i) => read(mesh.normal, i)) });
+    }
+    return out;
+}
+
+const facing = ({ points: [a, b, c] }: Triangle): Vec3 => cross(sub(b, a), sub(c, a));
+
+/** Finite numbers, unit normals, and corners ordered so the lit side is the visible side. */
+function checkMesh(name: string, mesh: MeshData): void {
+    assert.ok(mesh.position.length > 0, `${name} is empty`);
+    assert.equal(mesh.normal.length, mesh.position.length);
+    assert.equal(mesh.color?.length, mesh.position.length);
+    for (const list of [mesh.position, mesh.normal, mesh.color ?? []]) {
+        for (const v of list) assert.ok(Number.isFinite(v), `${name} has a value that is not a number`);
+    }
+    for (const t of triangles(mesh)) {
+        const n = facing(t);
+        const area = Math.hypot(...n);
+        for (const m of t.normals) {
+            assert.ok(Math.abs(Math.hypot(...m) - 1) < 1e-4, `${name} has a normal that is not unit length`);
+            if (area > 1e-6) assert.ok(dot(n, m) / area > -0.05, `${name} has a triangle lit from behind`);
+        }
+    }
+}
+
+const PARTS: Record<string, (k: BuildingKit) => void> = {
+    box: (k) => k.box(1, 2, 0.5, 0, 0, 0, "#808080", { skew: 0.03, taper: 0.8 }),
+    cylinder: (k) => k.cylinder(0.5, 0.3, 1, 0, 0, 0, "#808080"),
+    cone: (k) => k.cylinder(0.5, 0, 1, 0, 0, 0, "#808080"),
+    rock: (k) => k.blob(0.6, 0, 0, 0, "#808080", { detail: 0 }),
+    leaves: (k) => k.blob(0.6, 0, 0, 0, "#808080", { smooth: true }),
+    tile: (k) => k.tile(0.4, 0.6, 0.12, "#808080"),
+    roof: (k) => k.roof(2, 1.6, 1, 0, "#808080"),
+    walls: (k) => k.walls(2, 1.6, 1.2),
+    window: (k) => k.window(0, 0, 0, 0),
+    door: (k) => k.door(0, 0, 0),
+    chimney: (k) => k.chimney(0, 0, 0, 1),
+};
+
+for (const [name, draw] of Object.entries(PARTS)) {
+    test(`${name} is a sound mesh, also when turned and scaled`, () => {
+        const k = new BuildingKit(1);
+        draw(k);
+        k.push(3, 1, -2, 0.4, 1.1, -0.3, 0.7);
+        draw(k);
+        checkMesh(name, k.build());
+    });
+}
+
+for (const name of ["box", "cylinder", "cone", "rock", "leaves"]) {
+    test(`every side of a ${name} faces out`, () => {
+        const k = new BuildingKit(1);
+        PARTS[name](k);
+        const all = triangles(k.build());
+        const points = all.flatMap((t) => t.points);
+        const middle = [0, 1, 2].map((axis) => points.reduce((sum, p) => sum + p[axis], 0) / points.length) as Vec3;
+        for (const t of all) {
+            if (Math.hypot(...facing(t)) > 1e-6) assert.ok(dot(facing(t), sub(t.points[0], middle)) > 0);
+        }
+    });
+}
+
+test("pop returns to the frame before push", () => {
+    const k = new Kit(1);
+    k.push(5, 0, 0).pop().pop(9);
+    k.box(1, 1, 1, 0, 0, 0, "#808080");
+    assert.ok(k.build().position.every((v) => Math.abs(v) <= 1));
+});
+
+test("the same seed builds the same shape", () => {
+    const build = (seed: number): MeshData => {
+        const k = new BuildingKit(seed);
+        k.walls(2, 1.6, 1.2);
+        return k.build();
+    };
+    assert.deepEqual(build(4), build(4));
+    assert.notDeepEqual(build(4), build(5));
+});
+
+test("house models are sound and the town places them the same way each time", () => {
+    HOUSE_MODELS.forEach((m, i) => {
+        checkMesh(`house ${i} walls`, m.walls);
+        checkMesh(`house ${i} roof`, m.roof);
+    });
+    assert.deepEqual(placeHouses(), HOUSES);
+    assert.ok(HOUSES.every((h) => HOUSE_MODELS[h.model]));
+});

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import HouseMesh from "./HouseMesh.vue";
-import { PALETTE } from "./town-layout.ts";
+import { PALETTE } from "./palette.ts";
 
 /**
  * Apothecary: a timbered shop with a steep herb-green roof, a chimney carrying a
@@ -45,15 +45,15 @@ const LOG_ROT: [number, number, number] = [0, 0, Math.PI / 2];
     <!-- timber framing on the front wall -->
     <TresMesh :position="[-0.9, 1.0, 1.32]" cast-shadow>
       <TresBoxGeometry :args="[0.14, 2.0, 0.08]" />
-      <TresMeshStandardMaterial :color="PALETTE.wood" />
+      <TresMeshStandardMaterial :color="PALETTE.timber" />
     </TresMesh>
     <TresMesh :position="[0.9, 1.0, 1.32]" cast-shadow>
       <TresBoxGeometry :args="[0.14, 2.0, 0.08]" />
-      <TresMeshStandardMaterial :color="PALETTE.wood" />
+      <TresMeshStandardMaterial :color="PALETTE.timber" />
     </TresMesh>
     <TresMesh :position="[0, 1.9, 1.32]" cast-shadow>
       <TresBoxGeometry :args="[3.0, 0.14, 0.08]" />
-      <TresMeshStandardMaterial :color="PALETTE.wood" />
+      <TresMeshStandardMaterial :color="PALETTE.timber" />
     </TresMesh>
 
     <!-- shop window with a lit bottle behind the glass -->
@@ -65,7 +65,7 @@ const LOG_ROT: [number, number, number] = [0, 0, Math.PI / 2];
     <!-- door -->
     <TresMesh :position="[0.55, 0.55, 1.34]" cast-shadow>
       <TresBoxGeometry :args="[0.7, 1.1, 0.06]" />
-      <TresMeshStandardMaterial :color="PALETTE.wood" />
+      <TresMeshStandardMaterial :color="PALETTE.timber" />
     </TresMesh>
 
     <!-- chimney with a small copper still on top -->
@@ -85,11 +85,11 @@ const LOG_ROT: [number, number, number] = [0, 0, Math.PI / 2];
     <!-- hanging shop sign on a bracket -->
     <TresMesh :position="[1.62, 2.05, 0.9]" :rotation="LOG_ROT" cast-shadow>
       <TresCylinderGeometry :args="[0.05, 0.05, 0.7, 6]" />
-      <TresMeshStandardMaterial :color="PALETTE.wood" />
+      <TresMeshStandardMaterial :color="PALETTE.timber" />
     </TresMesh>
     <TresMesh :position="[1.92, 1.72, 0.9]" cast-shadow>
       <TresCylinderGeometry :args="[0.04, 0.04, 0.5, 6]" />
-      <TresMeshStandardMaterial :color="PALETTE.wood" />
+      <TresMeshStandardMaterial :color="PALETTE.timber" />
     </TresMesh>
     <TresMesh :position="[1.92, 1.24, 0.9]" cast-shadow>
       <TresBoxGeometry :args="[0.08, 0.7, 0.75]" />
@@ -99,7 +99,7 @@ const LOG_ROT: [number, number, number] = [0, 0, Math.PI / 2];
     <!-- planters of drying herbs out front -->
     <TresMesh :position="[-1.7, 0.2, 1.5]" cast-shadow receive-shadow>
       <TresBoxGeometry :args="[0.9, 0.4, 0.5]" />
-      <TresMeshStandardMaterial :color="PALETTE.wood" />
+      <TresMeshStandardMaterial :color="PALETTE.timber" />
     </TresMesh>
     <TresMesh :position="[-1.7, 0.55, 1.5]" cast-shadow>
       <TresConeGeometry :args="[0.42, 0.6, 7]" />
@@ -107,7 +107,7 @@ const LOG_ROT: [number, number, number] = [0, 0, Math.PI / 2];
     </TresMesh>
     <TresMesh :position="[0.1, 0.16, 2.05]" cast-shadow receive-shadow>
       <TresBoxGeometry :args="[0.7, 0.32, 0.45]" />
-      <TresMeshStandardMaterial :color="PALETTE.wood" />
+      <TresMeshStandardMaterial :color="PALETTE.timber" />
     </TresMesh>
     <TresMesh :position="[0.1, 0.46, 2.05]" cast-shadow>
       <TresConeGeometry :args="[0.34, 0.5, 7]" />

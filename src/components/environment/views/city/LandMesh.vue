@@ -4,7 +4,7 @@ import { CanvasTexture, MeshStandardMaterial, RepeatWrapping, SRGBColorSpace } f
 import KitMesh from "./kit/KitMesh.vue";
 import { LAND_BACK_X, landSheet, shoreBand } from "./coast.ts";
 import { PAINTED, paintPlainGrass, paintTown } from "./ground-paint.ts";
-import { PALETTE } from "./town-layout.ts";
+import { PALETTE } from "./palette.ts";
 
 /**
  * The land: plain grass to the horizon, the painted ground of the town on top,

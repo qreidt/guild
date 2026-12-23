@@ -4,8 +4,6 @@ import { TresCanvas } from "@tresjs/core";
 import { PCFShadowMap } from "three";
 import { BuildingID } from "../../../game/city/buildings/common/Building.ts";
 import type { CityView } from "../../../modules/environment-view/types.ts";
-import HouseMesh from "./city/HouseMesh.vue";
-import HouseDenseMesh from "./city/HouseDenseMesh.vue";
 import TreeMesh from "./city/TreeMesh.vue";
 import MarketMesh from "./city/MarketMesh.vue";
 import BlacksmithMesh from "./city/BlacksmithMesh.vue";
@@ -21,13 +19,12 @@ import CityLight from "./city/CityLight.vue";
 import LandMesh from "./city/LandMesh.vue";
 import WaterMesh from "./city/WaterMesh.vue";
 import GroundCover from "./city/GroundCover.vue";
+import HousesMesh from "./city/HousesMesh.vue";
+import { PALETTE } from "./city/palette.ts";
 import { createRig } from "./city/camera-rig.ts";
 import {
-  DECORATIVE_HOUSES,
-  DENSE_HOUSES,
   HERO_PLOTS,
   MOUNTAINS,
-  PALETTE,
   STRUCTURES,
   TREES,
   WALL_BOXES,
@@ -161,28 +158,7 @@ function structureModel(model: string): Component | undefined {
         />
       </template>
 
-      <!-- decorative houses -->
-      <HouseMesh
-        v-for="d in DECORATIVE_HOUSES"
-        :key="d.id"
-        :position="[d.position[0], 0, d.position[1]]"
-        :rotation-y="d.rotationY"
-        :width="d.width"
-        :depth="d.depth"
-        :base-height="d.baseHeight"
-        :roof-height="d.roofHeight"
-        :wall-color="d.wallColor"
-        :roof-color="d.roofColor"
-      />
-
-      <!-- dense "5+" housing blocks (a merged 2×2 of houses) -->
-      <HouseDenseMesh
-        v-for="b in DENSE_HOUSES"
-        :key="b.id"
-        :position="[b.position[0], 0, b.position[1]]"
-        :rotation-y="b.rotationY"
-        :seed="b.seed"
-      />
+      <HousesMesh />
 
       <!-- trees -->
       <TreeMesh

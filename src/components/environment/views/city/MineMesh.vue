@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { PALETTE } from "./town-layout.ts";
+import { PALETTE } from "./palette.ts";
 
 /**
  * Iron mine: a faceted rocky mound with a dark tunnel portal, a timber-framed
