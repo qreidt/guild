@@ -19,7 +19,8 @@ Every task is done only when all of these hold:
     rotate, soft map limit, edge scroll. Add `city/camera-rig.test.ts`.
   - Add `CityCameraRig.vue`. Remove the fixed `TresPerspectiveCamera`.
   - Done when: zoom 0 and zoom 1 give the exact Cropout values in the plan's table, zoom 1.6
-    fits the whole island in a 16:9 window, wheel, drag, keys and edge scroll work, the page does not scroll while the pointer is over the
+    fits the town, farms, mill and mine in a 16:9 window, wheel, drag, keys and edge scroll
+    work, the page does not scroll while the pointer is over the
     canvas, and the camera cannot leave the map.
   - Commit: `feat(city): Cropout camera rig with zoom, pan and rotate`
 
@@ -30,12 +31,12 @@ Every task is done only when all of these hold:
     every zoom, and the grid is gone.
   - Commit: `feat(city): side light, working shadows and the new palette`
 
-- [ ] **3. Island, sea and ground.**
-  - Add `city/coast.ts` with a test, `IslandMesh.vue`, `WaterMesh.vue`,
+- [ ] **3. Coast, land and ground.**
+  - Add `city/coast.ts` with a test, `LandMesh.vue`, `WaterMesh.vue`,
     `GroundCover.vue`. Remove `GROUND_PATCHES`. Drop trees that fall in the sea.
   - Done when: no map edge is visible anywhere the camera can go, every occupant is inside
     the coast by a check at module load, and roads and dirt have ragged edges.
-  - Commit: `feat(city): island coast, water and painted ground`
+  - Commit: `feat(city): curved coast, open land and painted ground`
 
 - [ ] **4. Part kit and houses.**
   - Add `city/kit/kit.ts` with a test, `city/kit/houses.ts`, `KitMesh.vue`,
@@ -55,8 +56,10 @@ Every task is done only when all of these hold:
 - [ ] **6. Walls, trees and rocks.**
   - Add `city/kit/nature.ts` and `city/kit/walls.ts`. Remove `TreeMesh.vue` and
     `MountainMesh.vue`.
-  - Done when: walls and towers stand on the same cells as today and the gates are open.
-  - Commit: `feat(city): stone walls, new trees, rocks and crags`
+  - Plant the forest to the north and west, and build the mountain ridge behind it.
+  - Done when: walls and towers stand on the same cells as today, the gates are open, and
+    forest or ridge fills the land to the edge of the farthest view.
+  - Commit: `feat(city): stone walls, forest, rocks and a mountain ridge`
 
 - [ ] **7. Crops.**
   - Add `city/kit/crops.ts`.
@@ -72,9 +75,19 @@ Every task is done only when all of these hold:
 
 - [ ] **9. Focus blur, performance and docs.**
   - Blur at the top and bottom of the canvas. Measure frame time and tune.
-  - Update `CLAUDE.md` (camera, island, kit), `.specs/architecture.md`,
+  - Update `CLAUDE.md` (camera, coast, kit), `.specs/architecture.md`,
     `.specs/features/interface-controls/README.md` and `.specs/.cycles/README.md`. Record
     as-built deltas in `plan.md`.
   - Done when: the frame rate on this machine is recorded in `plan.md`, `npm run build`
     passes, and `three` is still absent from the initial bundle.
   - Commit: `feat(city): focus blur, performance pass and docs`
+
+- [ ] **10. Numbers on the 3D view. Only if the user picks it (D4).**
+  - Add `CityHud.vue`, plain DOM with no `three` import. Add `money` and `citizens` to
+    `CityView` and `mapCityView()`, with a test. Hide both in the `App.vue` header while the
+    city view shows.
+  - Update `.specs/features/interface-controls/README.md`, and record the change to
+    requirement 12 in the `3d-city-grid` spec.
+  - Done when: each number shows in exactly one place on every screen, the numbers follow the
+    tick, and dragging the map still works when it starts on top of a number.
+  - Commit: `feat(city): show money and citizens on the 3D view`

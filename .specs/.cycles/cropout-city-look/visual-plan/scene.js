@@ -213,24 +213,24 @@ function oldTown(town) {
   return { ground, fields, houses, heroes, nature, grid };
 }
 
-// ---------------------------------------------------------------- island, sea, ground
-const COAST = [[17.5, -24], [16, -17], [15.4, -12.5], [14, -8.8], [11.7, -7], [11.2, -4.4], [12.1, -2], [14.8, -0.4], [15.8, 5], [15.4, 12], [17.4, 18], [18, 24], [13, 30], [3, 32.5], [-8, 31], [-18, 33], [-29, 30], [-40, 27], [-46, 18], [-48, 6], [-47, -8], [-50, -20], [-49, -34], [-41, -45], [-29, -49], [-18, -44], [-9, -39.5], [2, -39], [11, -37], [17, -32]];
-function coastline(n = 420) {
-  const pts = new THREE.CatmullRomCurve3(COAST.map(([x, z]) => new THREE.Vector3(x, 0, z)), true, "centripetal").getSpacedPoints(n).slice(0, n);
-  const nor = pts.map((_, i) => { const t = pts[(i + 1) % n].clone().sub(pts[(i + n - 1) % n]).normalize(); return new THREE.Vector3(-t.z, 0, t.x); });
-  const c = new THREE.Vector3(-15, 0, -8);
-  if (nor[0].dot(pts[0].clone().sub(c)) < 0) nor.forEach((v) => v.negate());
-  return { pts, nor, n };
+// ---------------------------------------------------------------- coast, sea, ground
+// The south shore, east to west. Land runs on to the north, past anything the camera can see.
+const COAST = [[34, -250], [24, -170], [29, -120], [18, -88], [25, -66], [17.6, -47], [19.6, -36], [17, -29], [17.4, -23], [16, -17], [15.4, -12.5], [14, -8.8], [11.7, -7], [11.2, -4.4], [12.1, -2], [14.8, -0.4], [15.8, 5], [15.4, 12], [17.4, 18], [18.4, 25], [15.4, 33], [17.6, 44], [26, 57], [20, 76], [27, 104], [19, 150], [30, 250]];
+const BACK = -260; // where the land mesh stops, far out of view
+function coastline(n = 900) {
+  const pts = new THREE.CatmullRomCurve3(COAST.map(([x, z]) => new THREE.Vector3(x, 0, z)), false, "centripetal").getSpacedPoints(n - 1);
+  const nor = pts.map((_, i) => { const t = pts[Math.min(i + 1, n - 1)].clone().sub(pts[Math.max(i - 1, 0)]).normalize(); return new THREE.Vector3(t.z, 0, -t.x); });
+  return { pts, nor, n, land: [...pts, new THREE.Vector3(BACK, 0, 250), new THREE.Vector3(BACK, 0, -250)] };
 }
 const inside = (pts, x, z) => { let r = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const a = pts[i], b = pts[j]; if (a.z > z !== b.z > z && x < ((b.x - a.x) * (z - a.z)) / (b.z - a.z) + a.x) r = !r; } return r; };
 
 /** Strip between two offsets of the coastline, coloured edge to edge. */
 function ring(coast, d0, y0, c0, d1, y1, c1) {
   const p = [], c = [], ix = [], a = new THREE.Color(c0), b = new THREE.Color(c1);
-  for (let i = 0; i <= coast.n; i++) {
-    const q = coast.pts[i % coast.n], m = coast.nor[i % coast.n];
+  for (let i = 0; i < coast.n; i++) {
+    const q = coast.pts[i], m = coast.nor[i];
     p.push(q.x + m.x * d0, y0, q.z + m.z * d0, q.x + m.x * d1, y1, q.z + m.z * d1); c.push(a.r, a.g, a.b, b.r, b.g, b.b);
-    if (i < coast.n) { const k = i * 2; ix.push(k, k + 2, k + 1, k + 1, k + 2, k + 3); }
+    if (i < coast.n - 1) { const k = i * 2; ix.push(k, k + 2, k + 1, k + 1, k + 2, k + 3); }
   }
   const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(p, 3)); g.setAttribute("color", new THREE.Float32BufferAttribute(c, 3)); g.setIndex(ix); g.computeVertexNormals();
   const N = g.attributes.normal; if (N.getY(4) < 0) { for (let i = 0; i < ix.length; i += 3) [ix[i + 1], ix[i + 2]] = [ix[i + 2], ix[i + 1]]; g.setIndex(ix); g.computeVertexNormals(); }
@@ -263,24 +263,35 @@ function groundTexture(town, spots) {
     }
   };
   for (const s of spots) { patch(...s, COLORS.dirtDark, 0.36, 0.14); crumbs(...s); }
-  road(0, -25.5, 0, 24.5, 2.3); road(-30, 0, 15.6, 0, 2.3); road(-37, -0.4, -29, 0, 1.5); road(-26, -23.8, 0, -23.4, 1.4); road(0, -23.4, 14, -23.4, 1.4);
+  road(0, -25.5, 0, 24.5, 2.3); road(-30, 0, 15.6, 0, 2.3); road(-37, -0.4, -29, 0, 1.5); road(-39, -0.6, -53, 4, 1.4); road(-53, 4, -74, 2, 1.4); road(0, 24, 3, 40, 2); road(3, 40, 1, 56, 1.8); road(-26, -23.8, 0, -23.4, 1.4); road(0, -23.4, 14, -23.4, 1.4);
   for (const s of spots) patch(...s, COLORS.dirt, 0.36);
   g.globalAlpha = 0.35; for (let i = 0; i < 900; i++) { const a = spots[Math.floor(r() * spots.length)]; g.fillStyle = COLORS.dirtDark; g.beginPath(); g.ellipse(X(a[0] + (r() - 0.5) * a[2]), Y(a[1] + (r() - 0.5) * a[3]), (0.04 + r() * 0.09) * k, (0.03 + r() * 0.06) * k, r() * 3, 0, 7); g.fill(); }
   g.globalAlpha = 1;
+  // Fade the painted square into the plain grass that surrounds it.
+  g.globalCompositeOperation = "destination-out";
+  for (const [x0, y0, x1, y1] of [[0, 0, 1, 0], [1, 0, 0, 0], [0, 0, 0, 1], [0, 1, 0, 0]]) { const e = 9 * k, L = g.createLinearGradient(x0 * N, y0 * N, x0 * N + Math.sign(x1 - x0) * e, y0 * N + Math.sign(y1 - y0) * e); L.addColorStop(0, "#000"); L.addColorStop(1, "transparent"); g.fillStyle = L; g.fillRect(0, 0, N, N); }
+  g.globalCompositeOperation = "source-over";
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.flipY = false;
   return { t, uv: (x, z) => [(x + 75) / S, (z + 65) / S] };
 }
 
-function island(town, spots, blocked) {
+function country(town, spots, blocked) {
   const coast = coastline(), tex = groundTexture(town, spots), r = mulberry(5);
-  const shape = new THREE.Shape(coast.pts.map((p) => new THREE.Vector2(p.x, p.z))), g = new THREE.ShapeGeometry(shape, 1), P = g.attributes.position, uv = [], pos = [];
-  for (let i = 0; i < P.count; i++) { pos.push(P.getX(i), 0, P.getY(i)); uv.push(...tex.uv(P.getX(i), P.getY(i))); }
-  const ix = Array.from(g.index.array), up = (a, b, c) => (pos[b * 3 + 2] - pos[a * 3 + 2]) * (pos[c * 3] - pos[a * 3]) - (pos[b * 3] - pos[a * 3]) * (pos[c * 3 + 2] - pos[a * 3 + 2]) > 0;
-  for (let i = 0; i < ix.length; i += 3) if (!up(ix[i], ix[i + 1], ix[i + 2])) [ix[i + 1], ix[i + 2]] = [ix[i + 2], ix[i + 1]];
-  g.setIndex(ix);
-  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
-  g.setAttribute("normal", new THREE.Float32BufferAttribute(pos.map((_, i) => (i % 3 === 1 ? 1 : 0)), 3));
-  const grass = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: tex.t, roughness: 0.95 })); grass.receiveShadow = true;
+  // Two flat sheets: plain mottled grass everywhere, and the painted square around the town.
+  const sheet = (poly, y, uvOf, mat) => {
+    const g = new THREE.ShapeGeometry(new THREE.Shape(poly.map((p) => new THREE.Vector2(p.x, p.z))), 1), P = g.attributes.position, uv = [], pos = [];
+    for (let i = 0; i < P.count; i++) { pos.push(P.getX(i), y, P.getY(i)); uv.push(...uvOf(P.getX(i), P.getY(i))); }
+    const ix = Array.from(g.index.array), up = (a, b, c) => (pos[b * 3 + 2] - pos[a * 3 + 2]) * (pos[c * 3] - pos[a * 3]) - (pos[b * 3] - pos[a * 3]) * (pos[c * 3 + 2] - pos[a * 3 + 2]) > 0;
+    for (let i = 0; i < ix.length; i += 3) if (!up(ix[i], ix[i + 1], ix[i + 2])) [ix[i + 1], ix[i + 2]] = [ix[i + 2], ix[i + 1]];
+    g.setIndex(ix); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+    g.setAttribute("normal", new THREE.Float32BufferAttribute(pos.map((_, i) => (i % 3 === 1 ? 1 : 0)), 3));
+    const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ roughness: 0.95, ...mat })); m.receiveShadow = true; return m;
+  };
+  const tc2 = document.createElement("canvas"); tc2.width = tc2.height = 512; const tg = tc2.getContext("2d"), tr = mulberry(21); tg.fillStyle = COLORS.grass; tg.fillRect(0, 0, 512, 512); tg.globalAlpha = 0.3;
+  for (let i = 0; i < 16; i++) { const x = tr() * 512, y = tr() * 512, R = 40 + tr() * 80; for (const a of [-512, 0, 512]) for (const b of [-512, 0, 512]) { const gr = tg.createRadialGradient(x + a, y + b, 0, x + a, y + b, R); gr.addColorStop(0, i % 2 ? COLORS.grassLight : COLORS.grassDark); gr.addColorStop(1, "transparent"); tg.fillStyle = gr; tg.fillRect(x + a - R, y + b - R, 2 * R, 2 * R); } }
+  const plain = new THREE.CanvasTexture(tc2); plain.colorSpace = THREE.SRGBColorSpace; plain.wrapS = plain.wrapT = THREE.RepeatWrapping; plain.anisotropy = 8;
+  const near = coast.pts.filter((p) => p.z > -65 && p.z < 55);
+  const grass = [sheet(coast.land, -0.015, (x, z) => [x / 46, z / 46], { map: plain }), sheet([...near, new THREE.Vector3(-75, 0, near.at(-1).z), new THREE.Vector3(-75, 0, near[0].z)], 0, tex.uv, { map: tex.t, transparent: true, depthWrite: false })];
   const shore = [ring(coast, -0.02, 0, COLORS.grassLight, 0.16, -0.05, COLORS.grass), ring(coast, 0.16, -0.05, "#a98a5c", 0.24, -0.24, "#a98a5c"), ring(coast, 0.24, -0.24, COLORS.sand, 2.1, -0.52, COLORS.sand), ring(coast, 2.1, -0.52, "#d8d3a0", 5.5, -1.6, "#37bdb3"), ring(coast, 5.5, -1.6, "#37bdb3", 11, -3, COLORS.deep)];
   shore.forEach((m) => (m.receiveShadow = true));
   const flat = (c, y, o = {}) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(700, 700), new THREE.MeshStandardMaterial({ color: c, roughness: 0.35, ...o })); m.rotation.x = -PI / 2; m.position.y = y; m.receiveShadow = true; return m; };
@@ -288,7 +299,7 @@ function island(town, spots, blocked) {
   const foam = [0, 1].map((k) => { const m = ring(coast, 2, -0.47, COLORS.foam, 2.2, -0.47, COLORS.foam); m.material = new THREE.MeshBasicMaterial({ color: "#fff", transparent: true, opacity: k ? 0.35 : 0.85, side: THREE.DoubleSide }); m.userData.k = k; return m; });
   const tick = (t) => foam.forEach((m) => {
     const A = m.geometry.attributes.position, k = m.userData.k;
-    for (let i = 0; i <= coast.n; i++) { const q = coast.pts[i % coast.n], n = coast.nor[i % coast.n], a = (i / coast.n) * 2 * PI, d = 1.95 + k * 0.75 + Math.sin(t * 0.8 + a * 9) * 0.16 + Math.sin(a * 41 + k) * 0.07 + Math.sin(t * 0.55 + k * 2) * 0.12, w = 0.13 + 0.07 * Math.sin(a * 23 + t); A.setXYZ(i * 2, q.x + n.x * d, -0.47, q.z + n.z * d); A.setXYZ(i * 2 + 1, q.x + n.x * (d + w), -0.47, q.z + n.z * (d + w)); }
+    for (let i = 0; i < coast.n; i++) { const q = coast.pts[i], n = coast.nor[i], a = i * 0.0125, d = 1.95 + k * 0.75 + Math.sin(t * 0.8 + a * 9) * 0.16 + Math.sin(a * 41 + k) * 0.07 + Math.sin(t * 0.55 + k * 2) * 0.12, w = 0.13 + 0.07 * Math.sin(a * 23 + t); A.setXYZ(i * 2, q.x + n.x * d, -0.47, q.z + n.z * d); A.setXYZ(i * 2 + 1, q.x + n.x * (d + w), -0.47, q.z + n.z * (d + w)); }
     A.needsUpdate = true;
   });
   tick(0);
@@ -296,18 +307,18 @@ function island(town, spots, blocked) {
   const tuft = new Kit(3), tc = new THREE.Color("#ffffff");
   for (let i = 0; i < 6; i++) { const a = (i / 6) * 2 * PI, h = 0.34 + tuft.r() * 0.3, x = Math.cos(a) * 0.13, z = Math.sin(a) * 0.13, lx = x * 2.1, lz = z * 2.1, s = 0.055; tuft.face([new THREE.Vector3(x - z * 0.5, 0, z + x * 0.5), new THREE.Vector3(x + z * 0.5, 0, z - x * 0.5), new THREE.Vector3(lx + s, h, lz), new THREE.Vector3(lx - s, h, lz + s)], tc, new THREE.Vector3(0, -1, 0), (v) => 0.86 + v.y * 0.5, () => new THREE.Vector3(0, 1, 0)); }
   const flower = new Kit(4); for (let i = 0; i < 3; i++) { const a = i * 2.2, d = 0.13 + i * 0.07; flower.cyl(0.02, 0.02, 0.24, Math.cos(a) * d, 0, Math.sin(a) * d, "#79c98f", { seg: 4 }); flower.blob(0.075, Math.cos(a) * d, 0.27, Math.sin(a) * d, "#fffbe9", { d: 0, sy: 0.6, ao: 0.1 }); }
-  const free = (x, z, m = 0) => inside(coast.pts, x, z) && !blocked(x, z, m);
-  const scatter = (n, m, f) => { const out = []; for (let i = 0; i < n * 6 && out.length < n; i++) { const x = -50 + r() * 70, z = -50 + r() * 85; if (free(x, z, m)) out.push(f(x, z)); } return out; };
+  const free = (x, z, m = 0) => inside(coast.land, x, z) && !blocked(x, z, m);
+  const scatter = (n, m, f) => { const out = []; for (let i = 0; i < n * 6 && out.length < n; i++) { const x = -88 + r() * 114, z = -78 + r() * 150; if (free(x, z, m)) out.push(f(x, z)); } return out; };
   const tm = matte(); tm.side = THREE.DoubleSide;
-  const tufts = instances(tuft.build(), scatter(1500, 0.3, (x, z) => ({ x, z, ry: r() * 6, s: 0.45 + r() * 0.55, color: r() < 0.6 ? COLORS.tuft : "#6fcf9a" })), tm); tufts.castShadow = false;
-  const flowers = instances(flower.build(), scatter(230, 0.3, (x, z) => ({ x, z, ry: r() * 6, s: 0.8 + r() * 0.5 }))); flowers.castShadow = false;
+  const tufts = instances(tuft.build(), scatter(4200, 0.3, (x, z) => ({ x, z, ry: r() * 6, s: 0.45 + r() * 0.55, color: r() < 0.6 ? COLORS.tuft : "#6fcf9a" })), tm); tufts.castShadow = false;
+  const flowers = instances(flower.build(), scatter(620, 0.3, (x, z) => ({ x, z, ry: r() * 6, s: 0.8 + r() * 0.5 }))); flowers.castShadow = false;
   // Drifting cloud shadows.
   const cc = document.createElement("canvas"); cc.width = cc.height = 512; const cg = cc.getContext("2d"); cg.fillStyle = "#000"; cg.fillRect(0, 0, 512, 512);
   for (let i = 0; i < 9; i++) { const x = 90 + r() * 330, y = 90 + r() * 330, R = 40 + r() * 60, gr = cg.createRadialGradient(x, y, 0, x, y, R); gr.addColorStop(0, "rgba(255,255,255,.8)"); gr.addColorStop(1, "rgba(255,255,255,0)"); cg.fillStyle = gr; cg.fillRect(0, 0, 512, 512); }
   const ct = new THREE.CanvasTexture(cc); ct.wrapS = ct.wrapT = THREE.RepeatWrapping; ct.repeat.set(4, 4);
   const clouds = new THREE.Mesh(new THREE.PlaneGeometry(260, 260), new THREE.MeshBasicMaterial({ color: "#06413f", alphaMap: ct, transparent: true, opacity: 0.42, depthWrite: false, alphaTest: 0.001 })); ct.colorSpace = THREE.NoColorSpace;
   clouds.rotation.x = -PI / 2; clouds.position.y = 0.05;
-  return { root: group(bed, ...shore, sea, ...foam, grass, tufts, flowers, clouds), coast, free, tick: (t) => { tick(t); ct.offset.set(t * 0.004, t * 0.0025); } };
+  return { root: group(bed, ...shore, sea, ...foam, ...grass, tufts, flowers, clouds), coast, free, tick: (t) => { tick(t); ct.offset.set(t * 0.004, t * 0.0025); } };
 }
 
 // ---------------------------------------------------------------- buildings
@@ -434,14 +445,21 @@ function nature(town, isle) {
     for (let r = 0; r < 4; r++) for (let i = 0; i < 3; i++) { const L = 1.0, off = r % 2 ? 0.16 : -0.16; walls.box(L * 0.99, 0.5, 0.82 - r * 0.05, (i - 1) * L + (i === 1 ? off : 0), r * 0.48, 0, walls.r() < 0.3 ? "#8f92ad" : walls.r() < 0.5 ? "#b4b6ca" : COLORS.stone, { b: 0.055, j: 0.025, ao: 0.12 }); }
     walls.box(3.02, 0.16, 0.96, 0, 1.92, 0, COLORS.stoneDark, { b: 0.05 }); for (const i of [-1, 0, 1]) merlon(i, 2.05, 0, 0.56, 0.6); walls.pop();
   }
+  const ridge = [[-60, -40, 11, 1], [-53, -57, 9, 0], [-72, -26, 12, 1], [-69, -52, 13, 1], [-84, -40, 14, 1], [-80, -10, 9, 0], [-86, 16, 11, 1], [-95, -6, 13, 1], [-92, 36, 12, 0], [-70, -72, 11, 1], [-90, -68, 14, 1], [-104, 14, 14, 1], [-106, -30, 15, 1], [-104, 44, 13, 1], [-52, -76, 8, 0], [-112, -56, 14, 1], [-108, 70, 13, 0]];
   const r = mulberry(9), T = [[], [], []], tones = ["#2fa37c", "#49b27a", "#a9c451", "#3b9a86", "#d2c04e"];
   for (const t of town.trees) { const [x, z] = t.position; if (!isle.free(x, z, 0.2)) continue; const k = r() < 0.42 ? 0 : r() < 0.5 ? 1 : 2; T[k].push({ x, z, ry: r() * 6, s: t.scale * (k === 2 ? 1.0 : 0.98), color: tones[Math.floor(r() * (k === 2 ? 5 : 4))] }); }
   const bush = new Kit(41); [[0, 0.22, 0, 0.36], [0.32, 0.16, 0.12, 0.27], [-0.28, 0.17, 0.1, 0.28], [0.02, 0.15, -0.3, 0.26]].forEach(([x, y, z, q]) => bush.blob(q, x, y, z, "#ffffff", { j: 0.12 }));
   const rock = new Kit(42); rock.blob(0.62, 0, 0.18, 0, COLORS.stone, { sy: 0.8, j: 0.2 }); rock.blob(0.36, 0.62, 0.08, 0.28, COLORS.stoneDark, { sy: 0.8, j: 0.2 }); rock.blob(0.2, -0.5, 0.05, 0.42, COLORS.stone, { j: 0.2 });
-  const spot = (n, f) => { const o = []; for (let i = 0; i < n * 8 && o.length < n; i++) { const x = -48 + r() * 64, z = -46 + r() * 78; if (isle.free(x, z, 0.8)) o.push(f(x, z)); } return o; };
-  const crag = new Kit(43); for (const m of town.mountains) for (let i = 0; i < 6; i++) { const a = i * 1.1, d = i ? m.radius * 0.55 : 0, q = (i ? 0.42 : 0.66) * m.radius; crag.blob(q, m.position[0] + Math.cos(a) * d, q * 0.25, m.position[1] + Math.sin(a) * d, i % 2 ? COLORS.stone : COLORS.stoneDark, { sy: i ? 0.95 : 1.15, j: 0.2 }); }
+  const spot = (n, f) => { const o = []; for (let i = 0; i < n * 8 && o.length < n; i++) { const x = -90 + r() * 112, z = -88 + r() * 172; if (isle.free(x, z, 0.8)) o.push(f(x, z)); } return o; };
+  // Forest beyond the town, thicker to the north and west. Full trees near, simple ones far off.
+  const far = new Kit(35); far.cyl(0.2, 0.14, 0.8, 0, 0, 0, "#a4683c", { seg: 5 }); far.cyl(1.0, 0.45, 1.3, 0, 0.6, 0, "#e6e6e6", { seg: 7 }); far.cyl(0.75, 0.02, 1.7, 0, 1.6, 0, "#ffffff", { seg: 7 });
+  const F = [], wood = (x, z) => Math.sin(x * 0.085 + 1.3) + Math.sin(z * 0.07 + x * 0.03) + (x < -48 ? 0.9 : 0) + (z > 32 ? 0.5 : 0) - (z < -44 && x > -30 ? 0.5 : 0);
+  for (let i = 0; i < 5200; i++) { const x = -125 + r() * 150, z = -118 + r() * 226, d = Math.hypot(x + 12, z + 6); if ((x > -50 && x < 20 && z > -48 && z < 34) || wood(x, z) < 0.35 + r() * 0.9 || !isle.free(x, z, 1) || ridge.some(([a, b, q]) => Math.hypot(x - a, z - b) < q * 0.95) || (Math.abs(z - 3) < 3.2 && x < -36 && x > -80) || (Math.abs(x - 2) < 3 && z > 20 && z < 60)) continue;
+    const o = { x, z, ry: r() * 6, s: 0.95 + r() * 0.55, color: tones[Math.floor(r() * 4)] }; if (d < 62) T[r() < 0.6 ? 0 : 1].push(o); else F.push(o); }
+  const crag = new Kit(43); for (const [x, z, q, snow] of ridge) { for (let i = 0; i < 6; i++) { const a = i * 1.1 + x, d = i ? q * 0.6 : 0, R = (i ? 0.42 : 0.7) * q; crag.blob(R, x + Math.cos(a) * d, R * 0.3, z + Math.sin(a) * d, i % 2 ? COLORS.stone : COLORS.stoneDark, { sy: i ? 0.95 : 1.35, j: 0.18 }); } if (snow) crag.blob(q * 0.36, x, q * 0.93, z, "#f4f8fb", { sy: 0.75, j: 0.16 }); }
+  for (const m of town.mountains) for (let i = 0; i < 6; i++) { const a = i * 1.1, d = i ? m.radius * 0.55 : 0, q = (i ? 0.42 : 0.66) * m.radius; crag.blob(q, m.position[0] + Math.cos(a) * d, q * 0.25, m.position[1] + Math.sin(a) * d, i % 2 ? COLORS.stone : COLORS.stoneDark, { sy: i ? 0.95 : 1.15, j: 0.2 }); }
   const trees = [0, 1, 2].map((k) => instances(treeGeo(k), T[k]));
-  return group(solid(walls), ...trees, instances(bush.build(), spot(85, (x, z) => ({ x, z, ry: r() * 6, s: 0.8 + r() * 0.7, color: tones[Math.floor(r() * 5)] }))), instances(rock.build(), spot(40, (x, z) => ({ x, z, ry: r() * 6, s: 0.6 + r() * 0.9 }))), solid(crag));
+  return group(solid(walls), ...trees, instances(far.build(), F), instances(bush.build(), spot(240, (x, z) => ({ x, z, ry: r() * 6, s: 0.8 + r() * 0.7, color: tones[Math.floor(r() * 5)] }))), instances(rock.build(), spot(110, (x, z) => ({ x, z, ry: r() * 6, s: 0.6 + r() * 0.9 }))), solid(crag));
 }
 function crops(town) {
   const k = new Kit(70), r = mulberry(8);
@@ -496,9 +514,9 @@ export function createCity(canvas, town, { still = false } = {}) {
   // Dirt under everything that stands on the ground, and the cells to keep clear.
   const H = town.heroes, box = (p, w, d) => [p[0], p[1], w, d];
   const spots = [...town.dense.map((d) => box(d.position, 6.3, 5.7)), ...town.houses.map((h) => box(h.position, 2.9, 2.9)), box(H.market.position, 6.6, 6.6), box(H.BlackSmith.position, 5.6, 5.2), box(H.Apothecary.position, 5.8, 5.2), box(H.AdventurersGuild.position, 6.2, 6.2), box([-37.6, -0.6], 7.2, 5.8), box([-28.5, -24.2], 7, 6), box([10.2, -10.5], 6.2, 5.8), box([8.8, -4.4], 4, 4.2), box([-7, -29], 17.2, 9.6), box([9, -29], 13.2, 9.4)];
-  const blocked = (x, z, m) => spots.some(([a, b, w, d]) => Math.abs(x - a) < w / 2 + m && Math.abs(z - b) < d / 2 + m) || (Math.abs(x) < 1.4 + m && z > -26 && z < 25) || (Math.abs(z) < 1.4 + m && x > -38 && x < 14) || (z > -24.4 - m && z < -22.6 + m && x > -26 && x < 14.5) || town.walls.some((w) => Math.abs(x - w.position[0]) < w.size[0] / 2 + 0.5 && Math.abs(z - w.position[2]) < w.size[2] / 2 + 0.5) || town.mountains.some((q) => Math.hypot(x - q.position[0], z - q.position[1]) < q.radius * 0.8);
+  const blocked = (x, z, m) => spots.some(([a, b, w, d]) => Math.abs(x - a) < w / 2 + m && Math.abs(z - b) < d / 2 + m) || (Math.abs(x) < 1.4 + m && z > -26 && z < 25) || (Math.abs(z) < 1.4 + m && x > -38 && x < 14) || (z > -24.4 - m && z < -22.6 + m && x > -26 && x < 14.5) || (Math.abs(z - 2) < 2.6 + m && x < -38 && x > -75) || (Math.abs(x - 2) < 2.4 + m && z > 23 && z < 57) || town.walls.some((w) => Math.abs(x - w.position[0]) < w.size[0] / 2 + 0.5 && Math.abs(z - w.position[2]) < w.size[2] / 2 + 0.5) || town.mountains.some((q) => Math.hypot(x - q.position[0], z - q.position[1]) < q.radius * 0.8);
 
-  const old = oldTown(town), isle = island(town, spots, blocked), houses = newHouses(town), heroes = newHeroes(town), wild = nature(town, isle), field = crops(town), people = folk();
+  const old = oldTown(town), isle = country(town, spots, blocked), houses = newHouses(town), heroes = newHeroes(town), wild = nature(town, isle), field = crops(town), people = folk();
   const s2 = new THREE.Vector3(1.35, 4.5, -0.9).multiplyScalar(1.05).add(new THREE.Vector3(-4.5, 0, -4.5)), smoke = smokePuffs([s2, new THREE.Vector3(-21.35, 4, 3.8), ...houses.smoke]);
   const cursor = new THREE.Mesh(new THREE.RingGeometry(0.86, 1, 48), new THREE.MeshBasicMaterial({ color: "#fff", transparent: true, opacity: 0.92, depthTest: false })); cursor.rotation.x = -PI / 2; cursor.position.y = 0.12; cursor.renderOrder = 9;
   // [group, first stage shown, first stage hidden]
@@ -515,7 +533,7 @@ export function createCity(canvas, town, { still = false } = {}) {
     if (st.stage === 0) { cam.fov = 52; cam.position.set(30, 35, 27); cam.lookAt(-4, 2, -7); cam.near = 0.5; cam.updateProjectionMatrix(); return; }
     // Zoom 1 is Cropout's farthest view. Past it only the distance grows; tilt and lens hold.
     const a = RIG.curve(st.v), b = Math.min(a, 1), arm = lerp(...RIG.arm, a) + 1.5, pitch = (lerp(...RIG.pitch, b) * PI) / 180, hf = (lerp(...RIG.fov, b) * PI) / 180;
-    cam.fov = (2 * Math.atan(Math.tan(hf / 2) / Math.min(cam.aspect, 1.9)) * 180) / PI; // Unreal's FOV is horizontal
+    cam.fov = (2 * Math.atan(Math.tan(hf / 2) / clamp(cam.aspect, 1.25, 1.9)) * 180) / PI; // Unreal's FOV is horizontal
     cam.position.set(st.x + Math.sin(st.yaw) * Math.cos(pitch) * arm, Math.sin(pitch) * arm + 0.4, st.z + Math.cos(st.yaw) * Math.cos(pitch) * arm); cam.lookAt(st.x, 0.4, st.z); cam.near = Math.max(0.5, arm - 90); cam.far = arm + 260; cam.updateProjectionMatrix();
     const R = clamp(arm * 0.24, 9, 80), k = Math.max(1, R / 45), c = sun.shadow.camera; sun.target.position.set(st.x, 0, st.z); sun.position.set(st.x - 34 * k, 46 * k, st.z + 52 * k);
     c.left = c.bottom = -R; c.right = c.top = R; c.near = 1; c.far = 170 * k; c.updateProjectionMatrix();
@@ -529,7 +547,7 @@ export function createCity(canvas, town, { still = false } = {}) {
     glide(x, z, v, yaw = PI / 4) { Object.assign(st, { tx: x, tz: z, tv: v, tyaw: yaw }); },
     zoom(d) { st.tv = clamp(st.tv + d, 0.12, RIG.max); }, spin(d) { st.tyaw += d; },
     pan(dx, dz) { const s = Math.sin(st.yaw), c = Math.cos(st.yaw); st.tx += c * dx + s * dz; st.tz += -s * dx + c * dz; api.keepIn(); },
-    // The map limit. Past zoom 1 it tightens, so the island stays in view.
+    // The map limit. Past zoom 1 it tightens, so the town stays in view.
     keepIn() { const m = lerp(RIG.limit, RIG.farLimit, clamp((st.v - 1) / (RIG.max - 1), 0, 1)); for (const [a, b] of [["x", "z"], ["tx", "tz"]]) { const L = Math.hypot(st[a] + 12, st[b] + 6); if (L > m) { st[a] = -12 + ((st[a] + 12) * m) / L; st[b] = -6 + ((st[b] + 6) * m) / L; } } },
     point(nx, ny) { ptr.set(nx, ny); },
     ground(nx, ny) { const o = new THREE.Vector3(); ray.setFromCamera(new THREE.Vector2(nx, ny), cam); return ray.ray.intersectPlane(plane, o) ? o : null; },

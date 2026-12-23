@@ -8,18 +8,18 @@ It loads the real layout, exported from `town-layout.ts`, so houses, walls, road
 fields stand where the game puts them. The prototype is a reference for shape and color.
 The game does not import it.
 
-![The whole island at the farthest zoom](./visual-plan/stills/whole-town.jpg)
+![The town and its land at the farthest zoom](./visual-plan/stills/whole-town.jpg)
 
 ## Decisions to confirm
 
-Each has a default. The plan below assumes the defaults.
+Each has a default. The plan below assumes the defaults. D1 is settled.
 
 | # | Question | Default | Alternative |
 |---|----------|---------|-------------|
-| D1 | What is at the edge of the map? | An island. Sea on every side, and the three mountains become low crags beside the mine. The new camera looks down, so it never sees a horizon. | Keep land to the north and stop the camera before the edge. |
+| D1 | What is at the edge of the map? | **Decided 2026-12-22.** Land carries on to the north, and the camera stops before the edge. The sea stays to the south, as today. | Dropped: an island with sea on every side. |
 | D2 | Do the town walls stay? Cropout has none. | They stay, rebuilt in chunky stone. | Remove them. |
 | D3 | Who walks the streets? | Decorative townsfolk of our own design. They do not mirror worker or adventurer data. | No people in this cycle. |
-| D4 | Does the interface change? | No. Money and citizens stay in the top bar. | Move them onto the canvas, Cropout style, as a tenth task. |
+| D4 | Does the interface change? | No. Money and citizens stay in the top bar. | Move them onto the canvas, Cropout style, as a tenth task. Mocked up in the visual plan, and recommended. |
 | D5 | Does moving the pointer to the canvas edge scroll the map, as in Cropout? | Yes, within 50 px of the edge, and it stops when the pointer leaves the canvas. | Drag and keys only. |
 
 One rule is not a question. **Every shape and texture is ours.** We match the style and
@@ -32,7 +32,7 @@ terms.
 
 `lerp(near, far, a)`, where `a` is the zoom curve. One world unit equals 200 Unreal units.
 At that scale a one-cell house is as wide as a Cropout house, and Cropout's map limit of
-9,000 units is 45 of ours, about the radius of our island.
+9,000 units is 45 of ours, which covers the town, farms, mill and mine.
 
 | Setting | Cropout | Ours | Today |
 |---|---|---|---|
@@ -58,10 +58,10 @@ D5. The canvas takes keys and the wheel only while the pointer is over it.
 
 **Farther out than Cropout.** The user asked for more zoom-out on 2026-12-22. Zoom 0 to 1 is
 Cropout's own range. It ends at about 53 units across, too close to fit the town, farms and
-mine. Ours carries on to zoom 1.6, about 133 units across, which fits the whole island in a
+mine. Ours carries on to zoom 1.6, about 133 units across, which fits all of them in a
 16:9 window. Past zoom 1 only the distance and pan speed keep growing on the same curve. The
 tilt and lens hold their far values, so the look does not change. The map limit tightens as
-you pull back, so the island stays in view. The shadow area grows with the distance.
+you pull back, so the town stays in view. The shadow area grows with the distance.
 
 The math goes in `city/camera-rig.ts`, with no `three` import, and `npm test` covers it.
 `CityCameraRig.vue` applies it to the camera.
@@ -76,11 +76,17 @@ The math goes in `city/camera-rig.ts`, with no `three` import, and `npm test` co
 
 ![Task 2, after](./visual-plan/stills/task-2-after.jpg)
 
-## Task 3: island, sea and ground
+## Task 3: coast, land and ground
 
 - `city/coast.ts` holds the coastline as control points, with an `insideCoast(x, z)` test.
   At module load the layout checks that every occupant stands inside the coast, the same
   way `buildOccupancy()` rejects a bad placement today.
+- The coast is one open line along the south, from east to west. The land behind it is a
+  flat sheet that runs 250 units or more to the north, east and west. In the prototype the
+  camera never sees past 121 units in any compass direction. That was checked at 8
+  rotations, 8 positions on the map limit and four window shapes, from phone to 21:9.
+- The painted texture covers a 120-unit square around the town and fades into a small
+  repeating grass texture beyond it.
 - Shore strips run from grass lip to sand to seabed. Water is a translucent plane with two
   moving foam lines.
 - One painted canvas texture carries the grass tones, the roads and the dirt patches with
@@ -123,8 +129,11 @@ Roof color tells the player what a building is. Houses are always red.
 ## Task 6: walls, trees and rocks
 
 Stone-block walls with battlements and flagged towers, on the existing wall cells. Two
-conifers and one round tree in teal, green and yellow-green. Bushes, rocks, and the crags
-from D1.
+conifers and one round tree in teal, green and yellow-green. Bushes and rocks.
+
+Beyond the town, forest spreads north and west, up to a ridge of snow-topped mountains. The
+three mountains stay where they are, as rock crags in front of the ridge. Trees beyond 62
+units use a simpler model, because the camera only sees them from far out.
 
 ![Task 6, after](./visual-plan/stills/task-6-after.jpg)
 
@@ -148,12 +157,31 @@ does nothing yet. All motion stops when the system asks for reduced motion.
 A light blur at the top and bottom of the canvas, for the miniature feel. A performance
 pass. The spec and `CLAUDE.md` updates.
 
+## Task 10, only if D4 changes: numbers on the 3D view
+
+![The town inside the game's main area](./visual-plan/stills/in-game.jpg)
+
+The placement follows Cropout, which keeps resources in a dark see-through box at the top
+left and the villager count in a pill at the top right.
+
+- `CityHud.vue` is a plain DOM layer over the canvas, with no `three` import. It shows money
+  with a coin at the top left and citizens with a villager at the top right. When money
+  rises, the amount pops up under it. Pointer events pass through to the map.
+- `mapCityView()` adds `money` and `citizens` to `CityView`, so the view still reads only its
+  view-model and never the engine.
+- The header hides both numbers while the city view shows. They come back when a building or
+  the adventurer list is open, because the canvas is not on screen then.
+- This reverses part of requirement 12 in
+  [3d-city-grid](../cqr-53-read-only-environment-interfaces/3d-city-grid/requirements.md),
+  which removed the on-canvas numbers because they repeated the top bar. Here each number
+  shows in one place at a time. Record it there as an as-built delta.
+
 ## Performance
 
 | | Today | Prototype, all tasks |
 |---|---|---|
-| Objects drawn | 750 separate meshes | about 42 draw calls |
-| Triangles | not measured | about 460,000 |
+| Objects drawn | 750 separate meshes | about 46 draw calls |
+| Triangles | not measured | about 780,000 with everything in view |
 
 The new town has more triangles and far fewer objects. Task 9 measures frame time in the
 real game and adjusts shadow size and tuft count if needed.
