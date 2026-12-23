@@ -154,8 +154,9 @@ const BUILDING_PLOTS: Partial<Record<BuildingID, BuildingPlot>> = {
     [BuildingID.Market]: { anchor: [2, 2], offset: [0, 0], scale: 1.0, tone: "#b5524a", yard: { x: 0, z: 0, w: 6.6, d: 6.6 } },
     [BuildingID.BlackSmith]: { anchor: [-2, -2], offset: [0, 0], scale: 1.05, tone: "#3b3f44", yard: { x: 0, z: 0, w: 5.6, d: 5.2 } },
     // Pushed 2 cells further north when the town grew — the north wall now sits
-    // at i = -9, and the mill would otherwise be welded to the ramparts.
-    [BuildingID.LumberMill]: { anchor: [-13, -1], offset: [-1.0, 0], scale: 1.0, tone: "#8a6038", yard: { x: -0.1, z: 0.9, w: 7.2, d: 5.8 } },
+    // at i = -9, and the mill would otherwise be welded to the ramparts. It stands
+    // on the east side of the forest road, with its door and saw bench toward it.
+    [BuildingID.LumberMill]: { anchor: [-13, -2], offset: [-1.0, 0], scale: 1.0, tone: "#8a6038", yard: { x: -0.1, z: 0.9, w: 7.2, d: 5.8 } },
     // At the end of the forest road, against the foot of the mountains. Turned so
     // the way in faces the road.
     [BuildingID.IronMine]: {
@@ -172,16 +173,6 @@ const BUILDING_PLOTS: Partial<Record<BuildingID, BuildingPlot>> = {
     // stays clear of houses and trees, so nothing had to move to make room.
     [BuildingID.AdventurersGuild]: { anchor: [3, 4], offset: [0, 0], scale: 1.0, tone: "#c2a15a", yard: { x: 0, z: 0, w: 6.2, d: 6.2 } },
 };
-
-/** Set of every cell covered by a hero building (2×2 each) — used by terrainAt. */
-const BUILDING_CELLS = new Set<string>();
-for (const plot of Object.values(BUILDING_PLOTS)) {
-    const [i, j] = plot.anchor;
-    BUILDING_CELLS.add(key(i, j));
-    BUILDING_CELLS.add(key(i + 1, j));
-    BUILDING_CELLS.add(key(i, j + 1));
-    BUILDING_CELLS.add(key(i + 1, j + 1));
-}
 
 // ---------------------------------------------------------------------------
 // Decorative authored structures (not game buildings) — the port + its storage
@@ -229,12 +220,10 @@ for (let j = INTERIOR_MIN_J; j <= INTERIOR_MAX_J; j++) ROAD_CELLS.push([0, j]);
 // N–S road (column j=0): from the NORTH gate (i=-9) down toward the sea (i=+4).
 for (let i = INTERIOR_MIN_I; i <= INTERIOR_MAX_I; i++) if (i !== 0) ROAD_CELLS.push([i, 0]);
 
-// A narrower TRAIL from the north gate (-9,0) out to the LumberMill's edge. It
-// stops at i=-11: the mill covers (-13,0) and (-12,0), and a trail plate under a
-// building would NOT throw (terrainAt reports "grass" for building cells before
-// it checks roads) — it would silently z-fight at y = 0.03.
+// A narrower TRAIL from the north gate (-9,0) out past the LumberMill, which stands
+// beside it. A building on a road or trail cell throws at load.
 const TRAIL_CELLS: Cell[] = [];
-for (let i = WALL_N_I; i >= -11; i--) TRAIL_CELLS.push([i, 0]);
+for (let i = WALL_N_I; i >= -13; i--) TRAIL_CELLS.push([i, 0]);
 
 // terrainAt treats roads AND the trail as non-buildable + tree-free. ROADS below is
 // what gets painted.
@@ -264,8 +253,6 @@ const onMountain = (x: number, z: number): boolean =>
 
 export function terrainAt(i: number, j: number): Terrain {
     const [x, z] = cellCenter(i, j);
-    // A hero building claims its cells as grass (it wins over an underlying road).
-    if (BUILDING_CELLS.has(key(i, j))) return "grass";
     if (isRoad(i, j)) return "road";
     if (inRect(x, z, SEA)) return "water";
     if (inRect(x, z, FIELD_1) || inRect(x, z, FIELD_2)) return "field";
@@ -483,9 +470,9 @@ const FARM_TRACK_Z = -23.4; // between the east wall and the fields
 export const ROADS: Road[] = [
     { from: [0, GATE_E - 4.5], to: [0, GATE_W + 3.5], width: 2.3 },
     { from: [GATE_N - 3, 0], to: [15.6, 0], width: 2.3 },
-    // North gate to the Lumber Mill, then on through the forest to the mine.
-    { from: [-37, -0.4], to: [GATE_N - 2, 0], width: 1.5 },
-    { from: [-39, -0.6], to: [-53, 4], width: 1.4 },
+    // North gate, past the Lumber Mill, then on through the forest to the mine.
+    { from: [-39, -0.5], to: [GATE_N - 2, 0], width: 1.5 },
+    { from: [-39, -0.5], to: [-53, 4], width: 1.4 },
     { from: [-53, 4], to: [-61, 1.6], width: 1.4 },
     // Out of the west gate.
     { from: [0, GATE_W + 3], to: [3, 40], width: 2 },

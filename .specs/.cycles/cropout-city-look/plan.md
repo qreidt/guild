@@ -241,3 +241,6 @@ no console errors, and a screenshot beside the prototype still. Then one commit.
   dev server had stopped while the game was open, and every page except the Market came up
   empty. This adds about 26 kB to the first load, before compression. Only the 3D city
   still loads later.
+- **After task 9, the lumber mill.** The road to the mine ran through the mill. It moved one
+  cell east, to `[-13, -2]`, and stands beside the road with its door toward it. The layout
+  used to allow a building on a road cell, only for the mill. Now that throws at load.
