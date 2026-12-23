@@ -95,4 +95,28 @@ export const PALETTE = {
         wheat: "#f0c04c",
         ear: "#ffe08a",
     },
+
+    // Things a building holds, drawn for the panels by `kit/items.ts`
+    items: {
+        stem: "#5b8a45",
+        bloom: { heart: "#f0c94b", bloodroot: "#d9423a", manabloom: "#4b86d4", valerian: "#e9b7cf" },
+        herbLeaf: { bloodroot: "#4d9a5e", manabloom: "#4d9a7a", mint: "#5fc06a" },
+        kelp: ["#4f7a3a", "#6a8f3d", "#567f35"],
+        carrageen: ["#a34f6a", "#b8607a", "#8f3f5c"],
+        sphagnum: ["#a8c95a", "#8fbf5e", "#c2d877"],
+        willow: ["#94573a", "#a8693f", "#7d4a30"],
+        resin: ["#f0a52e", "#f5b944", "#e2912a"],
+        root: ["#c9a06a", "#b98a55"],
+        sulfur: ["#ecd23c", "#f5e05a", "#d9b92e"],
+        potion: { health: "#e0463e", mana: "#4b86d4", sleep: "#7a5fc4" },
+        bottle: "#dfe9ee",
+        syrup: ["#a4582f", "#8a4424"],
+        soap: ["#9ed3a0", "#83bf8a"],
+        bubble: "#f4fbff",
+        tea: "#b3692f",
+        linen: ["#fbf3e0", "#eadfc4", "#c4b490"],
+        balm: "#7fb26a",
+        sack: ["#cfa972", "#b98f58"],
+        coin: { rim: "#c98512", edge: "#eaa51c", face: "#f0ae22", shine: "#ffc93c" },
+    },
 };

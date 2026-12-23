@@ -21,7 +21,7 @@ Every task is done only when all of these hold:
   - Done when: no class name shows anywhere on the page, and the mapper tests cover it.
   - Commit: `feat(ui): readable building and action names`
 
-- [ ] **2. Pictures.**
+- [x] **2. Pictures.**
   - Add `city/kit/items.ts`, `city/kit/portraits.ts` and the page that draws them. Save
     pictures of the items, workers, buildings and the coin. Add the lookup, with a sack for
     items without a picture.

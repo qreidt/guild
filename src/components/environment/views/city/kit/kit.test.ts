@@ -6,6 +6,8 @@ import { cross, dot, Kit, sub, type Vec3 } from "./kit.ts";
 import { BOAT, LANDMARKS, STRUCTURE_MODELS } from "./landmarks.ts";
 import { CROP_PLOTS, CROPS, CROPS_MESH } from "./crops.ts";
 import { FOLK_MODELS } from "./folk.ts";
+import { COIN, ITEM_SHAPES, SACK } from "./items.ts";
+import { PORTRAITS } from "./portraits.ts";
 import { PUFF } from "./smoke.ts";
 import type { MeshData } from "./mesh-data.ts";
 import { byArea, MOUNTAINS_MESH, PLANTINGS } from "./nature.ts";
@@ -154,4 +156,8 @@ test("both fields hold every crop, at mixed stages, inside their edges", () => {
 test("townsfolk and smoke are sound", () => {
     FOLK_MODELS.forEach((mesh, i) => checkMesh(`person ${i}`, mesh));
     checkMesh("puff", PUFF);
+});
+
+test("items and portraits are sound", () => {
+    for (const [name, mesh] of Object.entries({ ...ITEM_SHAPES, ...PORTRAITS, coin: COIN, sack: SACK })) checkMesh(name, mesh);
 });
