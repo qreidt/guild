@@ -237,3 +237,7 @@ no console errors, and a screenshot beside the prototype still. Then one commit.
 - **After task 9, the height.** The view fills the page between the top and bottom bars. It
   used to be 72% of the window height, which left an empty strip below it. It never gets
   shorter than 380 pixels. In a lower window the page scrolls.
+- **After task 9, the building pages.** They now load with the app, not on first click. The
+  dev server had stopped while the game was open, and every page except the Market came up
+  empty. This adds about 26 kB to the first load, before compression. Only the 3D city
+  still loads later.

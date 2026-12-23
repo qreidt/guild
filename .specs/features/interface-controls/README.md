@@ -56,7 +56,8 @@ to an art component:
 - Adventurers' Guild: its own 2D view, with the quest board in place of workers and
   inventory.
 - The registry must name a view for every building except the Market. A missing entry
-  fails `vue-tsc`, so no building renders blank.
+  fails `vue-tsc`, so no building renders blank. The 2D views load with the app, so they
+  also open after the server has stopped.
 
 All of these read one view-model from `src/modules/environment-view/`. The composable in
 `useEnvironmentView.ts` makes it reactive through the per-tick heartbeat. None of them
