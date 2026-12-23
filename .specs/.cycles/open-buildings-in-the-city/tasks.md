@@ -34,7 +34,7 @@ Every task is done only when all of these hold:
   - Done when: the three bars match the mock-ups, and the sidebar rows are real buttons.
   - Commit: `feat(ui): teal page frame with building pictures`
 
-- [ ] **4. House panel and workshops.**
+- [x] **4. House panel and workshops.**
   - Add the house panel and the panel for the four buildings with workers. Remove
     `BuildingInterior2D.vue` and their 2D views.
   - Done when: all four match the mock-ups, a hand-off still shows the next action, and

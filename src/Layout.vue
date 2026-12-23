@@ -9,7 +9,7 @@
         <slot name="left-menu" />
       </nav>
 
-      <main class="min-w-0 flex-1 overflow-y-auto bg-gray-900">
+      <main class="relative min-w-0 flex-1 overflow-hidden bg-grass">
         <slot />
       </main>
     </div>

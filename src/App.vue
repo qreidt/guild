@@ -22,12 +22,17 @@
       <LeftMenu :buildings="city.buildings" :open="open_panel" @open="open_panel = $event" />
     </template>
 
-    <AdventurerRoster v-if="open_panel === ROSTER" />
-    <MarketPanel
-        v-else-if="activeBuilding instanceof Market"
-        :market="activeBuilding"
-    />
-    <EnvironmentView v-else :building-id="open_panel" />
+    <div v-if="isWorkshop(open_panel)" class="absolute inset-0 flex items-start justify-end px-5 py-4">
+      <OpenPanel :id="open_panel" @close="open_panel = null" />
+    </div>
+    <div v-else class="h-full overflow-y-auto bg-gray-900">
+      <AdventurerRoster v-if="open_panel === ROSTER" />
+      <MarketPanel
+          v-else-if="activeBuilding instanceof Market"
+          :market="activeBuilding"
+      />
+      <EnvironmentView v-else :building-id="open_panel" />
+    </div>
 
     <template #footer>
       <span class="tabular-nums">Tick {{ c.tick }}</span>
@@ -48,12 +53,13 @@ import GoldAmount from "./components/GoldAmount.vue";
 import {computed, reactive, ref} from "vue";
 import GameControllerSingleton, {GameController} from "./game/controllers/GameController.ts";
 import LeftMenu from "./components/left-menu/LeftMenu.vue";
-import type {BaseBuilding} from "./game/city/buildings/common/Building.ts";
+import {BuildingID, type BaseBuilding} from "./game/city/buildings/common/Building.ts";
 import {Market} from "./game/city/buildings/Market.ts";
 import MarketPanel from "./components/buildings/MarketPanel.vue";
 import EnvironmentView from "./components/environment/EnvironmentView.vue";
 import AdventurerRoster from "./components/adventurers/AdventurerRoster.vue";
-import {ROSTER, type PanelID} from "./components/panels.ts";
+import {ROSTER, type PanelID} from "./components/panels/panels.ts";
+import OpenPanel from "./components/panels/OpenPanel.vue";
 import {VILLAGER} from "./components/pictures.ts";
 
 const c = reactive(GameControllerSingleton) as GameController;
@@ -61,6 +67,11 @@ const city = c.city;
 
 /** Null shows the city alone. */
 const open_panel = ref<PanelID|null>(null);
+
+// The other three screens move into the house panel next.
+function isWorkshop(id: PanelID|null): id is BuildingID {
+  return id !== null && id !== ROSTER && id !== BuildingID.Market && id !== BuildingID.AdventurersGuild;
+}
 
 const activeBuilding = computed<BaseBuilding|null>(() => {
   if (open_panel.value === null || open_panel.value === ROSTER) {

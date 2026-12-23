@@ -1,4 +1,4 @@
-import { BuildingID } from "../game/city/buildings/common/Building.ts";
+import { BuildingID } from "../../game/city/buildings/common/Building.ts";
 
 /** The adventurers' panel. Adventurers belong to no building, so it has its own id. */
 export const ROSTER = "roster";
@@ -24,3 +24,7 @@ export const PANEL_COLORS: Readonly<Record<PanelID, PanelColors>> = {
     [BuildingID.Market]: { roof: "#b8433f", trim: "#fff3da", bar: "#d9534f" },
     [ROSTER]: { roof: "#a94f57", bar: "#3a8f72" },
 };
+
+/** The size of a panel in pixels, and its distance from the right side of the city. */
+export const PANEL_WIDTH = 464;
+export const PANEL_MARGIN = 20;

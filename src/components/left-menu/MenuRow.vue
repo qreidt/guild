@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { PANEL_COLORS, type PanelID } from "../panels.ts";
+import { PANEL_COLORS, type PanelID } from "../panels/panels.ts";
 
 defineProps<{ id: PanelID; picture: string; active: boolean }>();
 </script>

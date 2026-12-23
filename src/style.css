@@ -3,7 +3,7 @@
 @import "@fontsource-variable/nunito/wght.css";
 
 /* The interface around the 3D city. The city's own colors are in `city/palette.ts`,
-   and the roof color of each panel is in `components/panels.ts`. */
+   and the roof color of each panel is in `components/panels/panels.ts`. */
 @theme {
     --font-sans: "Nunito Variable", system-ui, sans-serif;
     --font-display: "Baloo 2 Variable", "Nunito Variable", system-ui, sans-serif;

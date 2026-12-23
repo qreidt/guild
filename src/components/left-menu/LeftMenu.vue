@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { BaseBuilding, BuildingID } from "../../game/city/buildings/common/Building.ts";
-import { ROSTER, type PanelID } from "../panels.ts";
+import { ROSTER, type PanelID } from "../panels/panels.ts";
 import { buildingPicture, portrait } from "../pictures.ts";
 import MenuRow from "./MenuRow.vue";
 

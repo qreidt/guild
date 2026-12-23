@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { linearRgb } from "./environment/views/city/kit/mesh-data.ts";
+import { linearRgb } from "../environment/views/city/kit/mesh-data.ts";
 import { PANEL_COLORS } from "./panels.ts";
 
 test("white text is readable on every roof", () => {
