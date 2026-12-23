@@ -250,3 +250,9 @@ no console errors, and a screenshot beside the prototype still. Then one commit.
   twice as wide. The new land has grass and a few trees, for new buildings. Both side walls
   now cross the beach and end in a tower in the shallows. They used to stop 3 to 4 units
   short of the water. Stone reaches below ground where the beach falls away.
+- **After task 9, the west quarter.** The user asked for houses on the new land, in a way that
+  looks organic, with twisty roads. Ten winding lanes run between the north gate, the west
+  road and the beach. 97 houses line them and the west road. They face the lane at uneven
+  gaps and angles. They are off the grid and hold no cells, unlike the older houses. The
+  lanes take most of that land, so room for new buildings is now in the north-east.
+  Three walkers use each lane, so there are 51 in all.

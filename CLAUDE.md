@@ -48,11 +48,15 @@ inventory, and a market economy.
   `.specs/.cycles/cqr-59-apothecary-herbs-and-potions/` Phase A.
 - The walled town is an **inland rectangle**, not a symmetric ring: interior cells `i −8…4`,
   `j −6…18`, walls at `i = −9` (N), `j = −7` (E) and `j = +19` (W), south open to the sea.
-  The two side walls run on across the beach and end in the shallows. The land west of the
-  houses is open, for new buildings. The town grew inland because water starts at world
-  `x = 14` — cell column `i = 5` — so symmetric growth would pull sea into the interior.
+  The two side walls run on across the beach and end in the shallows. The town grew inland
+  because water starts at world `x = 14` — cell column `i = 5` — so symmetric growth would
+  pull sea into the interior. Room for new buildings is in the north-east, `i −8…−5` and
+  `j −6…−1`, and along the east wall.
   Everything downstream derives from the four `INTERIOR_*` bounds in `town-layout.ts`; there
   is no `TOWN_HALF_CELLS`.
+- The **west quarter** is off the grid on purpose. `city/lanes.ts` holds its winding lanes and
+  lines them with houses at any angle. Those houses hold no cells. A new plot replaces the
+  ones in its way, and a plot on a lane throws at load.
 - Map compass (a labeling convention only): N = −x, S = +x (sea), E = −z (farms),
   W = +z. The source-of-truth comment is at the top of `city/town-layout.ts`.
 

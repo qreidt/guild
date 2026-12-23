@@ -1,6 +1,6 @@
 import { mulberry32 } from "../../../../../modules/random/random.ts";
 import { PALETTE } from "../palette.ts";
-import { DECORATIVE_HOUSES, DENSE_HOUSES } from "../town-layout.ts";
+import { DECORATIVE_HOUSES, DENSE_HOUSES, LANE_HOUSES } from "../town-layout.ts";
 import { BuildingKit } from "./building-kit.ts";
 import type { Vec3 } from "./kit.ts";
 import type { Instance, MeshData } from "./mesh-data.ts";
@@ -8,7 +8,7 @@ import type { Instance, MeshData } from "./mesh-data.ts";
 /**
  * The homes. Three models, each split into walls and roof so every copy can have
  * its own roof color. A single cell gets one house and a dense 2×2 block gets a
- * terrace of six.
+ * terrace of six. The houses along the lanes bring their own place and angle.
  */
 
 export interface HouseModel {
@@ -106,6 +106,18 @@ export function placeHouses(): HousePlacement[] {
                 });
             }
         }
+    }
+
+    for (const { x, z, turn } of LANE_HOUSES) {
+        const rnd = mulberry32(Math.round(x * 310 + z * 170 + 9000));
+        out.push({
+            model: Math.floor(rnd() * SHAPES.length),
+            x,
+            z,
+            rotationY: turn,
+            scale: 0.94 + rnd() * 0.14,
+            color: PALETTE.roofs[Math.floor(rnd() * PALETTE.roofs.length)],
+        });
     }
     return out;
 }

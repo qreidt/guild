@@ -13,13 +13,15 @@ import {
     type PlacedOccupant,
     type Terrain,
 } from "./grid.ts";
+import { cornersOf, LANES, lineWithHouses, overlaps, type Footprint } from "./lanes.ts";
 
 /**
  * Authored "level design" for the 3D city-global view — now expressed on a
  * GRID. The town is built from integer cells (see `grid.ts`, `CELL = 3`): walls,
  * roads, houses and the main buildings each occupy a whole number of cells,
- * at most one occupant per cell (enforced by `buildOccupancy` at load). Trees are
- * non-occupying decoration. Pure data: no Vue, no `three`.
+ * at most one occupant per cell (enforced by `buildOccupancy` at load). Trees and
+ * the houses along the winding lanes (`lanes.ts`) are non-occupying decoration.
+ * Pure data: no Vue, no `three`.
  *
  * Everything is computed ONCE at module load (fixed seed) so the reactive per-tick
  * re-render never rebuilds meshes. The
@@ -109,7 +111,8 @@ export interface Mountain {
 // (-x) and sideways (±z) rather than uniformly: water starts at world x = 14,
 // i.e. cell column i = 5, so growing south too would pull sea into the interior.
 // Later the west wall moved out to the end of the west road, which almost doubled
-// the town. The land past the houses is open, for new buildings.
+// the town. Winding lanes and their houses fill that part (`lanes.ts`). Room for new
+// buildings is in the north-east, i -8..-5 and j -6..-1, and along the east wall.
 // Everything downstream (walls, gates, roads) derives from these four bounds.
 // ---------------------------------------------------------------------------
 
@@ -221,7 +224,7 @@ const STRUCTURE_PLOTS: StructurePlot[] = [
 
 const ROAD_CELLS: Cell[] = [];
 // E–W road (row i=0): the full interior width, up to the EAST gate (0,-7) and
-// the WEST gate (0,+7).
+// the WEST gate (0,+19).
 for (let j = INTERIOR_MIN_J; j <= INTERIOR_MAX_J; j++) ROAD_CELLS.push([0, j]);
 // N–S road (column j=0): from the NORTH gate (i=-9) down toward the sea (i=+4).
 for (let i = INTERIOR_MIN_I; i <= INTERIOR_MAX_I; i++) if (i !== 0) ROAD_CELLS.push([i, 0]);
@@ -234,7 +237,15 @@ for (let i = WALL_N_I; i >= -13; i--) TRAIL_CELLS.push([i, 0]);
 // terrainAt treats roads AND the trail as non-buildable + tree-free. ROADS below is
 // what gets painted.
 const ROAD_SET = new Set([...ROAD_CELLS, ...TRAIL_CELLS].map(([i, j]) => key(i, j)));
-const isRoad = (i: number, j: number): boolean => ROAD_SET.has(key(i, j));
+const LANE_ROADS: Road[] = LANES.flatMap(({ points, width }) =>
+    points.slice(1).map((to, i) => ({ from: points[i], to, width })),
+);
+/** True on a road or trail cell, and on a cell that a winding lane cuts into. */
+const isRoad = (i: number, j: number): boolean => {
+    if (ROAD_SET.has(key(i, j))) return true;
+    const [x, z] = cellCenter(i, j);
+    return LANE_ROADS.some((r) => distanceToRoad(x, z, r) < r.width / 2 + 1.2);
+};
 
 // ---------------------------------------------------------------------------
 // Terrain — every cell classified. Only grass is buildable.
@@ -486,10 +497,11 @@ export const ROADS: Road[] = [
     // Along the fields.
     { from: [-15, FARM_TRACK_Z - 0.2], to: [0, FARM_TRACK_Z], width: 1.4 },
     { from: [0, FARM_TRACK_Z], to: [14, FARM_TRACK_Z], width: 1.4 },
+    ...LANE_ROADS,
 ];
 
-/** Bare dirt under everything that stands on the ground. */
-export const DIRT: GroundRect[] = [
+/** Bare dirt under everything on the grid. */
+const GRID_DIRT: GroundRect[] = [
     ...DENSE_ANCHORS.map(([i, j]) => rectAt(blockCenter(i, j, 2, 2), { x: 0, z: 0, w: 6.3, d: 5.7 })),
     ...HOUSE_SINGLES.map(([i, j]) => rectAt(cellCenter(i, j), { x: 0, z: 0, w: 2.9, d: 2.9 })),
     ...Object.values(BUILDING_PLOTS).map((p) => rectAt(blockCenter(p.anchor[0], p.anchor[1], 2, 2), p.yard)),
@@ -500,6 +512,34 @@ export const DIRT: GroundRect[] = [
 function rectAt([x, z]: Vec2, r: GroundRect): GroundRect {
     return { x: x + r.x, z: z + r.z, w: r.w, d: r.d };
 }
+
+/** The west road past the old houses. It gets houses too, but it is already a road above. */
+const WEST_ROAD = { points: [[0, 19.5], [0, GATE_W - 2]] as Vec2[], width: 2.3 };
+
+/**
+ * Houses along the west road and the lanes. They hold no cells, so a plot added to
+ * the grid later replaces the ones in its way. A plot on a lane throws at load.
+ */
+export const LANE_HOUSES: Footprint[] = lineWithHouses([WEST_ROAD, ...LANES], (house) => {
+    const corners = cornersOf(house);
+    const spots: Vec2[] = [[house.x, house.z], ...corners];
+    corners.forEach(([x, z], i) => {
+        const [nx, nz] = corners[(i + 1) % 4];
+        spots.push([(x + nx) / 2, (z + nz) / 2]);
+    });
+    return (
+        spots.every(([x, z]) => insideTown(x, z) && insideCoast(x, z, 1.2)) &&
+        !GRID_DIRT.some((r) => overlaps(house, { ...r, turn: 0 })) &&
+        !WALLS.some((w) => overlaps(house, { x: w.x, z: w.z, w: 2 * wallReach(w)[0], d: 2 * wallReach(w)[1], turn: 0 })) &&
+        !ROADS.some((r) => spots.some(([x, z]) => distanceToRoad(x, z, r) < r.width / 2 + 0.05))
+    );
+});
+
+/** Bare dirt under everything that stands on the ground. A lane house has a little at its door. */
+export const DIRT: GroundRect[] = [
+    ...GRID_DIRT,
+    ...LANE_HOUSES.map(({ x, z, turn }) => ({ x: x + Math.sin(turn) * 0.35, z: z + Math.cos(turn) * 0.35, w: 2.3, d: 2.3 })),
+];
 
 /** Distance to the middle line of a road. */
 export function distanceToRoad(x: number, z: number, { from, to }: Road): number {
@@ -559,6 +599,7 @@ function treeCellOk(x: number, z: number, allowInterior = false): boolean {
     const t = terrainAt(i, j);
     if (t !== "grass" && t !== "field") return false;
     if (occupantCovers(OCCUPANCY, i, j)) return false;
+    if (LANE_HOUSES.some((h) => Math.hypot(h.x - x, h.z - z) < 2.1)) return false;
     // Only the deliberate interior-greenery band may plant inside the walls. The
     // forest bands sit just beyond them and would otherwise seed a wood in town.
     if (!allowInterior && insideWalls(i, j)) return false;
@@ -606,10 +647,10 @@ function buildTrees(seed: number): TreeTransform[] {
         if (trees.length > before) made++;
     }
 
-    // Greenery inside the walls — over the full 13×25 interior. The northern band
-    // and the west are deliberately left unhoused (they are the reserve for future
-    // buildings), so this is what keeps them reading as parkland rather than bare grass. Trees do not occupy cells, so
-    // they cost nothing in buildable 2×2 anchors.
+    // Greenery inside the walls, over the full 13×25 interior. The north-east is left
+    // unhoused, as room for future buildings, so trees keep it from being bare grass.
+    // In the west they fill the gaps between the houses. Trees do not occupy cells,
+    // so they cost nothing in buildable 2×2 anchors.
     made = 0;
     attempts = 0;
     while (made < 48 && attempts < 3700) {

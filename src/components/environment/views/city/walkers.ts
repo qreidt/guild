@@ -1,4 +1,5 @@
 import { mulberry32 } from "../../../../modules/random/random.ts";
+import { LANES } from "./lanes.ts";
 import type { Vec2 } from "./town-layout.ts";
 import type { Instance } from "./kit/mesh-data.ts";
 
@@ -8,7 +9,7 @@ import type { Instance } from "./kit/mesh-data.ts";
  * and back on the other, so nobody ever jumps or walks backward.
  */
 
-/** Road centre lines. Every point must lie on a road in `town-layout.ts`. */
+/** Road centre lines, and every winding lane. Each point must lie on a road in `town-layout.ts`. */
 const ROUTES: Vec2[][] = [
     [[0, -23], [0, 22]],
     [[-26, 0], [12, 0]],
@@ -17,9 +18,11 @@ const ROUTES: Vec2[][] = [
     [[-36, -0.35], [-29, 0], [0, 0], [0, 14]],
     [[10, -23.4], [0, -23.4], [0, -1]],
     [[0, 59], [0, 4]],
+    ...LANES.map((lane) => lane.points),
 ];
 
-const FOLK_COUNT = 24;
+/** Three to a route. */
+const FOLK_COUNT = ROUTES.length * 3;
 export const FOLK_MODEL_COUNT = 4;
 
 /** How far from the middle of the road people walk. The narrowest track is 0.7 to a side. */

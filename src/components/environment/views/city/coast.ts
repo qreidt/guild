@@ -1,3 +1,4 @@
+import { smoothLine } from "./curve.ts";
 import { linearRgb, type MeshData } from "./kit/mesh-data.ts";
 
 /**
@@ -29,49 +30,9 @@ export interface CoastPoint {
     nz: number;
 }
 
-type P = readonly [number, number];
-
-const mix = (a: P, b: P, t: number): P => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
-
-/** One span of a centripetal Catmull-Rom curve, which does not loop or overshoot between close points. */
-function curvePoint(p0: P, p1: P, p2: P, p3: P, t: number): P {
-    const knot = (from: number, a: P, b: P): number => from + Math.sqrt(Math.hypot(b[0] - a[0], b[1] - a[1]));
-    const t0 = 0;
-    const t1 = knot(t0, p0, p1);
-    const t2 = knot(t1, p1, p2);
-    const t3 = knot(t2, p2, p3);
-    const at = t1 + (t2 - t1) * t;
-    const a1 = mix(p0, p1, (at - t0) / (t1 - t0));
-    const a2 = mix(p1, p2, (at - t1) / (t2 - t1));
-    const a3 = mix(p2, p3, (at - t2) / (t3 - t2));
-    const b1 = mix(a1, a2, (at - t0) / (t2 - t0));
-    const b2 = mix(a2, a3, (at - t1) / (t3 - t1));
-    return mix(b1, b2, (at - t1) / (t2 - t1));
-}
-
 function buildCoast(): CoastPoint[] {
-    const beyond = (a: P, b: P): P => [2 * a[0] - b[0], 2 * a[1] - b[1]];
-    const last = SHORE.length - 1;
-    const knots: P[] = [beyond(SHORE[0], SHORE[1]), ...SHORE, beyond(SHORE[last], SHORE[last - 1])];
-
-    const dense: P[] = [];
-    for (let k = 1; k < knots.length - 2; k++) {
-        for (let s = 0; s < 60; s++) dense.push(curvePoint(knots[k - 1], knots[k], knots[k + 1], knots[k + 2], s / 60));
-    }
-    dense.push(SHORE[last]);
-
     // Even spacing along the line, so foam and sand do not bunch up at the bends.
-    const length = [0];
-    for (let i = 1; i < dense.length; i++) {
-        length.push(length[i - 1] + Math.hypot(dense[i][0] - dense[i - 1][0], dense[i][1] - dense[i - 1][1]));
-    }
-    const even: P[] = [];
-    for (let i = 0, k = 0; i < SAMPLES; i++) {
-        const want = (length[length.length - 1] * i) / (SAMPLES - 1);
-        while (k < dense.length - 2 && length[k + 1] < want) k++;
-        even.push(mix(dense[k], dense[k + 1], (want - length[k]) / (length[k + 1] - length[k])));
-    }
-
+    const even = smoothLine(SHORE, SAMPLES);
     return even.map(([x, z], i) => {
         const a = even[Math.max(i - 1, 0)];
         const b = even[Math.min(i + 1, SAMPLES - 1)];
