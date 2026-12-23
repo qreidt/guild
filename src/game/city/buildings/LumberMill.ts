@@ -6,7 +6,7 @@ import {ItemID} from "../../../modules/items/id.ts";
 import {InventoryAccountService} from "../../../modules/inventory/inventory.service.ts";
 
 export class LumberMill extends BaseBuilding {
-    static name = "LumberMill";
+    static name = "Lumber Mill";
     static building_id = BuildingID.LumberMill;
 
     public level = 1;

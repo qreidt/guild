@@ -1,5 +1,49 @@
 @import "tailwindcss";
+@import "@fontsource-variable/baloo-2/wght.css";
+@import "@fontsource-variable/nunito/wght.css";
 
-header {
-    height: 64px;
+/* The interface around the 3D city. The city's own colors are in `city/palette.ts`,
+   and the roof color of each panel is in `components/panels/panels.ts`. */
+@theme {
+    --font-sans: "Nunito Variable", system-ui, sans-serif;
+    --font-display: "Baloo 2 Variable", "Nunito Variable", system-ui, sans-serif;
+
+    /* The page frame */
+    --color-shell: #0b3b41;
+    --color-shell-deep: #072c31;
+    --color-shell-light: #1b626a;
+    --color-shell-ink: #f1fbf7;
+    --color-shell-ink-soft: #a9d3cd;
+
+    /* The walls of a panel, and writing on them */
+    --color-plaster: #f7ebcf;
+    --color-plaster-shade: #ecdab4;
+    --color-plaster-deep: #d8c293;
+    --color-paper: #fff8e6;
+    --color-timber: #a5613c;
+    --color-ink: #42241a;
+    --color-ink-soft: #75543f;
+
+    --color-gold: #e2b650;
+    --color-gold-edge: #a97a22;
+    --color-grass: #3f9f74;
+
+    --animate-panel-in: panel-in 0.35s ease-out;
+    @keyframes panel-in {
+        from {
+            opacity: 0;
+            translate: 24px 0;
+        }
+    }
+}
+
+@layer base {
+    button {
+        cursor: pointer;
+    }
+
+    :focus-visible {
+        outline: 3px solid #ffe08a;
+        outline-offset: 2px;
+    }
 }

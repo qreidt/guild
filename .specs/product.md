@@ -25,14 +25,14 @@ The intended fantasy is:
 The current codebase is the city-simulation slice of the full game, plus the first adventurer. The implemented scope today is:
 
 - one city with fixed starting stats
-- six buildings: Lumber Mill, Iron Mine, BlackSmith, Apothecary, Adventurers' Guild and Market
+- six buildings: Lumber Mill, Iron Mine, Blacksmith, Apothecary, Adventurers' Guild and Market
 - workers that execute time-based actions
 - in-memory inventories and inventory transactions
 - a goods catalog with raw materials, iron equipment, and the Apothecary's herbs and potions
 - a Market that buys producer output, sells stock to buildings and exports at catalog prices
 - a quest board where a building posts a funded gather quest for goods it cannot make
 - one seeded adventurer who claims a quest, forages in the Forest and delivers
-- a read-only interface: a 3D city view, a 2D interior per building, a Market panel and an adventurer roster
+- a read-only interface: a 3D city, and a panel over it for each building and for the adventurers. The Market can export its stock
 
 The following core game systems are not yet integrated into the playable surface:
 
@@ -51,7 +51,7 @@ The following core game systems are not yet integrated into the playable surface
 2. The player resumes time or advances the game one tick at a time.
 3. Buildings assign available workers to actions.
 4. Actions consume time and may consume or produce goods.
-5. Producers sell their output to the Market. The BlackSmith buys inputs it lacks from the Market.
+5. Producers sell their output to the Market. The Blacksmith buys inputs it lacks from the Market.
 6. The Apothecary posts a funded quest for herbs it cannot make.
 7. The adventurer claims the quest, forages the herbs and delivers them for the reward the Apothecary paid up front.
 

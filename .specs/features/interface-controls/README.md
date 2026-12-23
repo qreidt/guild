@@ -2,9 +2,9 @@
 
 ## Status
 
-Implemented, read-only. The Market panel is the one screen with controls beyond the
-clock. Rewritten on 2026-09-12 to match `App.vue` after CQR-53, CQR-59, CQR-60 and
-CQR-61.
+Implemented, read-only. The Market panel is the one with a control beyond the clock.
+Rewritten on 2026-12-23, when the buildings moved into panels over the city
+([plan](../../.cycles/open-buildings-in-the-city/plan.md)).
 
 ## Goal
 
@@ -13,55 +13,55 @@ clock.
 
 ## Screen structure
 
-`Layout.vue` is a fixed shell:
+`Layout.vue` is a column that fills the window:
 
-- a fixed top header
-- a scrollable middle row with a left sidebar, the main area and a right sidebar
-- a fixed bottom footer
+- the top bar
+- the sidebar beside the main area
+- the footer
 
-## Header
+## Top bar
 
-The header shows:
+- `City` closes the open panel. It is gold while no panel is open.
+- the city's money
+- the number of citizens
 
-- the title `City`. Clicking it clears the selection and shows the 3D city view
-- the city money value
-- the citizen count
+## Sidebar
 
-## Left sidebar
-
-The sidebar has two sections.
-
-`Buildings` lists every entry in the city's `buildings` map. Clicking a building emits
-`buildingClicked`, and the selected building is highlighted.
-
-`People` has one row, `Adventurers`, which opens the roster. The roster is a screen of
-its own, so selecting it clears the building selection.
+`Buildings` lists every building of the city with a picture. `People` has one row,
+`Adventurers`. A row opens its panel and takes the color of that panel's roof.
 
 ## Main area
 
-`App.vue` picks one of three renderers:
+The 3D city fills the main area and is always there. `App.vue` keeps one value,
+`open_panel`: a `BuildingID`, the roster, or nothing. While it is set, `OpenPanel.vue`
+shows that panel over the right side of the city.
 
-1. `AdventurerRoster.vue`, when `Adventurers` is selected.
-2. `MarketPanel.vue`, when the Market is selected.
-3. `EnvironmentView.vue` for everything else.
+If the 3D city cannot load, the panels still open, over plain green.
 
-`EnvironmentView.vue` dispatches on `environment-registry.ts`, which maps a `BuildingID`
-to an art component:
+### Panels
 
-- No building selected: `CityGlobalView3D.vue`, the Three.js city backdrop. It is
-  lazy-loaded, so `three` stays out of the initial bundle.
-- Lumber Mill, Iron Mine, BlackSmith, Apothecary: a 2D SVG interior on the shared
-  `BuildingInterior2D` shell. It shows the building name, its funds, one progress row per
-  worker with the raw action name, and the inventory shelf.
-- Adventurers' Guild: its own 2D view, with the quest board in place of workers and
-  inventory.
-- The registry must name a view for every building except the Market. A missing entry
-  fails `vue-tsc`, so no building renders blank. The 2D views load with the app, so they
-  also open after the server has stopped.
+`HousePanel.vue` is the frame of every panel: a tiled roof with the name, the money and a
+close button, over a plaster wall. The wall scrolls when the content does not fit.
 
-All of these read one view-model from `src/modules/environment-view/`. The composable in
-`useEnvironmentView.ts` makes it reactive through the per-tick heartbeat. None of them
-mutate game state.
+| Panel | Content |
+|---|---|
+| Lumber Mill, Iron Mine, Blacksmith, Apothecary | A row per worker with portrait, action and progress, then the inventory. Items that ran out are in a short list below |
+| Adventurers' Guild | Claimed quests, then open ones. A button unfolds the fulfilled ones, newest first |
+| Market | Stock with prices, a button that exports it all, and the last 20 trades |
+| Adventurers | Per adventurer: portrait, class, location, money, action, quest and what they carry |
+
+All of them read one view-model from `src/modules/environment-view/`. The composables in
+`useEnvironmentView.ts` make it reactive, once per tick. Only the export button changes the
+game.
+
+### Opening and closing
+
+- To open a panel, click its row in the sidebar, the building, or the sign above it. A drag
+  that starts on a building only moves the map.
+- The camera flies to the building and stops with it in the free part of the view.
+- To close it, use the close button, `Escape`, or `City`. The camera flies back to where it
+  was, unless the player moved it since.
+- The signs are buttons, so the keyboard reaches them. They hide while a panel is open.
 
 ### City camera
 
@@ -75,25 +75,12 @@ The controls work while the pointer is over the 3D city:
 | `W` `A` `S` `D`, or the arrow keys | Move the map |
 | `Q` and `E` | Rotate |
 
-The camera stops before the edge of the map. A white ring follows the mouse and widens
-around a game building. A click on a building does nothing yet. Smoke, walkers, water and
-the ring's pulse stop when the system asks for reduced motion.
+The camera stops before the edge of the map. The edges do not scroll while a panel is open.
+The wheel, a drag and the keys end a flight. A white ring follows the mouse and widens
+around a game building.
 
-### Market panel
-
-`MarketPanel.vue` shows the stock with quantity and unit price, an export section with an
-export-all button that converts stock into Market money, and the recent trades. It is the
-only panel that writes to the simulation.
-
-### Adventurer roster
-
-`AdventurerRoster.vue` lists every adventurer with class, location, current action,
-progress, claimed quest and carried goods. Read-only.
-
-## Right sidebar
-
-`Layout.vue` renders the right sidebar, but `App.vue` mounts nothing into it. It is an
-empty column.
+With reduced motion on in the system, the camera jumps and does not fly. Smoke, walkers,
+water, the ring's pulse and the panel's entrance stop too.
 
 ## Footer controls
 
@@ -101,25 +88,24 @@ The footer shows:
 
 - the current tick number
 - a `Pause` or `Resume` button, depending on controller state
-- a `Next Tick` button that forces one tick, also while paused
+- a `Next tick` button that forces one tick, also while paused
 
 ## Visual style
 
-- Tailwind utility classes define most styling
-- the header and footer use dark gray backgrounds
-- the body uses a light background
-- a dark-mode flag exists in `Layout.vue`, but no control toggles it
+- Tailwind utility classes define most styling. The colors and fonts are in `src/style.css`
+- the page frame is deep teal, and the panels are plaster and timber, like the city's houses
+- headings use Baloo 2 and text uses Nunito, both from npm packages
+- pictures come from the city's own shapes, as image files in `src/assets/pictures/`
 
 ## Limitations
 
 - there is no onboarding or explanation of what buildings do
 - the player cannot recruit, equip or direct adventurers
 - the player cannot build, upgrade or reassign workers
-- the layout is a fixed flex shell with no responsive breakpoints
-- the right sidebar is empty
+- there is no phone layout. The page works down to a window 1024 px wide
 
 ## Related
 
-- [environment-interfaces/2d-vs-3d-decision.md](../environment-interfaces/2d-vs-3d-decision.md): why interiors are 2D and the city view is 3D
+- [environment-interfaces/2d-vs-3d-decision.md](../environment-interfaces/2d-vs-3d-decision.md): the first comparison of 2D and 3D, and what replaced it
 - [city-market/README.md](../city-market/README.md): the Market panel
 - [console-harness/README.md](../console-harness/README.md): the terminal alternative to this interface

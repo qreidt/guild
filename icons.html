@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Guild pictures</title>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module">
+      import { createApp } from 'vue';
+      import '/src/style.css';
+      import IconStudio from '/src/tools/IconStudio.vue';
+
+      window.studio = createApp(IconStudio).mount('#app');
+    </script>
+  </body>
+</html>

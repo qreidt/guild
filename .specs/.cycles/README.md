@@ -134,7 +134,13 @@ existed. To track a future cycle with the server, author that cycle under
 - No Linear issue yet, folder [cropout-city-look/](./cropout-city-look/).
   Give the 3D city the look and the camera of Epic's Cropout sample, ahead of a later
   UE 5 port. Visuals only, no engine change.
-  **Status: implemented** on 2026-12-22, branch `feat/cropout-city-look`, not merged yet.
+  **Status: implemented** on 2026-12-22, branch `feat/cropout-city-look`, merged as `05822d5`.
   All 9 tasks complete. As-built deltas and the measured frame rate are in
   [plan.md](./cropout-city-look/plan.md). The plan's pictures come from a throwaway prototype in
   [visual-plan/](./cropout-city-look/visual-plan/), which the game does not import.
+- No Linear issue yet, folder
+  [open-buildings-in-the-city/](./open-buildings-in-the-city/).
+  Open the buildings in the city. The building screens still had the look from before the
+  3D city changed. Now the camera flies to a building and its details open in a
+  house-shaped panel over the city.
+  **Status: built on 2026-12-23, not merged yet**, branch `feat/open-buildings-in-the-city`.

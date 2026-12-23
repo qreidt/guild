@@ -11,9 +11,9 @@ The project is at prototype stage. The city produces goods, trades them through 
 ### Shipped since the April 2026 snapshot
 
 - the TypeScript build passes. `npm run build` was green on 2026-09-12
-- the raw building object dump is gone. Each building has a 2D interior and the city has a 3D view (CQR-53)
+- the raw building object dump is gone. The city is 3D, and each building opens in a panel over it (CQR-53, then open-buildings-in-the-city)
 - the building roster grew from three to six: Market, Apothecary and Adventurers' Guild (city-market, CQR-59, CQR-60)
-- building inventories and worker states are visible in each interior
+- building inventories and worker states are visible in each panel
 - a read-only adventurer roster exists, with one seeded Scout (CQR-61)
 
 ### 1. Stabilize the prototype

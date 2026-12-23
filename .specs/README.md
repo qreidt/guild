@@ -1,23 +1,23 @@
 # Guild canonical spec
 
-Snapshot date: 2026-09-12. First snapshot: 2026-04-06.
+Snapshot date: 2026-12-23. First snapshot: 2026-04-06.
 
 This directory is the canonical product and architecture spec for the current `guild` repository state. It describes what the prototype is trying to be, what is already implemented, what is only partially implemented, and which parts are still planned.
 
 ## Current status
 
 - Product type: browser-based fantasy city management prototype
-- Frontend stack: Vue 3 + TypeScript + Vite + Tailwind CSS v4. Three.js and TresJS load in one lazy chunk, for the 3D city view only
-- Playable surface: a city screen with a 3D city backdrop, a 2D interior per production building, a Market panel with controls, an adventurer roster, and tick controls
+- Frontend stack: Vue 3 + TypeScript + Vite + Tailwind CSS v4. Three.js and TresJS load in one lazy chunk, for the 3D city only
+- Playable surface: a 3D city that is always on screen, a panel over it for each building and for the adventurers, and tick controls
 - Simulation scope: city state, six buildings with workers and time-based actions, in-memory inventory accounts, a Market that buys, sells and exports at catalog prices, a quest board with rewards paid up front, and one adventurer
-- Buildings: Lumber Mill, Iron Mine, BlackSmith, Apothecary, Adventurers' Guild, Market
+- Buildings: Lumber Mill, Iron Mine, Blacksmith, Apothecary, Adventurers' Guild, Market
 - Quests: the board, posting and settlement rules ship (CQR-60), and one adventurer claims, forages and delivers against it (CQR-61). Gather is the only objective kind
-- Adventurers: one Scout is seeded at startup, with a roster screen of their own. Recruitment, parties, combat, rank progression, equipping and wages are all later work
+- Adventurers: one Scout is seeded at startup, with a panel of their own. Recruitment, parties, combat, rank progression, equipping and wages are all later work
 - Randomness: one seeded stream per actor, pinned with the console `seed` command (ADR 0005)
 - Headless harness: `npm run console` drives the same simulation from a terminal
 - Implemented but not player-facing yet: equipment catalog, transaction-based inventory plumbing
 - Not implemented yet: persistence, recruitment, combat, expeditions, dungeon exploration, save/load
-- Build status: `npm run build` passes as of 2026-09-12. The lazy 3D chunk is 887 kB minified and trips Vite's chunk-size warning
+- Build status: `npm run build` passes as of 2026-12-23. The lazy 3D chunk is 918 kB minified and trips Vite's chunk-size warning
 
 ## Document map
 
@@ -30,7 +30,7 @@ This directory is the canonical product and architecture spec for the current `g
 - [features/buildings-economy/README.md](./features/buildings-economy/README.md): buildings, workers, actions, goods, and inventory accounting
 - [features/city-market/README.md](./features/city-market/README.md): the Market building, its sell, buy and export flows, and the Market panel
 - [features/interface-controls/README.md](./features/interface-controls/README.md): current screen layout and player controls
-- [features/environment-interfaces/2d-vs-3d-decision.md](./features/environment-interfaces/2d-vs-3d-decision.md): the measured 2D-vs-3D comparison from CQR-53 and the chosen art direction
+- [features/environment-interfaces/2d-vs-3d-decision.md](./features/environment-interfaces/2d-vs-3d-decision.md): the measured 2D-vs-3D comparison from CQR-53, and what replaced its choice
 - [features/adventurers-equipment/README.md](./features/adventurers-equipment/README.md): adventurer model, equipment rules, and gear definitions
 - [features/world-expeditions/README.md](./features/world-expeditions/README.md): planned world, mission, monster, and zone systems
 - [features/console-harness/README.md](./features/console-harness/README.md): the headless `npm run console` entrypoint for driving and inspecting the simulation from a terminal
@@ -48,14 +48,14 @@ This directory is the canonical product and architecture spec for the current `g
 
 ## Current implementation summary
 
-- The app mounts a single `App.vue` screen inside a fixed header, a left sidebar, the main area and a fixed footer.
-- The header shows the city title, city money and citizen count. Clicking the title returns to the city view.
-- The left sidebar lists the six buildings under "Buildings" and the adventurer roster under "People".
-- With no building selected, the main area renders the 3D city view: an authored grid map with walls, roads, houses and one mesh per building.
-- Selecting a production building renders its 2D interior: a themed banner, one progress row per worker, the inventory shelf and the funds. The Adventurers' Guild shows its quest board instead.
-- Selecting the Market renders the Market panel: stock with unit prices, recent trades and an export-all control. This is the only screen with controls beyond the clock.
-- Selecting "Adventurers" renders the roster: each adventurer's class, location, current action, progress, claimed quest and carried goods.
-- The footer shows the tick number, a Pause or Resume button and a Next Tick button.
+- The app is one page: a top bar, a sidebar beside the 3D city, and a footer.
+- The top bar shows the city's money and citizen count. Clicking `City` closes the open panel.
+- The sidebar lists the six buildings under "Buildings" and the adventurers under "People", each with a picture.
+- The 3D city is an authored grid map with walls, roads, houses and one model per building. A click on a building or its sign opens its panel, and the camera flies there.
+- The panel of a production building shows its money, one progress row per worker and the inventory. The Adventurers' Guild shows its quest board instead.
+- The Market's panel shows the stock with unit prices, a button that exports it all, and recent trades. It is the only panel with a control.
+- The Adventurers panel shows each adventurer's class, location, money, current action, progress, claimed quest and carried goods.
+- The footer shows the tick number, a Pause or Resume button and a Next tick button.
 - The simulation runs entirely in memory and resets on refresh.
 
 ## Items and inventory refactor (PR #1)

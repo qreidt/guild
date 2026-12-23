@@ -22,6 +22,30 @@ export interface CameraRig {
     view: Pose;
     /** Where the input wants it. `view` eases toward it. */
     goal: Pose;
+    /** A timed move to a building or back. It ends early when the player moves the camera. */
+    flight: Flight | null;
+    /** True once the player has moved the camera since the last flight began. */
+    steered: boolean;
+    /** Where the player had the camera before a panel opened. */
+    home: Pose | null;
+}
+
+interface Flight {
+    from: Pose;
+    to: Pose;
+    /** In seconds. */
+    time: number;
+    length: number;
+    /** Zoom to add halfway, so a long trip rises over the town. */
+    lift: number;
+}
+
+/** A place to show beside an open panel. */
+export interface Shot {
+    x: number;
+    z: number;
+    /** How close to stand when the window is wide enough. */
+    zoom: number;
 }
 
 export interface Lens {
@@ -65,12 +89,19 @@ const ZOOM_PER_NOTCH = 0.04;
 const SPIN_SPEED = 1.6;
 const EASE = 9;
 
+/** A shot looks from the same corner as a new game. */
+const START_YAW = Math.PI / 4;
+/** Room for one building with its chimney, in world units across and up the screen. */
+const SHOT_ROOM = 8;
+/** A shot puts the foot of the building a little under the middle, which centers its walls and roof. */
+const SHOT_NY = -0.2;
+
 const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
 const clamp = (v: number, lo: number, hi: number): number => Math.min(hi, Math.max(lo, v));
 
 export function createRig(): CameraRig {
-    const start: Pose = { x: 2, z: 3, yaw: Math.PI / 4, zoom: ZOOM_START };
-    return { view: { ...start }, goal: { ...start } };
+    const start: Pose = { x: 2, z: 3, yaw: START_YAW, zoom: ZOOM_START };
+    return { view: { ...start }, goal: { ...start }, flight: null, steered: false, home: null };
 }
 
 /**
@@ -129,6 +160,27 @@ export function groundAt(
     return { x: ex + dx, z: ez + dz };
 }
 
+/**
+ * Where a point in the city shows on screen, in the same -1 to 1 range as `groundAt`.
+ * Null when it is behind the camera.
+ */
+export function screenAt(pose: Pose, aspect: number, x: number, y: number, z: number): { nx: number; ny: number } | null {
+    const { pitch, fov } = lensAt(pose.zoom);
+    const [ex, ey, ez] = eyeAt(pose);
+    const s = Math.sin(pose.yaw);
+    const c = Math.cos(pose.yaw);
+    const [dx, dy, dz] = [x - ex, y - ey, z - ez];
+    const ahead = -s * dx - c * dz;
+    const depth = Math.cos(pitch) * ahead - Math.sin(pitch) * dy;
+    if (depth <= 0) return null;
+
+    const tanV = Math.tan(verticalFov(fov, aspect) / 2);
+    return {
+        nx: (c * dx - s * dz) / (depth * tanV * aspect),
+        ny: (Math.sin(pitch) * ahead + Math.cos(pitch) * dy) / (depth * tanV),
+    };
+}
+
 /** Distance from the target to the farthest ground point on screen. */
 export function viewRadius(pose: Pose, aspect: number): number {
     const corner = groundAt(pose, aspect, 1, 1);
@@ -173,8 +225,85 @@ function pushBack(goal: Pose, zoom: number, panSpeed: number, dt: number): void 
     goal.z -= (dz / dist) * step;
 }
 
+/**
+ * The pose that shows `shot` in the free part of a `width×height` canvas, whose right
+ * side has `covered` pixels under a panel. It stands farther back when the building
+ * would not fit.
+ */
+export function frameShot(shot: Shot, width: number, height: number, covered: number): Pose {
+    const aspect = width / height;
+    const free = Math.max(1 - covered / width, 0.3);
+    let zoom = shot.zoom;
+    while (zoom < 1) {
+        const { distance, fov } = lensAt(zoom);
+        const tall = 2 * distance * Math.tan(verticalFov(fov, aspect) / 2);
+        if (Math.min(tall, tall * aspect * free) >= SHOT_ROOM) break;
+        zoom += 0.01;
+    }
+    const pose = { x: shot.x, z: shot.z, yaw: START_YAW, zoom };
+    const seen = groundAt(pose, aspect, free - 1, SHOT_NY);
+    if (!seen) return pose;
+    return { ...pose, x: 2 * shot.x - seen.x, z: 2 * shot.z - seen.z };
+}
+
+/** `jump` skips the flight. */
+function flyTo(rig: CameraRig, to: Pose, jump: boolean): void {
+    const from = { ...rig.view };
+    // Turn the short way around.
+    const turn = to.yaw - from.yaw;
+    const target = { ...to, yaw: from.yaw + Math.atan2(Math.sin(turn), Math.cos(turn)) };
+    const far = Math.hypot(target.x - from.x, target.z - from.z);
+    rig.steered = false;
+    rig.flight = {
+        from,
+        to: target,
+        time: 0,
+        length: jump ? 0 : clamp(0.8 + far / 60, 0.8, 1.5),
+        lift: 0.4 * clamp((far - 12) / 60, 0, 1),
+    };
+    if (jump) stepFlight(rig, rig.flight, 0);
+}
+
+/** Go to `place`, and remember where the player had the camera. */
+export function visit(rig: CameraRig, place: Pose, jump = false): void {
+    if (!rig.home || rig.steered) rig.home = { ...(rig.flight?.to ?? rig.goal) };
+    flyTo(rig, place, jump);
+}
+
+/** Go back to where the player had the camera, unless they moved it since. */
+export function leave(rig: CameraRig, jump = false): void {
+    const { home } = rig;
+    rig.home = null;
+    if (home && !rig.steered) flyTo(rig, home, jump);
+}
+
+function stepFlight(rig: CameraRig, flight: Flight, dt: number): void {
+    const { view, goal } = rig;
+    const { from, to } = flight;
+    flight.time += dt;
+    const t = flight.time < flight.length ? flight.time / flight.length : 1;
+    const eased = t * t * t * (t * (6 * t - 15) + 10);
+    view.x = lerp(from.x, to.x, eased);
+    view.z = lerp(from.z, to.z, eased);
+    view.yaw = lerp(from.yaw, to.yaw, eased);
+    view.zoom = lerp(from.zoom, to.zoom, eased) + flight.lift * Math.sin(Math.PI * eased);
+    if (t === 1) {
+        Object.assign(view, to);
+        rig.flight = null;
+    }
+    // So the player takes over from where the camera is now.
+    Object.assign(goal, view);
+}
+
+/** The player moves the camera. This ends a flight. */
+function steer(rig: CameraRig): void {
+    rig.flight = null;
+    rig.steered = true;
+}
+
 /** Wheel up zooms in. One notch of a mouse wheel is 1. */
 export function zoomBy(rig: CameraRig, notches: number): void {
+    steer(rig);
     rig.goal.zoom = clamp(rig.goal.zoom + notches * ZOOM_PER_NOTCH, ZOOM_MIN, ZOOM_MAX);
 }
 
@@ -188,6 +317,7 @@ export function dragTo(
 ): void {
     const now = groundAt(rig.view, aspect, nx, ny);
     if (!now) return;
+    steer(rig);
     rig.view.x += grabbed.x - now.x;
     rig.view.z += grabbed.z - now.z;
     stopAtBand(rig.view, rig.view.zoom);
@@ -203,6 +333,12 @@ export function edgeScroll(px: number, py: number, w: number, h: number): { righ
 
 /** Advance one frame. While `dragging`, the pointer owns the position. */
 export function stepRig(rig: CameraRig, input: RigInput, dt: number, dragging = false): void {
+    if (input.right !== 0 || input.forward !== 0 || input.spin !== 0) steer(rig);
+    if (rig.flight) {
+        stepFlight(rig, rig.flight, dt);
+        return;
+    }
+
     const { view, goal } = rig;
     const { panSpeed } = lensAt(view.zoom);
 
@@ -213,7 +349,8 @@ export function stepRig(rig: CameraRig, input: RigInput, dt: number, dragging = 
         const [dx, dz] = onGround(view.yaw, input.right * reach, input.forward * reach);
         goal.x += dx;
         goal.z += dz;
-        pushBack(goal, view.zoom, panSpeed, dt);
+        // A shot of a far building may rest past the limit. The player's own moves may not.
+        if (rig.steered) pushBack(goal, view.zoom, panSpeed, dt);
     }
 
     const k = 1 - Math.exp(-dt * EASE);

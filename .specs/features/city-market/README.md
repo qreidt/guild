@@ -28,8 +28,8 @@ src/
 │   ├── Market.ts            # Market extends BaseBuilding
 │   └── actions/
 │       └── BuyFromMarketAction.ts
-└── components/buildings/
-    └── MarketPanel.vue      # includes Export All Stock button
+└── components/panels/
+    └── MarketPanel.vue      # includes the "Export all stock" button
 ```
 
 All goods movement goes through `TransactionService.createTransaction` / `commitTransaction`. `MarketService` never imports `BaseBuilding` or `Adventurer` directly — callers pass a `Wallet` adapter.
@@ -96,7 +96,7 @@ items are skipped with a warn log (the market never holds instances today).
 - **Autonomous market export.** `Market.chooseNextAction()` returns `WaitAction`; only the player triggers exports, from the MarketPanel button. A future policy, for example export when stock value passes a threshold and the treasury is low, would live in `Market.chooseNextAction()`.
 - **Export price multiplier is neutral.** `EXPORT_PRICE_MULTIPLIER` in `market.service.ts` defaults to `1.0`, meaning export exactly refunds what the market paid producers — it prevents bankruptcy but does not let the market fund structural growth. A real balance pass should tune this below 1.0 in combination with a producer sell price also below 1.0 of buyer cost to create a true spread. Held at 1.0 until there is data to tune against.
 - **Export sink is a memory leak.** The `market:export` destination account is write-only and never garbage-collected. Acceptable at prototype scale; a real caravan/trade entity (or a dedicated `takeGoods`-only path on the repository) would replace it.
-- **Per-row export with quantity selector.** The MarketPanel exposes one "Export All Stock" button; a finer affordance (per-good row, quantity field) is explicitly out of scope here. Do not rescope into this iteration.
+- **Per-row export with quantity selector.** The MarketPanel exposes one "Export all stock" button; a finer affordance (per-good row, quantity field) is explicitly out of scope here. Do not rescope into this iteration.
 - Dynamic supply/demand pricing, buy/sell spread.
 - Persistence of trade history across reload.
 - Market UI polish (charts, filters, pagination).
