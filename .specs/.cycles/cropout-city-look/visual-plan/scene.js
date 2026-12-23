@@ -302,10 +302,10 @@ function island(town, spots, blocked) {
   const tufts = instances(tuft.build(), scatter(1500, 0.3, (x, z) => ({ x, z, ry: r() * 6, s: 0.45 + r() * 0.55, color: r() < 0.6 ? COLORS.tuft : "#6fcf9a" })), tm); tufts.castShadow = false;
   const flowers = instances(flower.build(), scatter(230, 0.3, (x, z) => ({ x, z, ry: r() * 6, s: 0.8 + r() * 0.5 }))); flowers.castShadow = false;
   // Drifting cloud shadows.
-  const cc = document.createElement("canvas"); cc.width = cc.height = 512; const cg = cc.getContext("2d");
+  const cc = document.createElement("canvas"); cc.width = cc.height = 512; const cg = cc.getContext("2d"); cg.fillStyle = "#000"; cg.fillRect(0, 0, 512, 512);
   for (let i = 0; i < 9; i++) { const x = 90 + r() * 330, y = 90 + r() * 330, R = 40 + r() * 60, gr = cg.createRadialGradient(x, y, 0, x, y, R); gr.addColorStop(0, "rgba(255,255,255,.8)"); gr.addColorStop(1, "rgba(255,255,255,0)"); cg.fillStyle = gr; cg.fillRect(0, 0, 512, 512); }
   const ct = new THREE.CanvasTexture(cc); ct.wrapS = ct.wrapT = THREE.RepeatWrapping; ct.repeat.set(4, 4);
-  const clouds = new THREE.Mesh(new THREE.PlaneGeometry(260, 260), new THREE.MeshBasicMaterial({ color: "#06413f", alphaMap: ct, transparent: true, opacity: 0.34, depthWrite: false, alphaTest: 0.001 })); ct.colorSpace = THREE.NoColorSpace;
+  const clouds = new THREE.Mesh(new THREE.PlaneGeometry(260, 260), new THREE.MeshBasicMaterial({ color: "#06413f", alphaMap: ct, transparent: true, opacity: 0.42, depthWrite: false, alphaTest: 0.001 })); ct.colorSpace = THREE.NoColorSpace;
   clouds.rotation.x = -PI / 2; clouds.position.y = 0.05;
   return { root: group(bed, ...shore, sea, ...foam, grass, tufts, flowers, clouds), coast, free, tick: (t) => { tick(t); ct.offset.set(t * 0.004, t * 0.0025); } };
 }
@@ -485,7 +485,7 @@ function smokePuffs(src) {
 
 // ---------------------------------------------------------------- scene
 /** Cropout's camera values, at 1 world unit = 200 Unreal units. */
-export const RIG = { arm: [4, 200], pitch: [40, 55], fov: [20, 15], start: 0.5, limit: 45, curve: (v) => v * v };
+export const RIG = { arm: [4, 200], pitch: [40, 55], fov: [20, 15], start: 0.5, max: 1.6, limit: 45, farLimit: 12, curve: (v) => v * v };
 
 export function createCity(canvas, town, { still = false } = {}) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: still });
@@ -513,11 +513,12 @@ export function createCity(canvas, town, { still = false } = {}) {
   function place() {
     const w = canvas.clientWidth || 1, h = canvas.clientHeight || 1; cam.aspect = w / h;
     if (st.stage === 0) { cam.fov = 52; cam.position.set(30, 35, 27); cam.lookAt(-4, 2, -7); cam.near = 0.5; cam.updateProjectionMatrix(); return; }
-    const a = RIG.curve(st.v), arm = lerp(...RIG.arm, a) + 1.5, pitch = (lerp(...RIG.pitch, a) * PI) / 180, hf = (lerp(...RIG.fov, a) * PI) / 180;
+    // Zoom 1 is Cropout's farthest view. Past it only the distance grows; tilt and lens hold.
+    const a = RIG.curve(st.v), b = Math.min(a, 1), arm = lerp(...RIG.arm, a) + 1.5, pitch = (lerp(...RIG.pitch, b) * PI) / 180, hf = (lerp(...RIG.fov, b) * PI) / 180;
     cam.fov = (2 * Math.atan(Math.tan(hf / 2) / Math.min(cam.aspect, 1.9)) * 180) / PI; // Unreal's FOV is horizontal
-    cam.position.set(st.x + Math.sin(st.yaw) * Math.cos(pitch) * arm, Math.sin(pitch) * arm + 0.4, st.z + Math.cos(st.yaw) * Math.cos(pitch) * arm); cam.lookAt(st.x, 0.4, st.z); cam.near = Math.max(0.5, arm - 70); cam.updateProjectionMatrix();
-    const R = clamp(arm * 0.24, 9, 50), c = sun.shadow.camera; sun.target.position.set(st.x, 0, st.z); sun.position.set(st.x - 34, 46, st.z + 52);
-    c.left = c.bottom = -R; c.right = c.top = R; c.near = 1; c.far = 170; c.updateProjectionMatrix();
+    cam.position.set(st.x + Math.sin(st.yaw) * Math.cos(pitch) * arm, Math.sin(pitch) * arm + 0.4, st.z + Math.cos(st.yaw) * Math.cos(pitch) * arm); cam.lookAt(st.x, 0.4, st.z); cam.near = Math.max(0.5, arm - 90); cam.far = arm + 260; cam.updateProjectionMatrix();
+    const R = clamp(arm * 0.24, 9, 80), k = Math.max(1, R / 45), c = sun.shadow.camera; sun.target.position.set(st.x, 0, st.z); sun.position.set(st.x - 34 * k, 46 * k, st.z + 52 * k);
+    c.left = c.bottom = -R; c.right = c.top = R; c.near = 1; c.far = 170 * k; c.updateProjectionMatrix();
   }
   sun.shadow.mapSize.set(4096, 4096); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03; sun.shadow.radius = 3;
 
@@ -526,14 +527,16 @@ export function createCity(canvas, town, { still = false } = {}) {
     setStage(n) { st.stage = n; plan.forEach(([g, a, b]) => (g.visible = n >= a && n < b)); light(); },
     look(x, z, v, yaw = PI / 4) { Object.assign(st, { x, z, tx: x, tz: z, v, tv: v, yaw, tyaw: yaw }); },
     glide(x, z, v, yaw = PI / 4) { Object.assign(st, { tx: x, tz: z, tv: v, tyaw: yaw }); },
-    zoom(d) { st.tv = clamp(st.tv + d, 0.12, 1); }, spin(d) { st.tyaw += d; },
-    pan(dx, dz) { const s = Math.sin(st.yaw), c = Math.cos(st.yaw); st.tx += c * dx + s * dz; st.tz += -s * dx + c * dz; const L = Math.hypot(st.tx + 12, st.tz + 6); if (L > RIG.limit) { st.tx = -12 + ((st.tx + 12) * RIG.limit) / L; st.tz = -6 + ((st.tz + 6) * RIG.limit) / L; } },
+    zoom(d) { st.tv = clamp(st.tv + d, 0.12, RIG.max); }, spin(d) { st.tyaw += d; },
+    pan(dx, dz) { const s = Math.sin(st.yaw), c = Math.cos(st.yaw); st.tx += c * dx + s * dz; st.tz += -s * dx + c * dz; api.keepIn(); },
+    // The map limit. Past zoom 1 it tightens, so the island stays in view.
+    keepIn() { const m = lerp(RIG.limit, RIG.farLimit, clamp((st.v - 1) / (RIG.max - 1), 0, 1)); for (const [a, b] of [["x", "z"], ["tx", "tz"]]) { const L = Math.hypot(st[a] + 12, st[b] + 6); if (L > m) { st[a] = -12 + ((st[a] + 12) * m) / L; st[b] = -6 + ((st[b] + 6) * m) / L; } } },
     point(nx, ny) { ptr.set(nx, ny); },
     ground(nx, ny) { const o = new THREE.Vector3(); ray.setFromCamera(new THREE.Vector2(nx, ny), cam); return ray.ray.intersectPlane(plane, o) ? o : null; },
     resize(dpr) { const w = canvas.clientWidth, h = canvas.clientHeight; renderer.setPixelRatio(dpr); renderer.setSize(w, h, false); },
     frame(t, dt = 0.016) {
       const k = still ? 1 : 1 - Math.exp(-dt * 9); st.x = lerp(st.x, st.tx, k); st.z = lerp(st.z, st.tz, k); st.v = lerp(st.v, st.tv, k); st.yaw = lerp(st.yaw, st.tyaw, k);
-      place(); if (st.stage >= 3) isle.tick(t); if (st.stage >= 5) { heroes.boat.position.y = -0.42 + Math.sin(t * 1.3) * 0.05; heroes.boat.rotation.x = Math.sin(t * 0.9) * 0.04; }
+      if (!still) api.keepIn(); place(); if (st.stage >= 3) isle.tick(t); if (st.stage >= 5) { heroes.boat.position.y = -0.42 + Math.sin(t * 1.3) * 0.05; heroes.boat.rotation.x = Math.sin(t * 0.9) * 0.04; }
       if (st.stage >= 8) {
         people.tick(t); smoke.tick(t); const p = api.ground(ptr.x, ptr.y); if (p) hit.copy(p); let g = [hit.x, hit.z, 0.85];
         for (const h of [...Object.values(H), ...town.structures]) if (Math.hypot(h.position[0] - hit.x, h.position[1] - hit.z) < 3) g = [h.position[0], h.position[1], 3.9];

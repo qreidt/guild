@@ -8,7 +8,7 @@ It loads the real layout, exported from `town-layout.ts`, so houses, walls, road
 fields stand where the game puts them. The prototype is a reference for shape and color.
 The game does not import it.
 
-![The whole town at the farthest zoom](./visual-plan/stills/whole-town.jpg)
+![The whole island at the farthest zoom](./visual-plan/stills/whole-town.jpg)
 
 ## Decisions to confirm
 
@@ -36,12 +36,14 @@ At that scale a one-cell house is as wide as a Cropout house, and Cropout's map 
 
 | Setting | Cropout | Ours | Today |
 |---|---|---|---|
-| Distance | 800 to 40,000 | 4 to 200 | 58, fixed |
+| Distance | 800 to 40,000 | 4 to 200, then on to 506 | 58, fixed |
+| Widest view, in our units | 53 | 133 | the whole town |
 | Tilt | 40 to 55 degrees down | the same | about 35 degrees, fixed |
 | Field of view | 20 to 15 degrees, horizontal | the same, converted to three's vertical angle | 52 degrees, vertical |
-| Pan speed, per second | 1,000 to 6,000 | 5 to 30 | none |
+| Pan speed, per second | 1,000 to 6,000 | 5 to 30, then on to 69 | none |
+| Zoom range | 0 to 1 | 0 to 1.6 | none |
 | Start zoom | 0.5 | 0.5 | none |
-| Map limit | 9,000 from the center, then a push back that grows over 5,000 | 45, then 25 | none |
+| Map limit | 9,000 from the center, then a push back that grows over 5,000 | 45, then 25. Tightens to 12 at the farthest zoom | none |
 | Edge scroll | outer 50 px | outer 50 px | none |
 | Focus blur | f/3, 150 mm sensor, focused on the target | screen-space blur at top and bottom (task 9) | none |
 
@@ -54,8 +56,12 @@ prototype uses `a = zoom²`, matched by eye to the screenshots. To get the real 
 Controls: wheel zooms, left-drag pans, WASD or arrows pan, Q and E rotate, edge scroll per
 D5. The canvas takes keys and the wheel only while the pointer is over it.
 
-**What you lose:** the whole town no longer fits in one view. At the farthest zoom the
-canvas shows about 53 units across, and the town is 42 wide plus the farms, mill and mine.
+**Farther out than Cropout.** The user asked for more zoom-out on 2026-12-22. Zoom 0 to 1 is
+Cropout's own range. It ends at about 53 units across, too close to fit the town, farms and
+mine. Ours carries on to zoom 1.6, about 133 units across, which fits the whole island in a
+16:9 window. Past zoom 1 only the distance and pan speed keep growing on the same curve. The
+tilt and lens hold their far values, so the look does not change. The map limit tightens as
+you pull back, so the island stays in view. The shadow area grows with the distance.
 
 The math goes in `city/camera-rig.ts`, with no `three` import, and `npm test` covers it.
 `CityCameraRig.vue` applies it to the camera.
@@ -154,7 +160,8 @@ real game and adjusts shadow size and tuft count if needed.
 
 ## What carries over to UE 5
 
-- The camera numbers, one to one. Multiply distances by 200.
+- The camera numbers, one to one. Multiply distances by 200. For the extra zoom-out, raise
+  Cropout's far arm length from 40,000 to about 101,000.
 - The layout. `town.json` lists every position. Unreal's axes are `(x, z, y) × 200`.
 - The roof color code and palette.
 - Building geometry, if you want it, by exporting the kit's arrays. This cycle does not

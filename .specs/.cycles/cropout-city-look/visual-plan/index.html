@@ -98,7 +98,7 @@ th{font-weight:700}
     <canvas id="c" tabindex="0" aria-label="Live 3D town. Drag to pan. Click it, then use the wheel to zoom."></canvas>
     <div class="blur t"></div><div class="blur b"></div>
     <div id="note"><b id="nt">Loading the 3D town</b><span id="nd">The picture behind this is a still of the finished look.</span></div>
-    <div id="pad"><button id="rl" aria-label="Rotate left">&#8634;</button><button id="rr" aria-label="Rotate right">&#8635;</button><label for="zoom">Zoom out</label><input id="zoom" type="range" min="0.2" max="1" step="0.01" value="0.74" aria-label="Zoom out"></div>
+    <div id="pad"><button id="rl" aria-label="Rotate left">&#8634;</button><button id="rr" aria-label="Rotate right">&#8635;</button><label for="zoom">Zoom out</label><input id="zoom" type="range" min="0.2" max="1.6" step="0.01" value="1.6" aria-label="Zoom out"></div>
   </div>
   <nav id="steps" class="scroll" aria-label="Show the town after each task"></nav>
 </header>
@@ -125,7 +125,7 @@ th{font-weight:700}
   <div class="scroll"><table class="stack"><thead><tr><th>Setting</th><th>Cropout</th><th>Your game, after</th><th>Your game, today</th></tr></thead><tbody id="cam"></tbody></table></div>
   <div class="two">
     <div><h3>One number I could not get</h3><p>Cropout shapes its zoom with a curve called <code>C_Zoom</code>, stored in a binary file. I matched it by eye to the screenshots. If you open it in the Unreal project and send me its keys, the zoom will match exactly.</p></div>
-    <div><h3>What you lose</h3><p>The whole town no longer fits in one view. At the farthest zoom you see about 53 units across. The town is 42 wide, and the farms, mill and mine sit outside it.</p></div>
+    <div><h3>Zooming out farther than Cropout</h3><p>Cropout stops at about 53 of our units across, too close to fit your town, farms and mine. Ours carries on to about 133. Past Cropout's limit only the distance grows, so the tilt and lens stay the same. The map limit tightens as you pull back, so the island stays in view.</p></div>
   </div>
 </div></section>
 
@@ -149,7 +149,7 @@ th{font-weight:700}
 {
   // view: [x, z, zoom] the live town glides to
   const TASKS = [
-    { t: "Camera", d: "Long lens, zoom, pan, rotate", view: [-1, -3, .8], a: "Today", li: ["Wheel zooms, drag or WASD pans, Q and E rotate", "Moving the pointer to the edge scrolls the map", "The lens is long, so buildings look like models on a table"], done: "the distance, tilt and lens match Cropout at both ends of the zoom, and you cannot leave the map." },
+    { t: "Camera", d: "Long lens, zoom, pan, rotate", view: [-1, -3, .8], a: "Today", li: ["Wheel zooms, drag or WASD pans, Q and E rotate", "The farthest zoom shows the whole island, past where Cropout stops", "Moving the pointer to the edge scrolls the map", "The lens is long, so buildings look like models on a table"], done: "the view matches Cropout across its zoom range, the farthest zoom shows the whole island, and you cannot leave the map." },
     { t: "Light and color", d: "Side sun, long shadows, no grid", view: [2, 1, .74], li: ["Fixes the bug that keeps shadows off today", "The sun moves to the side, so shadows fall across the ground", "The sky fills shadows with teal instead of black", "The debug grid goes away"], done: "shadows stay sharp at every zoom." },
     { t: "Island and sea", d: "Beach, turquoise water, worn dirt", view: [10, -3, .76], li: ["The map becomes an island with a sandy shore and moving foam", "Dirt with ragged edges under every road, house and field", "Grass tufts, white flowers and drifting cloud shadows"], done: "no map edge is visible anywhere the camera can go." },
     { t: "Houses", d: "Chunky timber frames and fat tiles", view: [-7, 7, .6], li: ["A kit of bevelled beams, tiles and stones that every later task uses", "Three house models in four shades of red", "Corners sit slightly crooked, so nothing looks machine-made"], done: "the same seed still gives the same town." },
@@ -157,7 +157,7 @@ th{font-weight:700}
     { t: "Walls and trees", d: "Stone blocks, conifers, rocks", view: [-25, -7, .84], li: ["Block walls with battlements and flags, in the same places as today", "Two conifers and a round tree, in teal, green and yellow-green", "The mountains become low crags by the mine"], done: "every wall stands on the same cell and the gates are open." },
     { t: "Crops", d: "Wheat, pumpkins, cabbages", view: [.5, -27.5, .74], li: ["Both fields fill with 2 by 2 plots", "Four growth stages, from bare soil to ripe", "The stages are decoration and do not follow the game clock"], done: "all plots sit inside today's field areas." },
     { t: "Townsfolk", d: "Walkers, smoke, cursor ring", view: [2, .6, .52], li: ["About 22 people walk the roads, some with crates", "Chimneys smoke and the boat rocks", "A white ring follows the pointer and widens over main buildings"], done: "walkers stay on roads, and motion stops if your system asks for less of it." },
-    { t: "Finish", d: "Focus blur, speed, docs", view: [-6, -2, .9], li: ["A soft blur at the top and bottom, for the miniature feel", "Frame rate measured in the real game, then tuned", "Specs and CLAUDE.md brought up to date"], done: "the build passes and the measured frame rate is written in the plan." },
+    { t: "Finish", d: "Focus blur, speed, docs", view: [-12, -6, 1.6], li: ["A soft blur at the top and bottom, for the miniature feel", "Frame rate measured in the real game, then tuned", "Specs and CLAUDE.md brought up to date"], done: "the build passes and the measured frame rate is written in the plan." },
   ];
   const CHOICES = [
     ["edge", "What is at the edge of the map?", "An island, with sea on every side", "Keep land to the north, and stop the camera before the edge"],
@@ -167,11 +167,12 @@ th{font-weight:700}
     ["scroll", "Does the map scroll at the screen edge, as in Cropout?", "Yes, and it stops when the pointer leaves the view", "No, drag and keys only"],
   ];
   const CAM = [
-    ["Distance", "800 to 40,000", "4 to 200", "58, fixed"],
+    ["Distance", "800 to 40,000", "4 to 200, then on to 506", "58, fixed"],
+    ["Widest view", "53 of our units", "133, the whole island", "whole town"],
     ["Tilt", "40° to 55° down", "40° to 55° down", "35°, fixed"],
     ["Lens, horizontal", "20° to 15°", "20° to 15°", "52° vertical"],
-    ["Pan speed per second", "1,000 to 6,000", "5 to 30", "none"],
-    ["Map limit", "9,000 from center", "45 from center", "none"],
+    ["Pan speed per second", "1,000 to 6,000", "5 to 30, then on to 69", "none"],
+    ["Map limit", "9,000 from center", "45 from center, 12 at the farthest zoom", "none"],
     ["Edge scroll", "outer 50 px", "outer 50 px", "none"],
     ["Focus blur", "f/3 on a 150 mm sensor", "blur at top and bottom", "none"],
   ];
@@ -228,7 +229,6 @@ th{font-weight:700}
       if (!drag || !city.st.stage) return;
       const g = city.ground(...p); if (!g) return;
       const s = city.st, dx = drag.x - g.x, dz = drag.z - g.z; s.x += dx; s.z += dz; s.tx = s.x; s.tz = s.z;
-      const L = Math.hypot(s.x + 12, s.z + 6); if (L > 45) { s.tx = s.x = -12 + ((s.x + 12) * 45) / L; s.tz = s.z = -6 + ((s.z + 6) * 45) / L; }
       city.frame(t, 0);
     });
     const up = () => { drag = null; c.classList.remove("drag"); };

@@ -18,8 +18,8 @@ Every task is done only when all of these hold:
   - Add `city/camera-rig.ts`: zoom to distance, tilt, field of view and pan speed; pan,
     rotate, soft map limit, edge scroll. Add `city/camera-rig.test.ts`.
   - Add `CityCameraRig.vue`. Remove the fixed `TresPerspectiveCamera`.
-  - Done when: zoom 0 and zoom 1 give the exact Cropout values in the plan's table, wheel,
-    drag, keys and edge scroll work, the page does not scroll while the pointer is over the
+  - Done when: zoom 0 and zoom 1 give the exact Cropout values in the plan's table, zoom 1.6
+    fits the whole island in a 16:9 window, wheel, drag, keys and edge scroll work, the page does not scroll while the pointer is over the
     canvas, and the camera cannot leave the map.
   - Commit: `feat(city): Cropout camera rig with zoom, pan and rotate`
 
