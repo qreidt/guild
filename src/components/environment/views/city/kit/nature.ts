@@ -1,7 +1,7 @@
 import { mulberry32, type RandomFn } from "../../../../../modules/random/random.ts";
 import { MAP_CENTER } from "../camera-rig.ts";
 import { PALETTE } from "../palette.ts";
-import { isOpenGrass, MOUNTAINS, TREES } from "../town-layout.ts";
+import { insideTown, isOpenGrass, MOUNTAINS, TREES } from "../town-layout.ts";
 import { Kit, type Vec3 } from "./kit.ts";
 import type { Instance, MeshData } from "./mesh-data.ts";
 
@@ -14,7 +14,7 @@ import type { Instance, MeshData } from "./mesh-data.ts";
 const TAU = Math.PI * 2;
 const WHITE = "#ffffff";
 const TRUNK = PALETTE.wood.barrel;
-const DETAIL_RADIUS = 62;
+const DETAIL_RADIUS = 70;
 
 // ---- models ----------------------------------------------------------------
 
@@ -169,9 +169,9 @@ function plantTrees(): { near: [Instance[], Instance[], Instance[]]; far: Instan
     const rnd = mulberry32(10);
     for (let i = 0; i < 10250; i++) {
         const x = -181 + rnd() * 206;
-        const z = -168 + rnd() * 322;
+        const z = -150 + rnd() * 324;
         const around_town = x > -50 && x < 20 && z > -48 && z < 34;
-        if (around_town || woodiness(x, z) < 0.35 + rnd() * 0.9) continue;
+        if (around_town || insideTown(x, z) || woodiness(x, z) < 0.35 + rnd() * 0.9) continue;
         if (RIDGE.some((p) => Math.hypot(x - p.x, z - p.z) < p.r * 0.95)) continue;
         if (!isOpenGrass(x, z, 1, 2)) continue;
         const tree = grow(rnd, x, z, 0.95 + rnd() * 0.55, CONIFER_TONES);
@@ -186,7 +186,7 @@ function scatter(seed: number, count: number, make: (rnd: RandomFn, x: number, z
     const out: Instance[] = [];
     for (let i = 0; i < count * 8 && out.length < count; i++) {
         const x = -90 + rnd() * 112;
-        const z = -88 + rnd() * 172;
+        const z = -71 + rnd() * 172;
         if (isOpenGrass(x, z, 0.8)) out.push(make(rnd, x, z));
     }
     return out;

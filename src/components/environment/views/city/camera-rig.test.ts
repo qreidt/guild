@@ -17,7 +17,7 @@ import {
     zoomBy,
     type CameraRig,
 } from "./camera-rig.ts";
-import { HERO_PLOTS } from "./town-layout.ts";
+import { FIELDS, HERO_PLOTS, WALLS } from "./town-layout.ts";
 
 const DEG = Math.PI / 180;
 const FRAME = 1 / 60;
@@ -122,8 +122,11 @@ test("panning in any direction never leaves the map, and letting go returns to t
     }
 });
 
-test("the camera can rest over every building", () => {
-    for (const [id, { position: [x, z] }] of Object.entries(HERO_PLOTS)) {
+test("the camera can rest over every building, both fields and the west gate", () => {
+    const spots = Object.entries(HERO_PLOTS).map(([id, { position: [x, z] }]) => ({ id, x, z }));
+    spots.push(...FIELDS.map(({ x, z }) => ({ id: "field", x, z })));
+    spots.push({ id: "west gate", x: 0, z: Math.max(...WALLS.map((w) => w.z)) });
+    for (const { id, x, z } of spots) {
         assert.ok(fromCenter({ x, z }) <= mapLimit(ZOOM_MIN).limit, `${id} is ${fromCenter({ x, z }).toFixed(1)} from the centre`);
     }
 });

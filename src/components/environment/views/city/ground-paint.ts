@@ -8,7 +8,7 @@ import { DIRT, FIELDS, ROADS, type GroundRect, type Road } from "./town-layout.t
  */
 
 /** The square of ground the town painting covers, in world units. It fades out at its edges. */
-export const PAINTED = { x: -82, z: -65, size: 120, px: 4096 };
+export const PAINTED = { x: -82, z: -44, size: 120, px: 4096 };
 const FADE = 9;
 
 type Paint = CanvasRenderingContext2D;

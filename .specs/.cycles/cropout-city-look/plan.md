@@ -208,13 +208,13 @@ no console errors, and a screenshot beside the prototype still. Then one commit.
   our roofs, so it looks into a wall. The curve still gives Cropout's values at 0 and 1.
 - **Task 1.** The fog is gone. It hid everything past 150 units, and the camera now sits up
   to 506 away.
-- **Task 3.** With the push-back band, the camera can see ground up to 178 units out, not
+- **Task 3.** With the push-back band, the camera can see ground up to 173 units out, not
   121. The land runs to 260, so no edge shows.
 - **Task 3.** `KitMesh.vue` and `KitInstances.vue` came in here, because the shore and the
   grass tufts need them. The plan had them in task 4.
 - **Task 5.** The forge stands beside the lean-to, not under it. Under the roof, the camera
   could not see its glow.
-- **Task 6.** The forest runs out to 181 units north and 168 east, past the farthest ground
+- **Task 6.** The forest runs out to 181 units north and 174 west, past the farthest ground
   the camera can see. Clearings stay between the woods, as in the approved still.
 - **Task 6.** The far trees are split into areas 80 units wide, so the renderer skips the
   ones out of view.
@@ -231,9 +231,10 @@ no console errors, and a screenshot beside the prototype still. Then one commit.
 - **After task 9, the mine.** The user asked to move the Iron Mine to the end of the Lumber
   Mill's road. It stands at cell `[-22, 0]`, at the foot of the mountains, turned to face
   the road. The road ends there, and the track along the fields stops at the fields.
-- **After task 9, the camera.** `MAP_CENTER` moved from `(-12, -6)` to `(-21, -5)`, so the
-  camera can still rest over every building. A test checks that. The painted ground, the
-  detailed trees and the far forest moved north with it.
+- **After task 9, the camera.** `MAP_CENTER` moved from `(-12, -6)` to `(-17, 12)`, and the
+  map limit is 49, not Cropout's 45. The camera can still rest over every building, both
+  fields and the west gate. A test checks that. The painted ground, the detailed trees and
+  the far forest moved with it.
 - **After task 9, the height.** The view fills the page between the top and bottom bars. It
   used to be 72% of the window height, which left an empty strip below it. It never gets
   shorter than 380 pixels. In a lower window the page scrolls.
@@ -244,6 +245,8 @@ no console errors, and a screenshot beside the prototype still. Then one commit.
 - **After task 9, the lumber mill.** The road to the mine ran through the mill. It moved one
   cell east, to `[-13, -2]`, and stands beside the road with its door toward it. The layout
   used to allow a building on a road cell, only for the mill. Now that throws at load.
-- **After task 9, the west wall.** It used to stop at its corner tower, 4 units short of the
-  water. It now crosses the beach, and its last tower stands in the shallows at cell
-  `[7, 7]`. Stone reaches below ground where the beach falls away.
+- **After task 9, the walls.** The user asked for the west wall at the left limit of the map.
+  It moved from `j = 7` to `j = 19`, where the west road used to end, so the town is almost
+  twice as wide. The new land has grass and a few trees, for new buildings. Both side walls
+  now cross the beach and end in a tower in the shallows. They used to stop 3 to 4 units
+  short of the water. Stone reaches below ground where the beach falls away.

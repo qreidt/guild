@@ -80,7 +80,7 @@ function scatter(seed: number, count: number, make: (x: number, z: number, rnd: 
     const out: Instance[] = [];
     for (let i = 0; i < count * 6 && out.length < count; i++) {
         const x = -88 + rnd() * 114;
-        const z = -78 + rnd() * 150;
+        const z = -61 + rnd() * 150;
         if (isOpenGrass(x, z, 0.3)) out.push(make(x, z, rnd));
     }
     return out;

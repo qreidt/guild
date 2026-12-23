@@ -45,7 +45,7 @@ export const ZOOM_START = 0.5;
 export const ZOOM_MIN = 0.15;
 export const ZOOM_MAX = 1.6;
 /** Centre of the town, farms, mill and mine. The map limit is measured from here. */
-export const MAP_CENTER = { x: -21, z: -5 };
+export const MAP_CENTER = { x: -17, z: 12 };
 /** Width in pixels of the strip along the canvas edge that scrolls the map. */
 export const EDGE_PX = 50;
 
@@ -55,7 +55,8 @@ const PITCH = [40 * DEG, 55 * DEG] as const;
 const FOV = [20 * DEG, 15 * DEG] as const;
 const PAN_SPEED = [5, 30] as const;
 
-const LIMIT = 45;
+/** Cropout's is 45. Ours reaches from the mine to the far corner of the town. */
+const LIMIT = 49;
 const LIMIT_AT_MAX = 12;
 /** Depth of the band past the limit where the push back grows to full pan speed. */
 const LIMIT_BAND = 25;

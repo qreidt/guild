@@ -1,6 +1,6 @@
 import { BuildingID } from "../../../../game/city/buildings/common/Building.ts";
 import { mulberry32 } from "../../../../modules/random/random.ts";
-import { insideCoast } from "./coast.ts";
+import { insideCoast, shoreX } from "./coast.ts";
 import {
     blockCenter,
     buildOccupancy,
@@ -108,22 +108,26 @@ export interface Mountain {
 // Town extents — an INLAND rectangle, not a symmetric ring. The town grew north
 // (-x) and sideways (±z) rather than uniformly: water starts at world x = 14,
 // i.e. cell column i = 5, so growing south too would pull sea into the interior.
+// Later the west wall moved out to the end of the west road, which almost doubled
+// the town. The land past the houses is open, for new buildings.
 // Everything downstream (walls, gates, roads) derives from these four bounds.
 // ---------------------------------------------------------------------------
 
-/** Inclusive interior cell bounds — 13 × 13 buildable cells inside the walls. */
+/** Inclusive interior cell bounds — 13 × 25 buildable cells inside the walls. */
 const INTERIOR_MIN_I = -8; // north-most interior row (world x = -24)
 const INTERIOR_MAX_I = 4; // south-most interior row (world x = +12)
 const INTERIOR_MIN_J = -6; // east-most interior column (world z = -18)
-const INTERIOR_MAX_J = 6; // west-most interior column (world z = +18)
+const INTERIOR_MAX_J = 18; // west-most interior column (world z = +54)
 
 /** Wall lines, one cell outside the interior. South is open to the sea. */
 const WALL_N_I = INTERIOR_MIN_I - 1; // -9  (world x = -27)
-const WALL_S_I = INTERIOR_MAX_I + 1; // +5  (world x = +15) — the east corner tower only
 const WALL_E_J = INTERIOR_MIN_J - 1; // -7  (world z = -21)
-const WALL_W_J = INTERIOR_MAX_J + 1; // +7  (world z = +21)
-/** The west wall runs on across the beach. Its last tower stands in the shallows (world x = +21). */
-const WALL_W_END: Cell = [WALL_S_I + 2, WALL_W_J];
+const WALL_W_J = INTERIOR_MAX_J + 1; // +19 (world z = +57)
+
+/** Where a side wall ends: a tower in the shallows, past the 2 units of sand below the shore line. */
+const seaEnd = (j: number): Cell => [Math.ceil((shoreX(j * CELL) + 2.8) / CELL), j];
+const WALL_E_END = seaEnd(WALL_E_J); // i = +7   (world x = +21)
+const WALL_W_END = seaEnd(WALL_W_J); // i = +10  (world x = +30)
 
 // ---------------------------------------------------------------------------
 // Background mountains (off-grid scenery to the NORTH/-x).
@@ -264,8 +268,8 @@ export function terrainAt(i: number, j: number): Terrain {
 
 // ---------------------------------------------------------------------------
 // Perimeter walls — one tile per cell on the interior rectangle's outer ring.
-// N/E/W gates open; corner + bastion towers; the SOUTH (sea, +x) side is open
-// save for its corner towers. The west wall continues past the ring to the sea.
+// N/E/W gates open; corner + bastion towers; the SOUTH (sea, +x) side is open.
+// The two side walls run on past the ring, across the beach and into the sea.
 // ---------------------------------------------------------------------------
 
 interface WallCell {
@@ -277,10 +281,10 @@ interface WallCell {
 function buildWallCells(): WallCell[] {
     const cells: WallCell[] = [];
 
-    // Four corner towers.
+    // Two corner towers, and the two that end the side walls.
     cells.push({ cell: [WALL_N_I, WALL_E_J], variant: "tower" });
     cells.push({ cell: [WALL_N_I, WALL_W_J], variant: "tower" });
-    cells.push({ cell: [WALL_S_I, WALL_E_J], variant: "tower" });
+    cells.push({ cell: WALL_E_END, variant: "tower" });
     cells.push({ cell: WALL_W_END, variant: "tower" });
 
     // North wall (i = -9), runs along z; central gate at j=0, bastions at j=±1.
@@ -293,8 +297,8 @@ function buildWallCells(): WallCell[] {
         );
     }
 
-    // East wall (j = -7), runs along x; central gate at i=0, bastions at i=±1.
-    for (let i = INTERIOR_MIN_I; i <= INTERIOR_MAX_I; i++) {
+    // East wall (j = -7), runs along x down to the sea; gate at i=0, bastions at i=±1.
+    for (let i = INTERIOR_MIN_I; i < WALL_E_END[0]; i++) {
         if (i === 0) continue; // gate
         cells.push(
             Math.abs(i) === 1
@@ -303,13 +307,13 @@ function buildWallCells(): WallCell[] {
         );
     }
 
-    // West wall (j = +7), runs along x down to the sea; central gate at i=0, no bastions.
+    // West wall (j = +19), runs along x down to the sea; gate at i=0, no bastions.
     for (let i = INTERIOR_MIN_I; i < WALL_W_END[0]; i++) {
         if (i === 0) continue; // gate
         cells.push({ cell: [i, WALL_W_J], variant: "wall", axis: "x" });
     }
 
-    // South side (i = +5): open to the sea — no wall tiles (corners above only).
+    // South side: open to the sea — no wall tiles.
 
     return cells;
 }
@@ -346,8 +350,7 @@ const HOUSE_CELLS: Cell[] = [
     // SE quadrant (south-east): i=1..2, j=-4..-1
     [1, -1], [1, -2], [1, -3], [1, -4],
     [2, -1], [2, -2], [2, -3], [2, -4],
-    // NEW west band (j=5..6) opened by the expansion — two 5+ blocks flanking the
-    // road out to the west gate, so the widened town does not read as bare grass.
+    // West band (j=5..6) — two 5+ blocks flanking the road out to the west gate.
     // NEVER extend this into (-8,1) (-7,1) (-8,2) (-7,2): the Apothecary plot.
     [-2, 5], [-1, 5], [-2, 6], [-1, 6],
     [1, 5], [2, 5], [1, 6], [2, 6],
@@ -384,10 +387,10 @@ const PLACED: PlacedOccupant[] = [
 
 const OCCUPANCY = buildOccupancy(PLACED, terrainAt);
 
-// Everything placed must also stand on land, but for the tower that ends the west
-// wall. The grid cannot see the curved shore.
+// Everything placed must also stand on land, but for the walls, which run into the
+// sea on purpose. The grid cannot see the curved shore.
 for (const { anchor, w, d, occ } of PLACED) {
-    if (key(...anchor) === key(...WALL_W_END)) continue;
+    if (occ.kind === "wall") continue;
     const pier = occ.kind === "structure" && STRUCTURE_PLOTS.some((s) => s.model === occ.model && s.overWater);
     for (let di = 0; di < (pier ? 1 : w); di++) {
         for (let dj = 0; dj < d; dj++) {
@@ -467,7 +470,7 @@ export const FIELDS: GroundRect[] = [FIELD_1, FIELD_2].map((f) => ({
 
 const GATE_N = WALL_N_I * CELL; // -27
 const GATE_E = WALL_E_J * CELL; // -21
-const GATE_W = WALL_W_J * CELL; // +21
+const GATE_W = WALL_W_J * CELL; // +57
 const FARM_TRACK_Z = -23.4; // between the east wall and the fields
 
 /** Roads and tracks to paint. The two town roads follow ROAD_CELLS, a little narrower than a cell. */
@@ -478,9 +481,8 @@ export const ROADS: Road[] = [
     { from: [-39, -0.5], to: [GATE_N - 2, 0], width: 1.5 },
     { from: [-39, -0.5], to: [-53, 4], width: 1.4 },
     { from: [-53, 4], to: [-61, 1.6], width: 1.4 },
-    // Out of the west gate.
-    { from: [0, GATE_W + 3], to: [3, 40], width: 2 },
-    { from: [3, 40], to: [1, 56], width: 1.8 },
+    // Out of the west gate and into the forest, where the painted ground fades out.
+    { from: [0, GATE_W + 3], to: [4, GATE_W + 27], width: 2 },
     // Along the fields.
     { from: [-15, FARM_TRACK_Z - 0.2], to: [0, FARM_TRACK_Z], width: 1.4 },
     { from: [0, FARM_TRACK_Z], to: [14, FARM_TRACK_Z], width: 1.4 },
@@ -505,6 +507,11 @@ export function distanceToRoad(x: number, z: number, { from, to }: Road): number
     const dz = to[1] - from[1];
     const t = Math.min(1, Math.max(0, ((x - from[0]) * dx + (z - from[1]) * dz) / (dx * dx + dz * dz)));
     return Math.hypot(x - from[0] - dx * t, z - from[1] - dz * t);
+}
+
+/** True inside the walls, down to the sea. */
+export function insideTown(x: number, z: number): boolean {
+    return x > GATE_N && z > GATE_E && z < GATE_W;
 }
 
 /** True on grass that nothing stands on, `margin` units clear of dirt and the shore. */
@@ -575,10 +582,10 @@ function buildTrees(seed: number): TreeTransform[] {
     // start at x = -23, which now falls INSIDE the enlarged town.
     let made = 0;
     let attempts = 0;
-    while (made < 34 && attempts < 1800) {
+    while (made < 60 && attempts < 3200) {
         attempts++;
         const x = -29 - rnd() * 9; // -29 .. -38
-        const z = (rnd() * 2 - 1) * 24;
+        const z = -24 + rnd() * 84; // -24 .. 60
         if (tooClose(x, z, 1.6)) continue;
         const before = trees.length;
         push(x, z, 0.85 + rnd() * 0.7);
@@ -599,17 +606,16 @@ function buildTrees(seed: number): TreeTransform[] {
         if (trees.length > before) made++;
     }
 
-    // Greenery inside the walls — widened from world ±12 to the full 13×13
-    // interior. The northern band is deliberately left unhoused (it is the
-    // reserve for the Apothecary and future buildings), so this is what keeps it
-    // reading as parkland rather than bare grass. Trees do not occupy cells, so
+    // Greenery inside the walls — over the full 13×25 interior. The northern band
+    // and the west are deliberately left unhoused (they are the reserve for future
+    // buildings), so this is what keeps them reading as parkland rather than bare grass. Trees do not occupy cells, so
     // they cost nothing in buildable 2×2 anchors.
     made = 0;
     attempts = 0;
-    while (made < 18 && attempts < 1400) {
+    while (made < 48 && attempts < 3700) {
         attempts++;
         const x = (INTERIOR_MIN_I + rnd() * (INTERIOR_MAX_I - INTERIOR_MIN_I)) * CELL; // -24 .. 12
-        const z = (INTERIOR_MIN_J + rnd() * (INTERIOR_MAX_J - INTERIOR_MIN_J)) * CELL; // -18 .. 18
+        const z = (INTERIOR_MIN_J + rnd() * (INTERIOR_MAX_J - INTERIOR_MIN_J)) * CELL; // -18 .. 54
         if (tooClose(x, z, 2.2)) continue;
         const before = trees.length;
         push(x, z, 0.7 + rnd() * 0.45, true);
