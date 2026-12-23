@@ -3,7 +3,9 @@ import assert from "node:assert/strict";
 import { BuildingKit } from "./building-kit.ts";
 import { HOUSE_MODELS, HOUSES, placeHouses } from "./houses.ts";
 import { cross, dot, Kit, sub, type Vec3 } from "./kit.ts";
+import { BOAT, LANDMARKS, STRUCTURE_MODELS } from "./landmarks.ts";
 import type { MeshData } from "./mesh-data.ts";
+import { HERO_PLOTS, STRUCTURES } from "../town-layout.ts";
 
 type Triangle = { points: Vec3[]; normals: Vec3[] };
 
@@ -98,4 +100,10 @@ test("house models are sound and the town places them the same way each time", (
     });
     assert.deepEqual(placeHouses(), HOUSES);
     assert.ok(HOUSES.every((h) => HOUSE_MODELS[h.model]));
+});
+
+test("every plot in the layout has a sound model", () => {
+    for (const id of Object.keys(HERO_PLOTS)) assert.ok(LANDMARKS[id as keyof typeof LANDMARKS], `no model for ${id}`);
+    for (const { model } of STRUCTURES) assert.ok(STRUCTURE_MODELS[model], `no model for ${model}`);
+    for (const [name, mesh] of Object.entries({ ...LANDMARKS, ...STRUCTURE_MODELS, boat: BOAT })) checkMesh(name, mesh);
 });

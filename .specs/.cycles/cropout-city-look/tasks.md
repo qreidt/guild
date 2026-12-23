@@ -46,7 +46,7 @@ Every task is done only when all of these hold:
     draw as instances, and the same seed gives the same town.
   - Commit: `feat(city): part kit and chunky timber houses`
 
-- [ ] **5. Main buildings.**
+- [x] **5. Main buildings.**
   - Add `city/kit/landmarks.ts` for the six game buildings, the port and storage. Remove
     their old meshes and `HouseMesh.vue`.
   - Done when: each building still appears only if `CityView` lists it, and each has the

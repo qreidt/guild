@@ -65,7 +65,7 @@ function buildHouse({ w, d, walls, roof, porch }: Shape, i: number): HouseModel 
         for (const part of [k, tiles]) part.pop();
         for (const s of [-1, 1]) k.box(0.13, 1, 0.13, s * 0.42, 0.05, d / 2 + 0.42, PALETTE.timber, { bevel: 0.03, skew: 0.015 });
     } else {
-        k.box(0.5, 0.42, 0.45, -w / 2 - 0.35, 0, 0.35, PALETTE.crate, { bevel: 0.05, skew: 0.02 });
+        k.box(0.5, 0.42, 0.45, -w / 2 - 0.35, 0, 0.35, PALETTE.wood.counter, { bevel: 0.05, skew: 0.02 });
     }
     return { walls: k.build(), roof: tiles.build(), chimney: [w * 0.26, walls + roof + 0.45, -d * 0.22] };
 }

@@ -1,25 +1,21 @@
 <script setup lang="ts">
-import { computed, type Component } from "vue";
+import { computed } from "vue";
 import { TresCanvas } from "@tresjs/core";
 import { PCFShadowMap } from "three";
 import { BuildingID } from "../../../game/city/buildings/common/Building.ts";
 import type { CityView } from "../../../modules/environment-view/types.ts";
 import TreeMesh from "./city/TreeMesh.vue";
-import MarketMesh from "./city/MarketMesh.vue";
-import BlacksmithMesh from "./city/BlacksmithMesh.vue";
-import LumberMillMesh from "./city/LumberMillMesh.vue";
-import MineMesh from "./city/MineMesh.vue";
-import ApothecaryMesh from "./city/ApothecaryMesh.vue";
-import AdventurersGuildMesh from "./city/AdventurersGuildMesh.vue";
 import MountainMesh from "./city/MountainMesh.vue";
-import PortMesh from "./city/PortMesh.vue";
-import StorageMesh from "./city/StorageMesh.vue";
 import CityCameraRig from "./city/CityCameraRig.vue";
 import CityLight from "./city/CityLight.vue";
 import LandMesh from "./city/LandMesh.vue";
 import WaterMesh from "./city/WaterMesh.vue";
 import GroundCover from "./city/GroundCover.vue";
 import HousesMesh from "./city/HousesMesh.vue";
+import BoatMesh from "./city/BoatMesh.vue";
+import KitMesh from "./city/kit/KitMesh.vue";
+import { FORGE, LANDMARKS, STRUCTURE_MODELS } from "./city/kit/landmarks.ts";
+import type { MeshData } from "./city/kit/mesh-data.ts";
 import { PALETTE } from "./city/palette.ts";
 import { createRig } from "./city/camera-rig.ts";
 import {
@@ -63,38 +59,17 @@ const SHOW_GRID = false;
 const GRID_ARGS: [number, number, string, string] = [96, 32, "#1e293b", "#334155"];
 const GRID_POS: [number, number, number] = [1.5, 0.02, 1.5];
 
-// Real buildings placed at their fixed plots. Keyed by id so per-tick
-// re-renders patch the existing nodes rather than recreating them.
-const heroBuildings = computed(() => {
-  const out: { id: BuildingID; plot: HeroPlot }[] = [];
-  for (const b of props.view.buildings) {
-    const plot = HERO_PLOTS[b.id];
-    if (plot) out.push({ id: b.id, plot });
+// The game's buildings at their fixed plots. The mesh data never changes, so a
+// tick patches the existing nodes and rebuilds nothing.
+const landmarks = computed(() => {
+  const out: { id: BuildingID; plot: HeroPlot; model: MeshData }[] = [];
+  for (const { id } of props.view.buildings) {
+    const plot = HERO_PLOTS[id];
+    const model = LANDMARKS[id];
+    if (plot && model) out.push({ id, plot, model });
   }
   return out;
 });
-
-// A distinct model per building id, kept out of reactive state.
-const HERO_MODELS: Partial<Record<BuildingID, Component>> = {
-  [BuildingID.Market]: MarketMesh,
-  [BuildingID.BlackSmith]: BlacksmithMesh,
-  [BuildingID.LumberMill]: LumberMillMesh,
-  [BuildingID.IronMine]: MineMesh,
-  [BuildingID.Apothecary]: ApothecaryMesh,
-  [BuildingID.AdventurersGuild]: AdventurersGuildMesh,
-};
-function heroModel(id: BuildingID): Component | undefined {
-  return HERO_MODELS[id];
-}
-
-// Decorative authored structures (port, storage), keyed by model string.
-const STRUCTURE_MODELS: Record<string, Component> = {
-  port: PortMesh,
-  storage: StorageMesh,
-};
-function structureModel(model: string): Component | undefined {
-  return STRUCTURE_MODELS[model];
-}
 </script>
 
 <template>
@@ -137,26 +112,31 @@ function structureModel(model: string): Component | undefined {
         <TresMeshStandardMaterial :color="w.color" />
       </TresMesh>
 
-      <!-- hero buildings (real game data) — a distinct model per building -->
-      <template v-for="h in heroBuildings" :key="h.id">
-        <component
-          :is="heroModel(h.id)"
-          v-if="heroModel(h.id)"
-          :position="[h.plot.position[0], 0, h.plot.position[1]]"
-          :scale="h.plot.scale"
-        />
-      </template>
+      <!-- the game's buildings -->
+      <TresGroup
+        v-for="b in landmarks"
+        :key="b.id"
+        :position="[b.plot.position[0], 0, b.plot.position[1]]"
+        :scale="b.plot.scale"
+      >
+        <KitMesh :data="b.model" />
+        <TresMesh v-if="b.id === BuildingID.BlackSmith" :position="FORGE">
+          <TresBoxGeometry :args="[0.62, 0.2, 0.5]" />
+          <TresMeshStandardMaterial :color="PALETTE.forge" :emissive="PALETTE.forgeGlow" :emissive-intensity="2.2" />
+        </TresMesh>
+      </TresGroup>
 
-      <!-- decorative structures (port, storage) — model-keyed meshes -->
-      <template v-for="s in STRUCTURES" :key="s.id">
-        <component
-          :is="structureModel(s.model)"
-          v-if="structureModel(s.model)"
-          :position="[s.position[0], 0, s.position[1]]"
-          :rotation-y="s.rotationY"
-          :scale="s.scale"
-        />
-      </template>
+      <!-- decorative port and storage -->
+      <TresGroup
+        v-for="s in STRUCTURES"
+        :key="s.id"
+        :position="[s.position[0], 0, s.position[1]]"
+        :rotation="[0, s.rotationY, 0]"
+        :scale="s.scale"
+      >
+        <KitMesh :data="STRUCTURE_MODELS[s.model]" />
+      </TresGroup>
+      <BoatMesh />
 
       <HousesMesh />
 
