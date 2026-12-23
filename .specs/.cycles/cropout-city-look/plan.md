@@ -1,7 +1,7 @@
 # Plan: give the 3D city the Cropout look
 
 > Implements [`request.md`](./request.md). Tasks are in [`tasks.md`](./tasks.md).
-> **Status: waiting for approval.** No game code has changed.
+> **Status: approved 2026-12-22, without task 10.**
 
 The pictures here are renders of a throwaway prototype in [`visual-plan/`](./visual-plan/).
 It loads the real layout, exported from `town-layout.ts`, so houses, walls, roads and
@@ -10,16 +10,16 @@ The game does not import it.
 
 ![The town and its land at the farthest zoom](./visual-plan/stills/whole-town.jpg)
 
-## Decisions to confirm
+## Decisions
 
-Each has a default. The plan below assumes the defaults. D1 is settled.
+The user approved the plan on 2026-12-22. D2, D3 and D5 keep their defaults.
 
 | # | Question | Default | Alternative |
 |---|----------|---------|-------------|
 | D1 | What is at the edge of the map? | **Decided 2026-12-22.** Land carries on to the north, and the camera stops before the edge. The sea stays to the south, as today. | Dropped: an island with sea on every side. |
 | D2 | Do the town walls stay? Cropout has none. | They stay, rebuilt in chunky stone. | Remove them. |
 | D3 | Who walks the streets? | Decorative townsfolk of our own design. They do not mirror worker or adventurer data. | No people in this cycle. |
-| D4 | Does the interface change? | No. Money and citizens stay in the top bar. | Move them onto the canvas, Cropout style, as a tenth task. Mocked up in the visual plan, and recommended. |
+| D4 | Does the interface change? | **Decided 2026-12-22.** No. Money and citizens stay in the top bar. | Declined: move them onto the canvas, Cropout style, as a tenth task. The visual plan keeps the mock-up. |
 | D5 | Does moving the pointer to the canvas edge scroll the map, as in Cropout? | Yes, within 50 px of the edge, and it stops when the pointer leaves the canvas. | Drag and keys only. |
 
 One rule is not a question. **Every shape and texture is ours.** We match the style and
@@ -156,25 +156,6 @@ does nothing yet. All motion stops when the system asks for reduced motion.
 
 A light blur at the top and bottom of the canvas, for the miniature feel. A performance
 pass. The spec and `CLAUDE.md` updates.
-
-## Task 10, only if D4 changes: numbers on the 3D view
-
-![The town inside the game's main area](./visual-plan/stills/in-game.jpg)
-
-The placement follows Cropout, which keeps resources in a dark see-through box at the top
-left and the villager count in a pill at the top right.
-
-- `CityHud.vue` is a plain DOM layer over the canvas, with no `three` import. It shows money
-  with a coin at the top left and citizens with a villager at the top right. When money
-  rises, the amount pops up under it. Pointer events pass through to the map.
-- `mapCityView()` adds `money` and `citizens` to `CityView`, so the view still reads only its
-  view-model and never the engine.
-- The header hides both numbers while the city view shows. They come back when a building or
-  the adventurer list is open, because the canvas is not on screen then.
-- This reverses part of requirement 12 in
-  [3d-city-grid](../cqr-53-read-only-environment-interfaces/3d-city-grid/requirements.md),
-  which removed the on-canvas numbers because they repeated the top bar. Here each number
-  shows in one place at a time. Record it there as an as-built delta.
 
 ## Performance
 

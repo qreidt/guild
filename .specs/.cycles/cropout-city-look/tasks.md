@@ -1,7 +1,7 @@
 # Tasks: give the 3D city the Cropout look
 
 > Design in [`plan.md`](./plan.md). Markers: `[ ]` to do, `[-]` in progress, `[x]` done.
-> **Gate:** task 1 starts after the user approves the plan.
+> **Gate:** passed. The user approved the plan on 2026-12-22.
 > One task at a time, one commit per task. Paths are under
 > `src/components/environment/views/` unless they start with `src/`.
 
@@ -81,13 +81,3 @@ Every task is done only when all of these hold:
   - Done when: the frame rate on this machine is recorded in `plan.md`, `npm run build`
     passes, and `three` is still absent from the initial bundle.
   - Commit: `feat(city): focus blur, performance pass and docs`
-
-- [ ] **10. Numbers on the 3D view. Only if the user picks it (D4).**
-  - Add `CityHud.vue`, plain DOM with no `three` import. Add `money` and `citizens` to
-    `CityView` and `mapCityView()`, with a test. Hide both in the `App.vue` header while the
-    city view shows.
-  - Update `.specs/features/interface-controls/README.md`, and record the change to
-    requirement 12 in the `3d-city-grid` spec.
-  - Done when: each number shows in exactly one place on every screen, the numbers follow the
-    tick, and dragging the map still works when it starts on top of a number.
-  - Commit: `feat(city): show money and citizens on the 3D view`
