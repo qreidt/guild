@@ -61,7 +61,7 @@ Every task is done only when all of these hold:
     forest or ridge fills the land to the edge of the farthest view.
   - Commit: `feat(city): stone walls, forest, rocks and a mountain ridge`
 
-- [ ] **7. Crops.**
+- [x] **7. Crops.**
   - Add `city/kit/crops.ts`.
   - Done when: both fields show wheat, pumpkin and cabbage at mixed stages, inside the
     current field rectangles.

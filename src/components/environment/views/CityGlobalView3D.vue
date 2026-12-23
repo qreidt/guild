@@ -13,6 +13,7 @@ import HousesMesh from "./city/HousesMesh.vue";
 import BoatMesh from "./city/BoatMesh.vue";
 import NatureMesh from "./city/NatureMesh.vue";
 import KitMesh from "./city/kit/KitMesh.vue";
+import { CROPS_MESH } from "./city/kit/crops.ts";
 import { FORGE, LANDMARKS, STRUCTURE_MODELS } from "./city/kit/landmarks.ts";
 import type { MeshData } from "./city/kit/mesh-data.ts";
 import { WALLS_MESH } from "./city/kit/walls.ts";
@@ -84,6 +85,7 @@ const landmarks = computed(() => {
 
       <NatureMesh />
       <KitMesh :data="WALLS_MESH" />
+      <KitMesh :data="CROPS_MESH" />
 
       <!-- the game's buildings -->
       <TresGroup

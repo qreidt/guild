@@ -205,3 +205,5 @@ no console errors, and a screenshot beside the prototype still. Then one commit.
   the camera can see. Clearings stay between the woods, as in the approved still.
 - **Task 6.** The far trees are split into areas 80 units wide, so the renderer skips the
   ones out of view.
+- **Task 7.** Each field is split into three even blocks, one per crop. The prototype used
+  blocks of three plots, which left wheat out of the smaller field.

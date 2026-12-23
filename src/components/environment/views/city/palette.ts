@@ -13,6 +13,7 @@ export const PALETTE = {
     dirt: "#d9bd86",
     dirtDark: "#c4a26c",
     soil: "#8a6248",
+    soilLight: "#9b7053",
     bank: "#a98a5c",
     sand: "#ecd3a0",
     shallows: "#37bdb3",
@@ -75,4 +76,15 @@ export const PALETTE = {
     // Trees. The first four are for conifers.
     leaves: ["#2fa37c", "#49b27a", "#a9c451", "#3b9a86", "#d2c04e"],
     snow: "#f4f8fb",
+    crops: {
+        sprout: "#8fd06a",
+        leaf: "#4da66b",
+        cabbage: "#a8dc7c",
+        pumpkin: "#ee7b30",
+        stalk: "#6a8f3d",
+        vine: "#5cb567",
+        wheatYoung: "#cfd15a",
+        wheat: "#f0c04c",
+        ear: "#ffe08a",
+    },
 };

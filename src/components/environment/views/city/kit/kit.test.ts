@@ -4,11 +4,12 @@ import { BuildingKit } from "./building-kit.ts";
 import { HOUSE_MODELS, HOUSES, placeHouses } from "./houses.ts";
 import { cross, dot, Kit, sub, type Vec3 } from "./kit.ts";
 import { BOAT, LANDMARKS, STRUCTURE_MODELS } from "./landmarks.ts";
+import { CROP_PLOTS, CROPS, CROPS_MESH } from "./crops.ts";
 import type { MeshData } from "./mesh-data.ts";
 import { byArea, MOUNTAINS_MESH, PLANTINGS } from "./nature.ts";
 import { WALLS_MESH } from "./walls.ts";
 import { insideCoast } from "../coast.ts";
-import { HERO_PLOTS, STRUCTURES } from "../town-layout.ts";
+import { FIELDS, HERO_PLOTS, STRUCTURES } from "../town-layout.ts";
 
 type Triangle = { points: Vec3[]; normals: Vec3[] };
 
@@ -128,5 +129,22 @@ test("splitting copies by area keeps every copy", () => {
     for (const area of areas) {
         const xs = area.map((it) => it.x);
         assert.ok(Math.max(...xs) - Math.min(...xs) <= 40);
+    }
+});
+
+test("both fields hold every crop, at mixed stages, inside their edges", () => {
+    checkMesh("crops", CROPS_MESH);
+    const inside = (f: (typeof FIELDS)[number], x: number, z: number): boolean =>
+        Math.abs(x - f.x) <= f.w / 2 && Math.abs(z - f.z) <= f.d / 2;
+    for (const field of FIELDS) {
+        const plots = CROP_PLOTS.filter((p) => inside(field, p.x, p.z));
+        for (const crop of CROPS) {
+            const stages = new Set(plots.filter((p) => p.crop === crop).map((p) => p.stage));
+            assert.ok(stages.size >= 2, `${crop} shows ${stages.size} stage(s) in the field at x ${field.x}`);
+        }
+    }
+    for (let i = 0; i < CROPS_MESH.position.length; i += 3) {
+        const [x, , z] = CROPS_MESH.position.slice(i, i + 3);
+        assert.ok(FIELDS.some((f) => inside(f, x, z)), `a plant leaves the field at ${x}, ${z}`);
     }
 });
