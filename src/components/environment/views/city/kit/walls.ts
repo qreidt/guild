@@ -1,3 +1,4 @@
+import { insideCoast } from "../coast.ts";
 import { PALETTE } from "../palette.ts";
 import { WALLS } from "../town-layout.ts";
 import { BuildingKit } from "./building-kit.ts";
@@ -7,6 +8,8 @@ import { flag } from "./props.ts";
 /** The town wall as one mesh: stone blocks with battlements, and towers with flags. */
 
 const CELL_LENGTH = 3;
+/** How far the stone goes below ground where the beach falls away. */
+const FOOTING = 1.6;
 
 function battlement(k: BuildingKit, x: number, y: number, z: number, w: number, d: number): void {
     k.box(w, 0.42, d, x, y, z, PALETTE.stoneLight, { bevel: 0.06, skew: 0.02 });
@@ -55,6 +58,11 @@ export const WALLS_MESH: MeshData = (() => {
     for (const { kind, x, z, axis } of WALLS) {
         if (kind === "tower") tower(k, x, z);
         else wall(k, x, z, axis);
+    }
+    for (const { kind, x, z, axis } of WALLS) {
+        if (insideCoast(x, z, CELL_LENGTH / 2)) continue;
+        const [w, d] = kind === "tower" ? [2.45, 2.45] : axis === "x" ? [CELL_LENGTH, 0.9] : [0.9, CELL_LENGTH];
+        k.box(w, FOOTING + 0.05, d, x, -FOOTING, z, PALETTE.stoneDark, { bevel: 0.05 });
     }
     return k.build();
 })();

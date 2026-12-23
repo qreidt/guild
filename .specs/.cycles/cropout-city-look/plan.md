@@ -244,3 +244,6 @@ no console errors, and a screenshot beside the prototype still. Then one commit.
 - **After task 9, the lumber mill.** The road to the mine ran through the mill. It moved one
   cell east, to `[-13, -2]`, and stands beside the road with its door toward it. The layout
   used to allow a building on a road cell, only for the mill. Now that throws at load.
+- **After task 9, the west wall.** It used to stop at its corner tower, 4 units short of the
+  water. It now crosses the beach, and its last tower stands in the shallows at cell
+  `[7, 7]`. Stone reaches below ground where the beach falls away.

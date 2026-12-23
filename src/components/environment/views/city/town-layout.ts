@@ -119,9 +119,11 @@ const INTERIOR_MAX_J = 6; // west-most interior column (world z = +18)
 
 /** Wall lines, one cell outside the interior. South is open to the sea. */
 const WALL_N_I = INTERIOR_MIN_I - 1; // -9  (world x = -27)
-const WALL_S_I = INTERIOR_MAX_I + 1; // +5  (world x = +15) — corner towers only
+const WALL_S_I = INTERIOR_MAX_I + 1; // +5  (world x = +15) — the east corner tower only
 const WALL_E_J = INTERIOR_MIN_J - 1; // -7  (world z = -21)
 const WALL_W_J = INTERIOR_MAX_J + 1; // +7  (world z = +21)
+/** The west wall runs on across the beach. Its last tower stands in the shallows (world x = +21). */
+const WALL_W_END: Cell = [WALL_S_I + 2, WALL_W_J];
 
 // ---------------------------------------------------------------------------
 // Background mountains (off-grid scenery to the NORTH/-x).
@@ -263,7 +265,7 @@ export function terrainAt(i: number, j: number): Terrain {
 // ---------------------------------------------------------------------------
 // Perimeter walls — one tile per cell on the interior rectangle's outer ring.
 // N/E/W gates open; corner + bastion towers; the SOUTH (sea, +x) side is open
-// save for its corner towers.
+// save for its corner towers. The west wall continues past the ring to the sea.
 // ---------------------------------------------------------------------------
 
 interface WallCell {
@@ -279,7 +281,7 @@ function buildWallCells(): WallCell[] {
     cells.push({ cell: [WALL_N_I, WALL_E_J], variant: "tower" });
     cells.push({ cell: [WALL_N_I, WALL_W_J], variant: "tower" });
     cells.push({ cell: [WALL_S_I, WALL_E_J], variant: "tower" });
-    cells.push({ cell: [WALL_S_I, WALL_W_J], variant: "tower" });
+    cells.push({ cell: WALL_W_END, variant: "tower" });
 
     // North wall (i = -9), runs along z; central gate at j=0, bastions at j=±1.
     for (let j = INTERIOR_MIN_J; j <= INTERIOR_MAX_J; j++) {
@@ -301,8 +303,8 @@ function buildWallCells(): WallCell[] {
         );
     }
 
-    // West wall (j = +7), runs along x; central gate at i=0, no bastions.
-    for (let i = INTERIOR_MIN_I; i <= INTERIOR_MAX_I; i++) {
+    // West wall (j = +7), runs along x down to the sea; central gate at i=0, no bastions.
+    for (let i = INTERIOR_MIN_I; i < WALL_W_END[0]; i++) {
         if (i === 0) continue; // gate
         cells.push({ cell: [i, WALL_W_J], variant: "wall", axis: "x" });
     }
@@ -382,8 +384,10 @@ const PLACED: PlacedOccupant[] = [
 
 const OCCUPANCY = buildOccupancy(PLACED, terrainAt);
 
-// Everything placed must also stand on land. The grid cannot see the curved shore.
+// Everything placed must also stand on land, but for the tower that ends the west
+// wall. The grid cannot see the curved shore.
 for (const { anchor, w, d, occ } of PLACED) {
+    if (key(...anchor) === key(...WALL_W_END)) continue;
     const pier = occ.kind === "structure" && STRUCTURE_PLOTS.some((s) => s.model === occ.model && s.overWater);
     for (let di = 0; di < (pier ? 1 : w); di++) {
         for (let dj = 0; dj < d; dj++) {
