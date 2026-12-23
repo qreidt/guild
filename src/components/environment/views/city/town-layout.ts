@@ -1,5 +1,6 @@
 import { BuildingID } from "../../../../game/city/buildings/common/Building.ts";
 import { mulberry32 } from "../../../../modules/random/random.ts";
+import { insideCoast } from "./coast.ts";
 import {
     blockCenter,
     buildOccupancy,
@@ -22,9 +23,9 @@ import {
  *
  * Everything is computed ONCE at module load (fixed seed) so the reactive per-tick
  * re-render never rebuilds meshes — only the money/citizens overlay updates. The
- * exported render arrays (`WALL_BOXES`, `GROUND_PATCHES`, `HERO_PLOTS`,
+ * exported render arrays (`WALL_BOXES`, `ROADS`, `DIRT`, `FIELDS`, `HERO_PLOTS`,
  * `DECORATIVE_HOUSES`, `DENSE_HOUSES`, `TREES`) are derived from the grid so the
- * renderer stays "iterate data, not geometry".
+ * renderer stays "iterate data, not geometry". The shore is in `coast.ts`.
  */
 
 /**
@@ -85,13 +86,20 @@ export interface BoxRect {
     color: string;
 }
 
-export interface GroundPatch {
-    id: string;
-    /** Centre, including a small Y lift to sit just above the grass. */
-    position: Vec3;
-    /** (width, depth) in the ground plane. */
-    size: Vec2;
-    color: string;
+/** A rectangle on the ground, by its centre. */
+export interface GroundRect {
+    x: number;
+    z: number;
+    /** Size along x and z. */
+    w: number;
+    d: number;
+}
+
+/** A straight stretch of road. */
+export interface Road {
+    from: Vec2;
+    to: Vec2;
+    width: number;
 }
 
 export interface Mountain {
@@ -109,10 +117,18 @@ export const PALETTE = {
     groundFill: "#4a9a86",
     /** Ground and water. */
     grass: "#4fae7c",
-    field: "#8a6248",
-    path: "#d9bd86",
+    grassLight: "#6cc290",
+    grassDark: "#3a9670",
+    tuft: ["#8fdcae", "#6fcf9a"],
+    dirt: "#d9bd86",
+    dirtDark: "#c4a26c",
+    soil: "#8a6248",
+    bank: "#a98a5c",
+    sand: "#ecd3a0",
+    shallows: "#37bdb3",
     water: "#1fc3bd",
     waterDeep: "#0f9aa6",
+    foam: "#ffffff",
     trunk: "#7d452c",
     foliage: ["#2f9a78", "#3aa884", "#4db98c"],
     /** Plaster on house walls. */
@@ -129,8 +145,6 @@ export const PALETTE = {
     flag: "#4b86b4",
     cloth: ["#f4ead2", "#d9596a", "#e8b04a", "#4b86b4", "#6fae62", "#c9803f"],
 };
-
-export const GROUND_SIZE = 100;
 
 // ---------------------------------------------------------------------------
 // Town extents — an INLAND rectangle, not a symmetric ring. The town grew north
@@ -172,24 +186,26 @@ interface BuildingPlot {
     offset: Vec2;
     scale: number;
     tone: string;
+    /** Bare dirt around the building. `x` and `z` are measured from the block centre. */
+    yard: GroundRect;
 }
 
 const BUILDING_PLOTS: Partial<Record<BuildingID, BuildingPlot>> = {
-    [BuildingID.Market]: { anchor: [2, 2], offset: [0, 0], scale: 1.0, tone: "#b5524a" },
-    [BuildingID.BlackSmith]: { anchor: [-2, -2], offset: [0, 0], scale: 1.05, tone: "#3b3f44" },
+    [BuildingID.Market]: { anchor: [2, 2], offset: [0, 0], scale: 1.0, tone: "#b5524a", yard: { x: 0, z: 0, w: 6.6, d: 6.6 } },
+    [BuildingID.BlackSmith]: { anchor: [-2, -2], offset: [0, 0], scale: 1.05, tone: "#3b3f44", yard: { x: 0, z: 0, w: 5.6, d: 5.2 } },
     // Pushed 2 cells further north when the town grew — the north wall now sits
     // at i = -9, and the mill would otherwise be welded to the ramparts.
-    [BuildingID.LumberMill]: { anchor: [-13, -1], offset: [-1.0, 0], scale: 1.0, tone: "#8a6038" },
-    [BuildingID.IronMine]: { anchor: [-10, -9], offset: [0, 0], scale: 1.1, tone: "#8a8f94" },
+    [BuildingID.LumberMill]: { anchor: [-13, -1], offset: [-1.0, 0], scale: 1.0, tone: "#8a6038", yard: { x: -0.1, z: 0.9, w: 7.2, d: 5.8 } },
+    [BuildingID.IronMine]: { anchor: [-10, -9], offset: [0, 0], scale: 1.1, tone: "#8a8f94", yard: { x: 0, z: 1.3, w: 7, d: 6 } },
     // Immediately inside the north gate on the forest side the herbs come from,
     // abutting the extended j=0 road — no trail extension needed. One of the
     // plots the expansion opened up.
-    [BuildingID.Apothecary]: { anchor: [-8, 1], offset: [0, 0], scale: 1.0, tone: "#4a6b46" },
+    [BuildingID.Apothecary]: { anchor: [-8, 1], offset: [0, 0], scale: 1.0, tone: "#4a6b46", yard: { x: 0, z: 0, w: 5.8, d: 5.2 } },
     // Kitty-corner to the Market plot [2, 2] on the open ground between the
     // market square and the west-band housing — where work is offered belongs
     // beside where goods are traded. Sits on the southern band (i = 3..4) that
     // stays clear of houses and trees, so nothing had to move to make room.
-    [BuildingID.AdventurersGuild]: { anchor: [3, 4], offset: [0, 0], scale: 1.0, tone: "#c2a15a" },
+    [BuildingID.AdventurersGuild]: { anchor: [3, 4], offset: [0, 0], scale: 1.0, tone: "#c2a15a", yard: { x: 0, z: 0, w: 6.2, d: 6.2 } },
 };
 
 /** Set of every cell covered by a hero building (2×2 each) — used by terrainAt. */
@@ -219,13 +235,22 @@ interface StructurePlot {
     offset: Vec2;
     scale: number;
     rotationY: number;
+    yard: GroundRect;
+    /** A pier. Only its landward row of cells has to be on land. */
+    overWater?: boolean;
 }
 
 const STRUCTURE_PLOTS: StructurePlot[] = [
     // Port — south edge by the sea (its dock + boat extend +x into the water).
-    { anchor: [3, -2], w: 2, d: 2, model: "port", offset: [0, 0], scale: 1.0, rotationY: 0 },
+    {
+        anchor: [3, -2], w: 2, d: 2, model: "port", offset: [0, 0], scale: 1.0, rotationY: 0,
+        yard: { x: -1.7, z: 0.1, w: 4, d: 4.2 }, overWater: true,
+    },
     // Storage warehouse — just east of the port, nearest the SE corner / farm.
-    { anchor: [3, -4], w: 2, d: 2, model: "storage", offset: [0, 0], scale: 1.0, rotationY: 0 },
+    {
+        anchor: [3, -4], w: 2, d: 2, model: "storage", offset: [0, 0], scale: 1.0, rotationY: 0,
+        yard: { x: -0.3, z: 0, w: 6.2, d: 5.8 },
+    },
 ];
 
 // ---------------------------------------------------------------------------
@@ -246,8 +271,8 @@ for (let i = INTERIOR_MIN_I; i <= INTERIOR_MAX_I; i++) if (i !== 0) ROAD_CELLS.p
 const TRAIL_CELLS: Cell[] = [];
 for (let i = WALL_N_I; i >= -11; i--) TRAIL_CELLS.push([i, 0]);
 
-// terrainAt treats roads AND the trail as non-buildable + tree-free; only ROAD_CELLS
-// render as full tiles (the trail renders as narrow plates below).
+// terrainAt treats roads AND the trail as non-buildable + tree-free. ROADS below is
+// what gets painted.
 const ROAD_SET = new Set([...ROAD_CELLS, ...TRAIL_CELLS].map(([i, j]) => key(i, j)));
 const isRoad = (i: number, j: number): boolean => ROAD_SET.has(key(i, j));
 
@@ -263,9 +288,8 @@ interface Rect {
 }
 // Sea (south/+x), two farm fields (east/-z). The fields sit ~6 units further
 // EAST than the original plates so the enlarged town's east wall (j = -7, world
-// z = -21) lands on grass instead of crossing farmland. NOTE: these rects and the
-// `field-1` / `field-2` plates in GROUND_PATCHES are two sources of truth for the
-// same rectangles — move them together or terrain and render disagree.
+// z = -21) lands on grass instead of crossing farmland. The sea rect only marks
+// cells nobody can build on. What the camera sees is the shore line in `coast.ts`.
 const SEA: Rect = { x0: 14, x1: 36, z0: -32, z1: 32 };
 const FIELD_1: Rect = { x0: -15, x1: 1, z0: -33.5, z1: -24.5 };
 const FIELD_2: Rect = { x0: 3, x1: 15, z0: -33, z1: -25 };
@@ -412,6 +436,17 @@ const PLACED: PlacedOccupant[] = [
 
 const OCCUPANCY = buildOccupancy(PLACED, terrainAt);
 
+// Everything placed must also stand on land. The grid cannot see the curved shore.
+for (const { anchor, w, d, occ } of PLACED) {
+    const pier = occ.kind === "structure" && STRUCTURE_PLOTS.some((s) => s.model === occ.model && s.overWater);
+    for (let di = 0; di < (pier ? 1 : w); di++) {
+        for (let dj = 0; dj < d; dj++) {
+            const [x, z] = cellCenter(anchor[0] + di, anchor[1] + dj);
+            if (!insideCoast(x, z)) throw new Error(`[town] ${occ.kind} at cell ${key(anchor[0] + di, anchor[1] + dj)} is in the sea`);
+        }
+    }
+}
+
 // ---------------------------------------------------------------------------
 // Deterministic scatter (stable, no flicker across renders).
 //
@@ -474,22 +509,65 @@ export const WALL_BOXES: BoxRect[] = WALL_CELLS.map((w) => {
     return { id: `wall-${w.cell[0]}-${w.cell[1]}`, position: [cx, WALL_H / 2, cz], size, color: PALETTE.stone };
 });
 
-/** Sea + fields + per-cell road tiles (flat plates just above the grass). */
-export const GROUND_PATCHES: GroundPatch[] = [
-    { id: "water", position: [25, 0.06, 0], size: [22, 64], color: PALETTE.water },
-    { id: "field-1", position: [-7, 0.04, -29], size: [16, 9], color: PALETTE.field },
-    { id: "field-2", position: [9, 0.04, -29], size: [12, 8], color: PALETTE.field },
-    // Road tiles — one per road cell, dropped where a building covers them (C9).
-    ...ROAD_CELLS.filter(([i, j]) => !occupantCovers(OCCUPANCY, i, j)).map(([i, j]) => {
-        const [cx, cz] = cellCenter(i, j);
-        return { id: `road-${i}-${j}`, position: [cx, 0.03, cz] as Vec3, size: [CELL, CELL] as Vec2, color: PALETTE.path };
-    }),
-    // Narrow trail tiles to the LumberMill — a thin E–W strip (smaller than a road).
-    ...TRAIL_CELLS.map(([i, j]) => {
-        const [cx, cz] = cellCenter(i, j);
-        return { id: `trail-${i}-${j}`, position: [cx, 0.03, cz] as Vec3, size: [CELL, 1.4] as Vec2, color: PALETTE.path };
-    }),
+/** The two farm fields. */
+export const FIELDS: GroundRect[] = [FIELD_1, FIELD_2].map((f) => ({
+    x: (f.x0 + f.x1) / 2,
+    z: (f.z0 + f.z1) / 2,
+    w: f.x1 - f.x0,
+    d: f.z1 - f.z0,
+}));
+
+const GATE_N = WALL_N_I * CELL; // -27
+const GATE_E = WALL_E_J * CELL; // -21
+const GATE_W = WALL_W_J * CELL; // +21
+const FARM_TRACK_Z = -23.4; // between the east wall and the fields
+
+/** Roads and tracks to paint. The two town roads follow ROAD_CELLS, a little narrower than a cell. */
+export const ROADS: Road[] = [
+    { from: [0, GATE_E - 4.5], to: [0, GATE_W + 3.5], width: 2.3 },
+    { from: [GATE_N - 3, 0], to: [15.6, 0], width: 2.3 },
+    // North gate to the Lumber Mill, then on into the forest.
+    { from: [-37, -0.4], to: [GATE_N - 2, 0], width: 1.5 },
+    { from: [-39, -0.6], to: [-53, 4], width: 1.4 },
+    { from: [-53, 4], to: [-74, 2], width: 1.4 },
+    // Out of the west gate.
+    { from: [0, GATE_W + 3], to: [3, 40], width: 2 },
+    { from: [3, 40], to: [1, 56], width: 1.8 },
+    // Along the fields to the mine.
+    { from: [-26, FARM_TRACK_Z - 0.4], to: [0, FARM_TRACK_Z], width: 1.4 },
+    { from: [0, FARM_TRACK_Z], to: [14, FARM_TRACK_Z], width: 1.4 },
 ];
+
+/** Bare dirt under everything that stands on the ground. */
+export const DIRT: GroundRect[] = [
+    ...DENSE_ANCHORS.map(([i, j]) => rectAt(blockCenter(i, j, 2, 2), { x: 0, z: 0, w: 6.3, d: 5.7 })),
+    ...HOUSE_SINGLES.map(([i, j]) => rectAt(cellCenter(i, j), { x: 0, z: 0, w: 2.9, d: 2.9 })),
+    ...Object.values(BUILDING_PLOTS).map((p) => rectAt(blockCenter(p.anchor[0], p.anchor[1], 2, 2), p.yard)),
+    ...STRUCTURE_PLOTS.map((s) => rectAt(blockCenter(s.anchor[0], s.anchor[1], s.w, s.d), s.yard)),
+    ...FIELDS.map((f) => ({ ...f, w: f.w + 1.2, d: f.d + 0.8 })),
+];
+
+function rectAt([x, z]: Vec2, r: GroundRect): GroundRect {
+    return { x: x + r.x, z: z + r.z, w: r.w, d: r.d };
+}
+
+function distanceToRoad(x: number, z: number, { from, to }: Road): number {
+    const dx = to[0] - from[0];
+    const dz = to[1] - from[1];
+    const t = Math.min(1, Math.max(0, ((x - from[0]) * dx + (z - from[1]) * dz) / (dx * dx + dz * dz)));
+    return Math.hypot(x - from[0] - dx * t, z - from[1] - dz * t);
+}
+
+/** True on grass that nothing stands on, `margin` units clear of dirt, roads, walls and the shore. */
+export function isOpenGrass(x: number, z: number, margin = 0): boolean {
+    return (
+        insideCoast(x, z, margin) &&
+        !DIRT.some((r) => Math.abs(x - r.x) < r.w / 2 + margin && Math.abs(z - r.z) < r.d / 2 + margin) &&
+        !ROADS.some((r) => distanceToRoad(x, z, r) < r.width / 2 + margin) &&
+        !WALL_BOXES.some(({ position: p, size }) => Math.abs(x - p[0]) < size[0] / 2 + 0.5 && Math.abs(z - p[2]) < size[2] / 2 + 0.5) &&
+        !onMountain(x, z)
+    );
+}
 
 /** Single houses (1×1) — deterministic dims/colours per cell. */
 export const DECORATIVE_HOUSES: HouseTransform[] = HOUSE_SINGLES.map(([i, j]) => {
@@ -615,4 +693,5 @@ function buildTrees(seed: number): TreeTransform[] {
     return trees;
 }
 
-export const TREES: TreeTransform[] = buildTrees(1344);
+/** The last scatter band reaches past the curved shore, so drop what landed on the beach or in the sea. */
+export const TREES: TreeTransform[] = buildTrees(1344).filter((t) => insideCoast(t.position[0], t.position[1], 1));

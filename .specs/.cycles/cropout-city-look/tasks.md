@@ -31,7 +31,7 @@ Every task is done only when all of these hold:
     every zoom, and the grid is gone.
   - Commit: `feat(city): side light, working shadows and the new palette`
 
-- [ ] **3. Coast, land and ground.**
+- [x] **3. Coast, land and ground.**
   - Add `city/coast.ts` with a test, `LandMesh.vue`, `WaterMesh.vue`,
     `GroundCover.vue`. Remove `GROUND_PATCHES`. Drop trees that fall in the sea.
   - Done when: no map edge is visible anywhere the camera can go, every occupant is inside

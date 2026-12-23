@@ -39,7 +39,7 @@ const CANOPY_ROT: [number, number, number] = [0.34, 0, 0];
     <!-- cobbled market pad -->
     <TresMesh :position="[0, 0.03, 0]" receive-shadow>
       <TresBoxGeometry :args="[6, 0.06, 6]" />
-      <TresMeshStandardMaterial :color="PALETTE.path" />
+      <TresMeshStandardMaterial :color="PALETTE.dirt" />
     </TresMesh>
 
     <!-- central market cross -->

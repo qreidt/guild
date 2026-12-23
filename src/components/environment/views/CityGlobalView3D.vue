@@ -18,12 +18,13 @@ import PortMesh from "./city/PortMesh.vue";
 import StorageMesh from "./city/StorageMesh.vue";
 import CityCameraRig from "./city/CityCameraRig.vue";
 import CityLight from "./city/CityLight.vue";
+import LandMesh from "./city/LandMesh.vue";
+import WaterMesh from "./city/WaterMesh.vue";
+import GroundCover from "./city/GroundCover.vue";
 import { createRig } from "./city/camera-rig.ts";
 import {
   DECORATIVE_HOUSES,
   DENSE_HOUSES,
-  GROUND_PATCHES,
-  GROUND_SIZE,
   HERO_PLOTS,
   MOUNTAINS,
   PALETTE,
@@ -54,8 +55,6 @@ const props = defineProps<{
 
 // Plain object on purpose: it changes every frame, and nothing in the template reads it.
 const rig = createRig();
-
-const GROUND_ROT: [number, number, number] = [-Math.PI / 2, 0, 0];
 
 // ── Debug toggle ──────────────────────────────────────────────────────────
 // Flip to `true` to overlay the cell grid (lines fall on cell boundaries, one
@@ -112,11 +111,9 @@ function structureModel(model: string): Component | undefined {
       <CityCameraRig :rig="rig" />
       <CityLight :rig="rig" />
 
-      <!-- grass ground -->
-      <TresMesh :rotation="GROUND_ROT" receive-shadow>
-        <TresPlaneGeometry :args="[GROUND_SIZE, GROUND_SIZE]" />
-        <TresMeshStandardMaterial :color="PALETTE.grass" />
-      </TresMesh>
+      <WaterMesh />
+      <LandMesh />
+      <GroundCover />
 
       <!-- cell grid overlay (debug; toggle SHOW_GRID) -->
       <TresGridHelper v-if="SHOW_GRID" :args="GRID_ARGS" :position="GRID_POS" />
@@ -129,18 +126,6 @@ function structureModel(model: string): Component | undefined {
         :radius="m.radius"
         :height="m.height"
       />
-
-      <!-- water / fields / paths: flat plates just above the grass -->
-      <TresMesh
-        v-for="p in GROUND_PATCHES"
-        :key="p.id"
-        :position="p.position"
-        :rotation="GROUND_ROT"
-        receive-shadow
-      >
-        <TresPlaneGeometry :args="[p.size[0], p.size[1]]" />
-        <TresMeshStandardMaterial :color="p.color" />
-      </TresMesh>
 
       <!-- perimeter walls + corner towers -->
       <TresMesh

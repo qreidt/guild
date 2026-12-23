@@ -195,3 +195,7 @@ no console errors, and a screenshot beside the prototype still. Then one commit.
   our roofs, so it looks into a wall. The curve still gives Cropout's values at 0 and 1.
 - **Task 1.** The fog is gone. It hid everything past 150 units, and the camera now sits up
   to 506 away.
+- **Task 3.** With the push-back band, the camera can see ground up to 169 units out, not
+  121. The land runs to 260, so no edge shows.
+- **Task 3.** `KitMesh.vue` and `KitInstances.vue` came in here, because the shore and the
+  grass tufts need them. The plan had them in task 4.
