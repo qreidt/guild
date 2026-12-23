@@ -54,7 +54,7 @@ Every task is done only when all of these hold:
     camera per D3, and reduced motion jumps.
   - Commit: `feat(city): fly to a building when its panel opens`
 
-- [ ] **7. Open a building from the city.**
+- [x] **7. Open a building from the city.**
   - Clicks on buildings, signs above the roofs, and `Escape` to close.
   - Done when: a click opens the right building, a drag never does, and signs stay on
     their buildings while the camera moves.

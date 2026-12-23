@@ -57,6 +57,8 @@ export interface EnvironmentView {
 
 export interface CityBuildingSummary {
     id: BuildingID;
+    /** building.static.name */
+    name: string;
 }
 
 export interface CityView {

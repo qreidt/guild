@@ -9,8 +9,8 @@ import type { Vec2 } from "./town-layout.ts";
 
 /**
  * A white ring on the ground under the mouse. Over one of `plots` it moves to the
- * building and widens around it. It draws on top of everything, so a roof never
- * hides it.
+ * building and widens around it, and the mouse shows that a click works. It draws on
+ * top of everything, so a roof never hides it.
  */
 const props = defineProps<{ rig: CameraRig; plots: readonly Vec2[] }>();
 
@@ -37,6 +37,11 @@ function onPointerLeave() {
   pointer = null;
 }
 
+/** The camera rig shows "grabbing" during a drag. */
+function setCursor(cursor: "pointer" | "") {
+  if (canvas.style.cursor !== "grabbing") canvas.style.cursor = cursor;
+}
+
 // The camera moves under a resting mouse, so this looks again every frame.
 useLoop().onBeforeRender(({ delta, elapsed }) => {
   const mesh = ring.value;
@@ -45,10 +50,12 @@ useLoop().onBeforeRender(({ delta, elapsed }) => {
   const ground = pointer && groundAt(props.rig.view, aspect, pointer.nx, pointer.ny);
   if (!pointer || !ground) {
     mesh.visible = false;
+    setCursor("");
     return;
   }
   const plot = plotUnder(props.rig.view, aspect, pointer.nx, pointer.ny, props.plots);
   const [x, z] = plot ?? [ground.x, ground.z];
+  setCursor(plot ? "pointer" : "");
   const still = prefersStill();
   // Jump to the mouse when it comes back to the canvas. Glide the rest of the time.
   const k = still || !mesh.visible ? 1 : 1 - Math.exp(-delta * EASE);

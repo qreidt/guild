@@ -11,6 +11,7 @@ import {
     lensAt,
     MAP_CENTER,
     mapLimit,
+    screenAt,
     stepRig,
     verticalFov,
     viewRadius,
@@ -84,6 +85,24 @@ test("the right of the screen is to the right of the eye", () => {
     assert.ok(hit);
     near(hit.x, widthAt(1) / 2, 1e-6);
     near(hit.z, 0, 1e-6);
+});
+
+test("a point shows on screen where a ray through that spot meets it", () => {
+    for (const zoom of [ZOOM_MIN, 0.5, ZOOM_MAX]) {
+        for (const height of [0, 3]) {
+            const pose = { x: 3, z: -4, yaw: 2.2, zoom };
+            for (const [nx, ny] of [[0, 0], [0.8, -0.6], [-0.9, 0.7]]) {
+                const at = groundAt(pose, 1.6, nx, ny, height);
+                assert.ok(at);
+                const seen = screenAt(pose, 1.6, at.x, height, at.z);
+                assert.ok(seen);
+                near(seen.nx, nx);
+                near(seen.ny, ny);
+            }
+        }
+    }
+    const [x, , z] = eyeAt({ x: 0, z: 0, yaw: 0, zoom: 0.5 });
+    assert.equal(screenAt({ x: 0, z: 0, yaw: 0, zoom: 0.5 }, 1.6, x, 0, z + 100), null);
 });
 
 test("the view radius covers all four corners, at every zoom and window shape", () => {

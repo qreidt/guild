@@ -189,7 +189,7 @@ export function mapCityView(city: City): CityView {
     const buildings: CityBuildingSummary[] = [];
 
     city.buildings.forEach((building) => {
-        buildings.push({ id: building.id });
+        buildings.push({ id: building.id, name: building.static.name });
     });
 
     return { buildings };

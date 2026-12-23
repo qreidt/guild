@@ -160,6 +160,27 @@ export function groundAt(
     return { x: ex + dx, z: ez + dz };
 }
 
+/**
+ * Where a point in the city shows on screen, in the same -1 to 1 range as `groundAt`.
+ * Null when it is behind the camera.
+ */
+export function screenAt(pose: Pose, aspect: number, x: number, y: number, z: number): { nx: number; ny: number } | null {
+    const { pitch, fov } = lensAt(pose.zoom);
+    const [ex, ey, ez] = eyeAt(pose);
+    const s = Math.sin(pose.yaw);
+    const c = Math.cos(pose.yaw);
+    const [dx, dy, dz] = [x - ex, y - ey, z - ez];
+    const ahead = -s * dx - c * dz;
+    const depth = Math.cos(pitch) * ahead - Math.sin(pitch) * dy;
+    if (depth <= 0) return null;
+
+    const tanV = Math.tan(verticalFov(fov, aspect) / 2);
+    return {
+        nx: (c * dx - s * dz) / (depth * tanV * aspect),
+        ny: (Math.sin(pitch) * ahead + Math.cos(pitch) * dy) / (depth * tanV),
+    };
+}
+
 /** Distance from the target to the farthest ground point on screen. */
 export function viewRadius(pose: Pose, aspect: number): number {
     const corner = groundAt(pose, aspect, 1, 1);

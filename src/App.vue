@@ -7,7 +7,7 @@
           :class="open_panel === null ? 'bg-gold text-ink' : 'hover:bg-shell-light'"
           :aria-current="open_panel === null ? 'page' : undefined"
           title="Show the whole city"
-          @click="open_panel = null"
+          @click="close"
       >City</button>
       <div class="flex flex-1 justify-center gap-3 text-lg">
         <GoldAmount :amount="city.money" :size="26" class="min-h-10 rounded-full bg-shell-deep pr-4 pl-2" />
@@ -22,9 +22,9 @@
       <LeftMenu :buildings="city.buildings" :open="open_panel" @open="open_panel = $event" />
     </template>
 
-    <CityGlobalView3D :view="city_view" :open="open_panel" />
-    <div v-if="open_panel !== null" class="pointer-events-none absolute inset-y-4 right-5 flex max-w-full items-start *:pointer-events-auto">
-      <OpenPanel :id="open_panel" @close="open_panel = null" />
+    <CityGlobalView3D :view="city_view" :open="open_panel" @pick="pick" />
+    <div v-if="open_panel !== null" ref="overlay" class="pointer-events-none absolute inset-y-4 right-5 flex max-w-full items-start *:pointer-events-auto">
+      <OpenPanel ref="panel" :id="open_panel" @close="close" />
     </div>
 
     <template #footer>
@@ -43,7 +43,7 @@
 import Layout from "./Layout.vue";
 import Button from "./components/Button.vue";
 import GoldAmount from "./components/GoldAmount.vue";
-import {defineAsyncComponent, reactive, ref} from "vue";
+import {defineAsyncComponent, nextTick, onMounted, onUnmounted, reactive, ref, useTemplateRef} from "vue";
 import GameControllerSingleton, {GameController} from "./game/controllers/GameController.ts";
 import LeftMenu from "./components/left-menu/LeftMenu.vue";
 import {useCityView} from "./components/environment/useEnvironmentView.ts";
@@ -60,4 +60,28 @@ const city_view = useCityView();
 
 /** The panel over the city. Null shows the city alone. */
 const open_panel = ref<PanelID|null>(null);
+const panel = useTemplateRef("panel");
+const overlay = useTemplateRef("overlay");
+
+/** Open a building from the city. The sign that was clicked goes away, so the keyboard moves on. */
+async function pick(id: PanelID) {
+  open_panel.value = id;
+  await nextTick();
+  panel.value?.focus();
+}
+
+async function close() {
+  const id = open_panel.value;
+  const had_focus = overlay.value?.contains(document.activeElement);
+  open_panel.value = null;
+  await nextTick();
+  if (had_focus) document.querySelector<HTMLElement>(`[data-panel="${id}"]`)?.focus();
+}
+
+function onKeyDown(event: KeyboardEvent) {
+  if (event.key === "Escape" && open_panel.value !== null) close();
+}
+
+onMounted(() => window.addEventListener("keydown", onKeyDown));
+onUnmounted(() => window.removeEventListener("keydown", onKeyDown));
 </script>

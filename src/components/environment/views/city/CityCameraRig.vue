@@ -25,16 +25,25 @@ import { prefersStill } from "./motion.ts";
  * The city camera. It turns wheel, drag, keys and edge scroll into rig input and
  * copies the rig to the `three` camera each frame. The math is in `camera-rig.ts`.
  *
- * The wheel and the keys act only while the pointer is over the canvas, so the
- * rest of the page keeps its own scrolling and typing.
+ * The wheel and the keys act only while the pointer is over the city, so the rest of
+ * the page keeps its own scrolling and typing.
  *
  * While a panel is open, `shot` is the place it is about. The camera flies there, and
  * back when the panel closes.
  */
 const props = defineProps<{ rig: CameraRig; shot: Shot | null }>();
 
+const emit = defineEmits<{
+  /** The player clicked the city, and did not drag it. In the range of `groundAt`. */
+  tap: [nx: number, ny: number, aspect: number];
+  /** The camera has its pose for this frame. The canvas size is in CSS pixels. */
+  moved: [width: number, height: number];
+}>();
+
 const { renderer, sizes } = useTres();
 const canvas = renderer.domElement;
+/** The canvas with the signs over it. The mouse is still over the city when it is on a sign. */
+let city: HTMLElement = canvas;
 const camera = shallowRef<PerspectiveCamera | null>(null);
 
 const KEYS: Record<string, Partial<RigInput>> = {
@@ -59,7 +68,7 @@ const MAX_FRAME_SECONDS = 0.1;
 const DRAG_PX = 6;
 
 const held = new Set<string>();
-/** Mouse position in canvas pixels while it is over the canvas. Touch never sets it. */
+/** Mouse position in canvas pixels while it is over the city. Touch never sets it. */
 let hover: { x: number; y: number } | null = null;
 let over = false;
 let press: { pointer: number; x: number; y: number; nx: number; ny: number } | null = null;
@@ -108,6 +117,7 @@ function nearEdge({ x, y }: { x: number; y: number }): boolean {
 
 function onPointerEnd(event: PointerEvent) {
   if (event.pointerId !== press?.pointer) return;
+  if (event.type === "pointerup" && !grabbed) emit("tap", press.nx, press.ny, sizes.aspectRatio.value);
   press = null;
   grabbed = null;
   canvas.style.cursor = "";
@@ -190,18 +200,20 @@ useLoop().onBeforeRender(({ delta }) => {
   followShot();
   stepRig(props.rig, readInput(), Math.min(delta, MAX_FRAME_SECONDS), grabbed !== null);
   applyRig(camera.value);
+  emit("moved", sizes.width.value, sizes.height.value);
 });
 
 const release = () => held.clear();
 
 onMounted(() => {
   canvas.style.touchAction = "none";
+  city = canvas.parentElement ?? canvas;
   canvas.addEventListener("pointerdown", onPointerDown);
-  canvas.addEventListener("pointermove", onPointerMove);
   canvas.addEventListener("pointerup", onPointerEnd);
   canvas.addEventListener("pointercancel", onPointerEnd);
-  canvas.addEventListener("pointerleave", onPointerLeave);
-  canvas.addEventListener("wheel", onWheel, { passive: false });
+  city.addEventListener("pointermove", onPointerMove);
+  city.addEventListener("pointerleave", onPointerLeave);
+  city.addEventListener("wheel", onWheel, { passive: false });
   window.addEventListener("keydown", onKeyDown);
   window.addEventListener("keyup", onKeyUp);
   window.addEventListener("blur", release);
@@ -209,11 +221,11 @@ onMounted(() => {
 
 onUnmounted(() => {
   canvas.removeEventListener("pointerdown", onPointerDown);
-  canvas.removeEventListener("pointermove", onPointerMove);
   canvas.removeEventListener("pointerup", onPointerEnd);
   canvas.removeEventListener("pointercancel", onPointerEnd);
-  canvas.removeEventListener("pointerleave", onPointerLeave);
-  canvas.removeEventListener("wheel", onWheel);
+  city.removeEventListener("pointermove", onPointerMove);
+  city.removeEventListener("pointerleave", onPointerLeave);
+  city.removeEventListener("wheel", onWheel);
   window.removeEventListener("keydown", onKeyDown);
   window.removeEventListener("keyup", onKeyUp);
   window.removeEventListener("blur", release);

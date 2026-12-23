@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, useTemplateRef } from "vue";
 import GoldAmount from "../GoldAmount.vue";
 import { PANEL_COLORS, PANEL_WIDTH, type PanelID } from "./panels.ts";
 
@@ -16,6 +16,10 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{ close: [] }>();
+
+const panel = useTemplateRef("panel");
+/** Move the keyboard into the panel. */
+defineExpose({ focus: () => panel.value?.focus() });
 
 const TILES =
   "repeating-linear-gradient(90deg, rgb(255 255 255 / .13) 0 4px, transparent 4px 24px, rgb(20 8 6 / .16) 24px 30px)";
@@ -38,7 +42,13 @@ const look = computed(() => {
 </script>
 
 <template>
-  <article class="flex max-h-full max-w-full flex-col drop-shadow-[0_14px_18px_rgb(6_38_42/.42)]" :style="look.panel">
+  <article
+    ref="panel"
+    tabindex="-1"
+    :aria-label="name"
+    class="flex max-h-full max-w-full flex-col outline-none motion-safe:animate-panel-in drop-shadow-[0_14px_18px_rgb(6_38_42/.42)]"
+    :style="look.panel"
+  >
     <header class="relative z-10 flex min-h-20 shrink-0 items-center gap-2.5 rounded-t-2xl pt-2.5 pr-3 pb-1.5 pl-3.5 text-white" :style="look.roof">
       <h1 class="min-w-0 flex-1 font-display text-[28px]/8 font-extrabold [text-shadow:0_2px_0_rgb(28_12_10/.35)]">
         {{ name }}
