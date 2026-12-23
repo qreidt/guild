@@ -60,7 +60,7 @@ Every task is done only when all of these hold:
     their buildings while the camera moves.
   - Commit: `feat(city): open a building with a click or its sign`
 
-- [ ] **8. Performance and docs.**
+- [x] **8. Performance and docs.**
   - Measure the frame time with a panel open. Check the page at 1024 px and 1440 px.
   - Update `CLAUDE.md`, `.specs/architecture.md`, `.specs/README.md`,
     `.specs/features/interface-controls/README.md`, the 2D-vs-3D decision and the cycle

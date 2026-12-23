@@ -4,6 +4,12 @@
 > ([read-only-environment-interfaces](../../.cycles/cqr-53-read-only-environment-interfaces/)).
 > Both art arms were built and measured; this records the comparison and the chosen
 > direction for rollout.
+>
+> **Replaced on 2026-12-23** by
+> [open-buildings-in-the-city](../../.cycles/open-buildings-in-the-city/plan.md). The city
+> became detailed enough to show the buildings themselves, so the 2D interiors are gone and
+> the details open in a panel over the 3D city. Two results below still hold: all screens
+> share one view-model, and `three` stays out of the first bundle. The rest is history.
 
 ## Context — what was built
 

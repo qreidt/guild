@@ -143,4 +143,4 @@ existed. To track a future cycle with the server, author that cycle under
   Open the buildings in the city. The building screens still had the look from before the
   3D city changed. Now the camera flies to a building and its details open in a
   house-shaped panel over the city.
-  **Status: in progress** since 2026-12-23, branch `feat/open-buildings-in-the-city`.
+  **Status: built on 2026-12-23, not merged yet**, branch `feat/open-buildings-in-the-city`.

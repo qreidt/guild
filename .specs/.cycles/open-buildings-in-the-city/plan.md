@@ -97,4 +97,21 @@ Panels stay read-only, except for the Market's export button.
 
 ## As-built deltas
 
-None yet.
+- **Signs that would cover each other move apart.** The Market and the Adventurers' Guild
+  stand so close that their signs overlapped in a far view. The nearest sign stays and the
+  ones behind it go up. `city/signs.ts` does this.
+- **A press must move 6 pixels before it drags the map.** Before, any press did. The city
+  can now tell a click from a drag, and a click does not end a flight.
+- **The edges stay off after a flight** until the mouse has been away from them once. The
+  close button is near the right edge, and closing a panel started a scroll.
+- **All buildings use one camera distance**, zoom 0.45. The mock-ups had a different one for
+  each, from 0.42 to 0.48. One value is simpler, and all six still fit the view.
+- **The keyboard focus moves** into a panel that was opened from the city, and back to the
+  sidebar row when a panel closes.
+- **Smaller differences from the mock-ups:** Wren is "in the forest", not "at the Forest".
+  Fulfilled quests show the newest first and name who did them. The export button has a coin.
+- **Measured on the production build**, 1440 × 900, GeForce RTX 4060: a frame takes 1.4 ms
+  with the Apothecary's panel open and 1.4 ms without it, at the same view. The very first
+  flight had one frame of about 100 ms. No slower computer was tested.
+- **The first bundle grew** from 149 kB to 203 kB (48 kB to 91 kB compressed), because the
+  build puts the smallest pictures into it. `three` is still not in it.
