@@ -29,7 +29,7 @@ Every task is done only when all of these hold:
     shapes with files passes.
   - Commit: `feat(ui): pictures for items, workers and buildings`
 
-- [ ] **3. The frame of the page.**
+- [x] **3. The frame of the page.**
   - Fonts, colors, top bar, sidebar with pictures, footer and buttons.
   - Done when: the three bars match the mock-ups, and the sidebar rows are real buttons.
   - Commit: `feat(ui): teal page frame with building pictures`

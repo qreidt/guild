@@ -11,6 +11,8 @@
     "test": "tsx --test src/**/*.test.ts"
   },
   "dependencies": {
+    "@fontsource-variable/baloo-2": "^5.3.1",
+    "@fontsource-variable/nunito": "^5.3.1",
     "@tresjs/core": "^5.8.1",
     "three": "^0.184.0",
     "vue": "^3.5.13"
