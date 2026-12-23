@@ -19,7 +19,7 @@ const ROUTES: Vec2[][] = [
     [[3, 39], [0, 24], [0, 4]],
 ];
 
-export const FOLK_COUNT = 24;
+const FOLK_COUNT = 24;
 export const FOLK_MODEL_COUNT = 4;
 
 /** How far from the middle of the road people walk. The narrowest track is 0.7 to a side. */

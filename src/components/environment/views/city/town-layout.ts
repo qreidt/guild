@@ -22,7 +22,7 @@ import {
  * non-occupying decoration. Pure data: no Vue, no `three`.
  *
  * Everything is computed ONCE at module load (fixed seed) so the reactive per-tick
- * re-render never rebuilds meshes — only the money/citizens overlay updates. The
+ * re-render never rebuilds meshes. The
  * exported render arrays (`WALLS`, `ROADS`, `DIRT`, `FIELDS`, `HERO_PLOTS`,
  * `DECORATIVE_HOUSES`, `DENSE_HOUSES`, `TREES`) are derived from the grid so the
  * renderer stays "iterate data, not geometry". The shore is in `coast.ts`.

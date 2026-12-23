@@ -167,6 +167,19 @@ pass. The spec and `CLAUDE.md` updates.
 The new town has more triangles and far fewer objects. Task 9 measures frame time in the
 real game and adjusts shadow size and tuft count if needed.
 
+Measured in the finished game on 2026-12-22, on an RTX 4060 in the desktop app's browser:
+
+| View | Draw calls | Triangles, shadows included | Frame cost | Frame rate |
+|---|---|---|---|---|
+| Closest zoom | 38 | 579,000 | 3.4 ms | 60 fps |
+| Start view | 43 | 664,000 | 3.2 ms | 60 fps |
+| Farthest zoom | 57 | 830,000 | 4.9 ms | 60 fps |
+
+The display caps the rate at 60. Frame cost is the time per frame over 100 renders in a
+row on a 748 × 657 canvas, the slower of two runs. At 1630 × 775 the rate is also 60 fps.
+The shadow pass is about 2 ms of the cost. Nothing needed cutting, so the shadow map stays
+at 4096 and all the grass tufts stay. No slower computer was tested.
+
 ## What carries over to UE 5
 
 - The camera numbers, one to one. Multiply distances by 200. For the extra zoom-out, raise
@@ -213,3 +226,5 @@ no console errors, and a screenshot beside the prototype still. Then one commit.
   looked at the ground, which is behind the building when the pointer is on the roof.
 - **Task 8.** The Blacksmith and the Apothecary smoke only while the game has them. The ring
   widens over the six game buildings, not over the port or the storage house.
+- **Task 9.** The blur is two CSS strips over the canvas, not a render pass, so it costs no
+  extra drawing in `three`. It blurs by screen position, not by distance.

@@ -22,7 +22,7 @@ export interface CropPlot {
     stage: Stage;
 }
 
-export const PLOT_SIZE = 2;
+const PLOT_SIZE = 2;
 const TOP = 0.1; // where plants meet the soil
 const FURROWS = [-0.6, 0, 0.6];
 const COLORS = PALETTE.crops;

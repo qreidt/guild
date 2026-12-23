@@ -73,7 +73,7 @@ Every task is done only when all of these hold:
     motion stops under `prefers-reduced-motion`.
   - Commit: `feat(city): townsfolk, chimney smoke and the cursor ring`
 
-- [ ] **9. Focus blur, performance and docs.**
+- [x] **9. Focus blur, performance and docs.**
   - Blur at the top and bottom of the canvas. Measure frame time and tune.
   - Update `CLAUDE.md` (camera, coast, kit), `.specs/architecture.md`,
     `.specs/features/interface-controls/README.md` and `.specs/.cycles/README.md`. Record

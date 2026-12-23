@@ -62,6 +62,22 @@ All of these read one view-model from `src/modules/environment-view/`. The compo
 `useEnvironmentView.ts` makes it reactive through the per-tick heartbeat. None of them
 mutate game state.
 
+### City camera
+
+The controls work while the pointer is over the 3D city:
+
+| Input | Effect |
+|---|---|
+| Mouse wheel | Zoom |
+| Left button drag, or one-finger drag | Move the map |
+| Pointer within 50 px of an edge | Move that way |
+| `W` `A` `S` `D`, or the arrow keys | Move the map |
+| `Q` and `E` | Rotate |
+
+The camera stops before the edge of the map. A white ring follows the mouse and widens
+around a game building. A click on a building does nothing yet. Smoke, walkers, water and
+the ring's pulse stop when the system asks for reduced motion.
+
 ### Market panel
 
 `MarketPanel.vue` shows the stock with quantity and unit price, an export section with an

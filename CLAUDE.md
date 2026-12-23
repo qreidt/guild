@@ -26,7 +26,20 @@ inventory, and a market economy.
   `src/components/`; the game engine in `src/game/`.
 - **3D city view** (`src/components/environment/views/`): `three` / `@tresjs/core` are
   imported **only** in the `.vue` mesh components, and `CityGlobalView3D.vue` is
-  lazy-loaded so `three` stays out of the 2D / initial bundle. Keep it that way.
+  lazy-loaded so `three` stays out of the 2D / initial bundle. Keep it that way. The
+  `.ts` files beside them are plain math and arrays, so `npm test` covers them.
+- The city follows the look and camera of Epic's Cropout sample, ahead of a UE 5 port. The
+  numbers and their sources are in `.specs/.cycles/cropout-city-look/plan.md`. All shapes
+  and textures are ours. Never copy an asset or code from the sample.
+  - **Camera**: `city/camera-rig.ts` holds the math, 1 world unit = 200 Unreal units.
+    `CityCameraRig.vue` turns mouse and keys into its input.
+  - **Shore**: `city/coast.ts` says where land ends. The `SEA` rectangle in
+    `town-layout.ts` only marks cells nobody can build on.
+  - **Shapes**: `city/kit/` builds them as arrays. A new game building needs a plot in
+    `BUILDING_PLOTS` and a model in `kit/landmarks.ts`. A test fails if a plot has no model.
+  - **Colors**: all in `city/palette.ts`. Each game building has its own roof color.
+  - **Motion**: anything that moves by itself checks `prefersStill()` from
+    `city/motion.ts`.
 - The city backdrop is an **authored grid map** (`city/grid.ts` model + `city/town-layout.ts`
   data): `CELL = 3` world units, **one occupant per cell** enforced by `buildOccupancy()`
   at module load — a bad authored placement throws on load. New authored structures must

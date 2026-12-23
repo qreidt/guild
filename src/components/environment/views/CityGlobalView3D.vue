@@ -125,5 +125,20 @@ const landmark_spots = computed(() => landmarks.value.map((b) => b.plot.position
       <Townsfolk />
       <CursorRing :rig="rig" :plots="landmark_spots" />
     </TresCanvas>
+    <div class="focus-blur top-0" />
+    <div class="focus-blur bottom-0 rotate-180" />
   </div>
 </template>
+
+<style scoped>
+/* A soft blur at the top and bottom, like a photo of a miniature. It fades toward the middle. */
+.focus-blur {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 24%;
+  pointer-events: none;
+  backdrop-filter: blur(3px);
+  mask-image: linear-gradient(#000, transparent);
+}
+</style>
