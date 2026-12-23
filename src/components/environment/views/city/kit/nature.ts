@@ -1,4 +1,5 @@
 import { mulberry32, type RandomFn } from "../../../../../modules/random/random.ts";
+import { MAP_CENTER } from "../camera-rig.ts";
 import { PALETTE } from "../palette.ts";
 import { isOpenGrass, MOUNTAINS, TREES } from "../town-layout.ts";
 import { Kit, type Vec3 } from "./kit.ts";
@@ -6,7 +7,7 @@ import type { Instance, MeshData } from "./mesh-data.ts";
 
 /**
  * Trees, bushes, rocks and mountains. Leaves are white in the models, and each
- * copy brings its own color. Close to the town the trees are detailed. Beyond
+ * copy brings its own color. Near the middle of the map the trees are detailed. Beyond
  * `DETAIL_RADIUS` a simple shape stands in, since the camera sees it from far out.
  */
 
@@ -166,15 +167,15 @@ function plantTrees(): { near: [Instance[], Instance[], Instance[]]; far: Instan
 
     // The forest beyond, out to the farthest ground the camera can see.
     const rnd = mulberry32(10);
-    for (let i = 0; i < 9800; i++) {
-        const x = -172 + rnd() * 197;
+    for (let i = 0; i < 10250; i++) {
+        const x = -181 + rnd() * 206;
         const z = -168 + rnd() * 322;
         const around_town = x > -50 && x < 20 && z > -48 && z < 34;
         if (around_town || woodiness(x, z) < 0.35 + rnd() * 0.9) continue;
         if (RIDGE.some((p) => Math.hypot(x - p.x, z - p.z) < p.r * 0.95)) continue;
         if (!isOpenGrass(x, z, 1, 2)) continue;
         const tree = grow(rnd, x, z, 0.95 + rnd() * 0.55, CONIFER_TONES);
-        if (Math.hypot(x + 12, z + 6) < DETAIL_RADIUS) near[rnd() < 0.6 ? 0 : 1].push(tree);
+        if (Math.hypot(x - MAP_CENTER.x, z - MAP_CENTER.z) < DETAIL_RADIUS) near[rnd() < 0.6 ? 0 : 1].push(tree);
         else far.push(tree);
     }
     return { near, far };

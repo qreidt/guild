@@ -45,7 +45,7 @@ export const ZOOM_START = 0.5;
 export const ZOOM_MIN = 0.15;
 export const ZOOM_MAX = 1.6;
 /** Centre of the town, farms, mill and mine. The map limit is measured from here. */
-export const MAP_CENTER = { x: -12, z: -6 };
+export const MAP_CENTER = { x: -21, z: -5 };
 /** Width in pixels of the strip along the canvas edge that scrolls the map. */
 export const EDGE_PX = 50;
 

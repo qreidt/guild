@@ -98,6 +98,7 @@ const landmark_spots = computed(() => landmarks.value.map((b) => b.plot.position
         v-for="b in landmarks"
         :key="b.id"
         :position="[b.plot.position[0], 0, b.plot.position[1]]"
+        :rotation="[0, b.plot.rotationY, 0]"
         :scale="b.plot.scale"
       >
         <KitMesh :data="b.model" />

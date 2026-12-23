@@ -45,6 +45,8 @@ export interface HeroPlot {
     position: Vec2;
     /** Size multiplier for the building model. */
     scale: number;
+    /** Turns the model's front, which faces +z, around the vertical axis. */
+    rotationY: number;
     /** Legend swatch colour. */
     tone: string;
 }
@@ -141,6 +143,8 @@ interface BuildingPlot {
     /** Per-model centring nudge (x, z) in world units (some meshes are authored off-origin). */
     offset: Vec2;
     scale: number;
+    /** 0 when left out. The yard does not turn with the model. */
+    rotationY?: number;
     tone: string;
     /** Bare dirt around the building. `x` and `z` are measured from the block centre. */
     yard: GroundRect;
@@ -152,7 +156,12 @@ const BUILDING_PLOTS: Partial<Record<BuildingID, BuildingPlot>> = {
     // Pushed 2 cells further north when the town grew — the north wall now sits
     // at i = -9, and the mill would otherwise be welded to the ramparts.
     [BuildingID.LumberMill]: { anchor: [-13, -1], offset: [-1.0, 0], scale: 1.0, tone: "#8a6038", yard: { x: -0.1, z: 0.9, w: 7.2, d: 5.8 } },
-    [BuildingID.IronMine]: { anchor: [-10, -9], offset: [0, 0], scale: 1.1, tone: "#8a8f94", yard: { x: 0, z: 1.3, w: 7, d: 6 } },
+    // At the end of the forest road, against the foot of the mountains. Turned so
+    // the way in faces the road.
+    [BuildingID.IronMine]: {
+        anchor: [-22, 0], offset: [0, 0], scale: 1.1, rotationY: Math.PI / 2, tone: "#8a8f94",
+        yard: { x: 0, z: 0, w: 8.6, d: 7 },
+    },
     // Immediately inside the north gate on the forest side the herbs come from,
     // abutting the extended j=0 road — no trail extension needed. One of the
     // plots the expansion opened up.
@@ -416,7 +425,12 @@ const cellSeed = (i: number, j: number): number => (Math.imul(i | 0, 73856093) ^
 export const HERO_PLOTS: Partial<Record<BuildingID, HeroPlot>> = Object.fromEntries(
     Object.entries(BUILDING_PLOTS).map(([id, plot]) => {
         const [cx, cz] = blockCenter(plot.anchor[0], plot.anchor[1], 2, 2);
-        return [id, { position: [cx + plot.offset[0], cz + plot.offset[1]] as Vec2, scale: plot.scale, tone: plot.tone }];
+        return [id, {
+            position: [cx + plot.offset[0], cz + plot.offset[1]] as Vec2,
+            scale: plot.scale,
+            rotationY: plot.rotationY ?? 0,
+            tone: plot.tone,
+        }];
     }),
 ) as Partial<Record<BuildingID, HeroPlot>>;
 
@@ -469,15 +483,15 @@ const FARM_TRACK_Z = -23.4; // between the east wall and the fields
 export const ROADS: Road[] = [
     { from: [0, GATE_E - 4.5], to: [0, GATE_W + 3.5], width: 2.3 },
     { from: [GATE_N - 3, 0], to: [15.6, 0], width: 2.3 },
-    // North gate to the Lumber Mill, then on into the forest.
+    // North gate to the Lumber Mill, then on through the forest to the mine.
     { from: [-37, -0.4], to: [GATE_N - 2, 0], width: 1.5 },
     { from: [-39, -0.6], to: [-53, 4], width: 1.4 },
-    { from: [-53, 4], to: [-74, 2], width: 1.4 },
+    { from: [-53, 4], to: [-61, 1.6], width: 1.4 },
     // Out of the west gate.
     { from: [0, GATE_W + 3], to: [3, 40], width: 2 },
     { from: [3, 40], to: [1, 56], width: 1.8 },
-    // Along the fields to the mine.
-    { from: [-26, FARM_TRACK_Z - 0.4], to: [0, FARM_TRACK_Z], width: 1.4 },
+    // Along the fields.
+    { from: [-15, FARM_TRACK_Z - 0.2], to: [0, FARM_TRACK_Z], width: 1.4 },
     { from: [0, FARM_TRACK_Z], to: [14, FARM_TRACK_Z], width: 1.4 },
 ];
 
@@ -533,13 +547,13 @@ export const DENSE_HOUSES: DenseHouseTransform[] = DENSE_ANCHORS.map(([i, j]) =>
 // clearance ring around the outside hero buildings (Mill / Mine).
 // ---------------------------------------------------------------------------
 
-const LUMBER_CENTER: Vec2 = blockCenter(-13, -1, 2, 2) as Vec2; // [-37.5, -1.5]
-const MINE_CENTER: Vec2 = blockCenter(-10, -9, 2, 2) as Vec2; // [-28.5, -25.5]
-const OUTSIDE_HEROES: Vec2[] = [LUMBER_CENTER, MINE_CENTER];
-
 /** True when a cell lies inside the walled interior rectangle. */
 const insideWalls = (i: number, j: number): boolean =>
     i >= INTERIOR_MIN_I && i <= INTERIOR_MAX_I && j >= INTERIOR_MIN_J && j <= INTERIOR_MAX_J;
+
+const OUTSIDE_HEROES: Vec2[] = Object.values(BUILDING_PLOTS)
+    .filter(({ anchor: [i, j] }) => !insideWalls(i, j))
+    .map(({ anchor: [i, j] }) => blockCenter(i, j, 2, 2));
 
 function treeCellOk(x: number, z: number, allowInterior = false): boolean {
     const i = Math.round(x / CELL);

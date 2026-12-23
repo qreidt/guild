@@ -8,7 +8,7 @@ import { DIRT, FIELDS, ROADS, type GroundRect, type Road } from "./town-layout.t
  */
 
 /** The square of ground the town painting covers, in world units. It fades out at its edges. */
-export const PAINTED = { x: -75, z: -65, size: 120, px: 4096 };
+export const PAINTED = { x: -82, z: -65, size: 120, px: 4096 };
 const FADE = 9;
 
 type Paint = CanvasRenderingContext2D;
@@ -154,6 +154,12 @@ function paintRoad(g: Paint, X: ToPx, Y: ToPx, { from, to, width }: Road, grow: 
     g.closePath();
     g.fillStyle = color;
     g.fill();
+    // Round ends, so two stretches that meet at an angle leave no notch.
+    for (const [x, z] of [from, to]) {
+        g.beginPath();
+        g.arc(X(x), Y(z), X(x + width / 2 + grow) - X(x), 0, TAU);
+        g.fill();
+    }
 }
 
 function fadeEdges(g: Paint, px: number, depth: number): void {

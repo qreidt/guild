@@ -208,13 +208,13 @@ no console errors, and a screenshot beside the prototype still. Then one commit.
   our roofs, so it looks into a wall. The curve still gives Cropout's values at 0 and 1.
 - **Task 1.** The fog is gone. It hid everything past 150 units, and the camera now sits up
   to 506 away.
-- **Task 3.** With the push-back band, the camera can see ground up to 169 units out, not
+- **Task 3.** With the push-back band, the camera can see ground up to 178 units out, not
   121. The land runs to 260, so no edge shows.
 - **Task 3.** `KitMesh.vue` and `KitInstances.vue` came in here, because the shore and the
   grass tufts need them. The plan had them in task 4.
 - **Task 5.** The forge stands beside the lean-to, not under it. Under the roof, the camera
   could not see its glow.
-- **Task 6.** The forest runs out to 172 units north and 168 east, past the farthest ground
+- **Task 6.** The forest runs out to 181 units north and 168 east, past the farthest ground
   the camera can see. Clearings stay between the woods, as in the approved still.
 - **Task 6.** The far trees are split into areas 80 units wide, so the renderer skips the
   ones out of view.
@@ -228,3 +228,9 @@ no console errors, and a screenshot beside the prototype still. Then one commit.
   widens over the six game buildings, not over the port or the storage house.
 - **Task 9.** The blur is two CSS strips over the canvas, not a render pass, so it costs no
   extra drawing in `three`. It blurs by screen position, not by distance.
+- **After task 9, the mine.** The user asked to move the Iron Mine to the end of the Lumber
+  Mill's road. It stands at cell `[-22, 0]`, at the foot of the mountains, turned to face
+  the road. The road ends there, and the track along the fields stops at the fields.
+- **After task 9, the camera.** `MAP_CENTER` moved from `(-12, -6)` to `(-21, -5)`, so the
+  camera can still rest over every building. A test checks that. The painted ground, the
+  detailed trees and the far forest moved north with it.
