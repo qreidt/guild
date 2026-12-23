@@ -191,4 +191,7 @@ no console errors, and a screenshot beside the prototype still. Then one commit.
 
 ## As-built deltas
 
-None yet. Deviations found while building go here.
+- **Task 1.** The wheel stops at zoom 0.15, not 0. At 0 the eye is 2.6 units up, lower than
+  our roofs, so it looks into a wall. The curve still gives Cropout's values at 0 and 1.
+- **Task 1.** The fog is gone. It hid everything past 150 units, and the camera now sits up
+  to 506 away.

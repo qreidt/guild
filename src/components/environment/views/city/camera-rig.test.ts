@@ -1,0 +1,134 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import {
+    createRig,
+    dragTo,
+    edgeScroll,
+    eyeAt,
+    groundAt,
+    lensAt,
+    MAP_CENTER,
+    mapLimit,
+    stepRig,
+    verticalFov,
+    ZOOM_MAX,
+    ZOOM_MIN,
+    zoomBy,
+    type CameraRig,
+} from "./camera-rig.ts";
+
+const DEG = Math.PI / 180;
+const FRAME = 1 / 60;
+const STILL = { right: 0, forward: 0, spin: 0 };
+
+const near = (actual: number, expected: number, slack = 1e-6): void =>
+    assert.ok(Math.abs(actual - expected) <= slack, `${actual} is not within ${slack} of ${expected}`);
+
+/** Width of the view at the target, in world units. */
+const widthAt = (zoom: number): number => 2 * lensAt(zoom).distance * Math.tan(lensAt(zoom).fov / 2);
+
+const fromCenter = (p: { x: number; z: number }): number => Math.hypot(p.x - MAP_CENTER.x, p.z - MAP_CENTER.z);
+
+const run = (rig: CameraRig, input: typeof STILL, seconds: number): void => {
+    for (let t = 0; t < seconds; t += FRAME) stepRig(rig, input, FRAME);
+};
+
+test("zoom 0 and zoom 1 give Cropout's values", () => {
+    const close = lensAt(0);
+    near(close.distance, 4);
+    near(close.pitch, 40 * DEG);
+    near(close.fov, 20 * DEG);
+    near(close.panSpeed, 5);
+
+    const far = lensAt(1);
+    near(far.distance, 200);
+    near(far.pitch, 55 * DEG);
+    near(far.fov, 15 * DEG);
+    near(far.panSpeed, 30);
+});
+
+test("past zoom 1 the distance grows while tilt and lens hold", () => {
+    const max = lensAt(ZOOM_MAX);
+    near(max.pitch, 55 * DEG);
+    near(max.fov, 15 * DEG);
+    near(max.distance, 505.76, 0.01);
+    near(widthAt(1), 52.7, 0.1);
+    near(widthAt(ZOOM_MAX), 133.2, 0.1);
+});
+
+test("the field of view is horizontal until the aspect clamp", () => {
+    const v = verticalFov(15 * DEG, 16 / 9);
+    near(Math.tan(v / 2) * (16 / 9), Math.tan(7.5 * DEG));
+    near(verticalFov(15 * DEG, 0.5), verticalFov(15 * DEG, 1.25));
+});
+
+test("the centre of the screen is the target at every zoom", () => {
+    for (const zoom of [0, 0.5, 1, ZOOM_MAX]) {
+        const hit = groundAt({ x: 5, z: -9, yaw: 0.7, zoom }, 16 / 9, 0, 0);
+        assert.ok(hit);
+        near(hit.x, 5, 1e-6);
+        near(hit.z, -9, 1e-6);
+    }
+});
+
+test("the right of the screen is to the right of the eye", () => {
+    const pose = { x: 0, z: 0, yaw: 0, zoom: 1 };
+    assert.ok(eyeAt(pose)[2] > 0);
+    const hit = groundAt(pose, 16 / 9, 1, 0);
+    assert.ok(hit);
+    near(hit.x, widthAt(1) / 2, 1e-6);
+    near(hit.z, 0, 1e-6);
+});
+
+test("a drag keeps the grabbed ground under the pointer", () => {
+    const rig = createRig();
+    const grabbed = groundAt(rig.view, 1.6, -0.4, 0.3);
+    assert.ok(grabbed);
+    dragTo(rig, grabbed, 1.6, 0.35, -0.2);
+    const under = groundAt(rig.view, 1.6, 0.35, -0.2);
+    assert.ok(under);
+    near(under.x, grabbed.x, 1e-6);
+    near(under.z, grabbed.z, 1e-6);
+});
+
+test("panning in any direction never leaves the map, and letting go returns to the limit", () => {
+    for (const zoom of [0.5, 1, ZOOM_MAX]) {
+        const { limit, band } = mapLimit(zoom);
+        for (let i = 0; i < 8; i++) {
+            const angle = (i * Math.PI) / 4;
+            const rig = createRig();
+            rig.goal.zoom = zoom;
+            run(rig, { right: Math.cos(angle), forward: Math.sin(angle), spin: 0 }, 30);
+            assert.ok(fromCenter(rig.view) <= limit + band + 1e-6);
+            run(rig, STILL, 30);
+            assert.ok(fromCenter(rig.view) <= limit + 0.1, `rests at ${fromCenter(rig.view)} for limit ${limit}`);
+        }
+    }
+});
+
+test("zooming out from the map limit brings the town back into view", () => {
+    const rig = createRig();
+    rig.goal.zoom = 1;
+    run(rig, { right: 1, forward: 0, spin: 0 }, 30);
+    zoomBy(rig, 100);
+    run(rig, STILL, 10);
+    near(rig.view.zoom, ZOOM_MAX, 1e-3);
+    assert.ok(fromCenter(rig.view) <= mapLimit(ZOOM_MAX).limit + 0.1);
+});
+
+test("zoom stops at both ends", () => {
+    const rig = createRig();
+    zoomBy(rig, -1000);
+    assert.equal(rig.goal.zoom, ZOOM_MIN);
+    assert.ok(eyeAt(rig.goal)[1] > 5, "the closest view clears the roofs");
+    zoomBy(rig, 1000);
+    assert.equal(rig.goal.zoom, ZOOM_MAX);
+});
+
+test("only the outer 50 pixels scroll the map", () => {
+    assert.deepEqual(edgeScroll(400, 300, 800, 600), { right: 0, forward: 0 });
+    assert.deepEqual(edgeScroll(50, 50, 800, 600), { right: 0, forward: 0 });
+    assert.deepEqual(edgeScroll(0, 300, 800, 600), { right: -1, forward: 0 });
+    assert.deepEqual(edgeScroll(800, 0, 800, 600), { right: 1, forward: 1 });
+    assert.deepEqual(edgeScroll(400, 600, 800, 600), { right: 0, forward: -1 });
+});

@@ -16,6 +16,8 @@ import AdventurersGuildMesh from "./city/AdventurersGuildMesh.vue";
 import MountainMesh from "./city/MountainMesh.vue";
 import PortMesh from "./city/PortMesh.vue";
 import StorageMesh from "./city/StorageMesh.vue";
+import CityCameraRig from "./city/CityCameraRig.vue";
+import { createRig } from "./city/camera-rig.ts";
 import {
   DECORATIVE_HOUSES,
   DENSE_HOUSES,
@@ -31,10 +33,11 @@ import {
 } from "./city/town-layout.ts";
 
 /**
- * Kingdoms & Castles–style 45° village backdrop for the no-active-tab state.
+ * The 3D city, shown when no building or list is open. It follows the look of
+ * Epic's Cropout sample (`.specs/.cycles/cropout-city-look/`).
  *
  * The town is authored, static geometry (see `town-layout.ts`) built once from
- * `three` primitives — fixed camera, grass terrain, walls + towers, water,
+ * `three` primitives — a movable camera, grass terrain, walls + towers, water,
  * fields, decorative houses and a forest. The real buildings render as larger,
  * flagged "hero" structures driven by the shared `CityView` (which buildings
  * exist); the town is otherwise static and never rebuilds on a tick. City money
@@ -47,6 +50,9 @@ import {
 const props = defineProps<{
   view: CityView;
 }>();
+
+// Plain object on purpose: it changes every frame, and nothing in the template reads it.
+const rig = createRig();
 
 const GROUND_ROT: [number, number, number] = [-Math.PI / 2, 0, 0];
 
@@ -115,10 +121,9 @@ onMounted(() => {
 <template>
   <div class="relative w-full h-[72vh] min-h-[380px] rounded-lg overflow-hidden border border-gray-700">
     <TresCanvas :clear-color="PALETTE.sky" shadows>
-      <TresPerspectiveCamera :position="[30, 35, 27]" :look-at="[-4, 2, -7]" :fov="52" />
+      <CityCameraRig :rig="rig" />
       <TresAmbientLight :intensity="0.75" />
       <TresDirectionalLight ref="sun" :position="[26, 34, 14]" :intensity="1.45" color="#fff2dd" />
-      <TresFog :args="[PALETTE.sky, 60, 150]" />
 
       <!-- grass ground -->
       <TresMesh :rotation="GROUND_ROT" receive-shadow>

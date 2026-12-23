@@ -14,7 +14,7 @@ Every task is done only when all of these hold:
 
 ---
 
-- [ ] **1. Camera rig.**
+- [x] **1. Camera rig.**
   - Add `city/camera-rig.ts`: zoom to distance, tilt, field of view and pan speed; pan,
     rotate, soft map limit, edge scroll. Add `city/camera-rig.test.ts`.
   - Add `CityCameraRig.vue`. Remove the fixed `TresPerspectiveCamera`.
