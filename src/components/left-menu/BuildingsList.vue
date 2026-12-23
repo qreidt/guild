@@ -24,7 +24,7 @@ const emit = defineEmits<{
           :class="{'bg-gray-600': activeBuildingId === id}"
           @click="emit('buildingClicked', id)"
       >
-        {{ building.constructor.name }}
+        {{ building.static.name }}
       </div>
     </div>
   </div>

@@ -75,6 +75,6 @@ export function useQuestBoard(): ComputedRef<QuestRow[]> {
 export function useAdventurerRoster(): ComputedRef<AdventurerView[]> {
     return computed(() => {
         void controller.tick; // per-tick heartbeat
-        return mapRoster(adventurerService.getAll(), questService.getAll());
+        return mapRoster(adventurerService.getAll(), questService.getAll(), controller.city);
     });
 }

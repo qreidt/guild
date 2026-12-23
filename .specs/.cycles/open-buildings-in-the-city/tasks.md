@@ -13,7 +13,7 @@ Every task is done only when all of these hold:
 
 ---
 
-- [ ] **1. Readable names.**
+- [x] **1. Readable names.**
   - Building names: "Lumber Mill", "Blacksmith". The sidebar uses the building's own name.
   - `resolveTaskLabel` turns `MakeIronShield` into "Make iron shield".
   - The view-model also gives what the new panels need: the item, place and reward of a

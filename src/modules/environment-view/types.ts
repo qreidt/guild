@@ -1,4 +1,5 @@
 import type { ItemID } from "../items/id.ts";
+import type { TradeRecord } from "../market/common.ts";
 import type { BuildingID } from "../../game/city/buildings/common/Building.ts";
 import type { ClaimantID, QuestID, QuestStatus } from "../quests/common.ts";
 import type { Location } from "../world/location.ts";
@@ -21,12 +22,12 @@ export type WorkerStatus = 'idle' | 'working' | 'finished';
  * only then.
  */
 export interface Activity {
-    /** Raw action identifier (constructor.name), null when idle. */
+    /** What the action is called on screen, e.g. "Make iron shield". Null when idle. */
     task: string | null;
     /** Clamped to 0..1. `1` for a finished action. */
     progress: number;
     status: WorkerStatus;
-    /** Raw identifier of the next action, non-null only at a hand-off. */
+    /** Name of the next action, non-null only at a hand-off. */
     next: string | null;
 }
 
@@ -82,33 +83,48 @@ export interface AdventurerView extends Activity {
     /** Their purse. */
     funds: number;
     /** The quest they hold; null when they have none. */
-    questId: QuestID | null;
-    /** Its resolver-produced one-liner; null when they hold none. */
-    questObjective: string | null;
+    quest: QuestSummary | null;
     /** What they are carrying right now. */
     carrying: InventoryRow[];
 }
 
 /**
- * One line of the quest board. The objective arrives pre-summarised by its
- * resolver, so the board renders a `hunt` quest the day one exists without the
- * panel learning a second shape.
+ * What a quest asks and pays, wherever it is shown. The objective arrives
+ * pre-summarised by its resolver, so the board renders a `hunt` quest the day one
+ * exists without the panel learning a second shape.
  */
-export interface QuestRow {
+export interface QuestSummary {
     id: QuestID;
     /** Resolver-produced one-liner, e.g. "Gather 10 × Bloodroot". */
     objective: string;
+    /** The item it asks for. */
+    item: ItemID;
     /** Where the work happens. */
     location: Location;
     /** Escrowed gold, already paid out of the poster's wallet. */
     reward: number;
+    /** Name of the building that posted it, or the raw id when it is not a city building. */
+    posterName: string;
+}
+
+/** One line of the quest board. */
+export interface QuestRow extends QuestSummary {
     status: QuestStatus;
     /** The building that posted it. */
     poster: BuildingID;
-    /** Its display name, or the raw id when it is not a city building. */
-    posterName: string;
     /** The adventurer that claimed it; null while Open. */
     claimant: ClaimantID | null;
     /** Their name, or the raw id when nobody on the roster answers to it. */
     claimantName: string | null;
+}
+
+/** One line of the Market's trade history. */
+export interface TradeRow {
+    tick: number;
+    side: TradeRecord['side'];
+    /** The building that traded. Null for an export, which leaves the city. */
+    building: BuildingID | null;
+    /** e.g. "Apothecary sold goods". */
+    text: string;
+    total: number;
 }

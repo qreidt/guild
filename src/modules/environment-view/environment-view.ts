@@ -6,6 +6,7 @@ import { AdventurerClass, AdventurerRank, type Adventurer } from "../../game/adv
 import type { GoodLedger } from "../inventory/common.ts";
 import { ItemRegistry } from "../items/registry.ts";
 import { summarizeObjective } from "../quests/objectives.ts";
+import type { TradeRecord } from "../market/common.ts";
 import type { Quest } from "../quests/common.ts";
 import type {
     Activity,
@@ -15,6 +16,8 @@ import type {
     EnvironmentView,
     InventoryRow,
     QuestRow,
+    QuestSummary,
+    TradeRow,
     WorkerView,
 } from "./types.ts";
 
@@ -37,14 +40,19 @@ const WORKER_LABEL_PREFIX: Partial<Record<BuildingID, string>> = {
 const DEFAULT_WORKER_PREFIX = 'Worker';
 
 /**
- * The raw action identifier. We read `constructor.name` (equivalently
- * `static.name`) rather than `action.name`: every Blacksmith production action
- * declares a `static name` and no instance `name`, so `action.name` is
- * `undefined`. `constructor.name` is defined and specific for all concrete
- * actions. Returned raw — no humanization in this pass.
+ * The action's name as a sentence: `MakeIronShield` reads "Make iron shield".
+ *
+ * We read `constructor.name` (equivalently `static.name`) rather than
+ * `action.name`: every Blacksmith production action declares a `static name` and
+ * no instance `name`, so `action.name` is `undefined`.
  */
 export function resolveTaskLabel(action: Action | null): string | null {
-    return action ? action.constructor.name : null;
+    if (!action) {
+        return null;
+    }
+
+    const words = action.constructor.name.replace(/([a-z])([A-Z])/g, '$1 $2');
+    return words.charAt(0) + words.slice(1).toLowerCase();
 }
 
 /**
@@ -143,6 +151,7 @@ export function mapEnvironmentView(building: BaseBuilding): EnvironmentView {
 export function mapAdventurer(
     adventurer: Adventurer,
     quests: readonly Quest[],
+    city: City,
 ): AdventurerView {
     const quest = quests.find((q) => q.id === adventurer.claimed_quest_id) ?? null;
 
@@ -154,8 +163,7 @@ export function mapAdventurer(
         location: adventurer.location,
         ...activity({ finished_action: null, active_action: adventurer.active_action }),
         funds: adventurer.money,
-        questId: adventurer.claimed_quest_id,
-        questObjective: quest ? summarizeObjective(quest.objective) : null,
+        quest: quest ? mapQuest(quest, city) : null,
         // Emptied stacks stay in the ledger at zero. A building's shelf shows
         // them (knowing you have run out of lumber is useful); a pack does not —
         // "carrying 0 Bloodroot" reads as progress toward a quest that is
@@ -165,15 +173,16 @@ export function mapAdventurer(
 }
 
 /**
- * The roster. `quests` is read for one thing only — summarising the quest an
- * adventurer holds — so the roster still maps when a claimed quest has fallen
- * off the board.
+ * The roster. `quests` and `city` are read for one thing only — summarising the
+ * quest an adventurer holds — so the roster still maps when a claimed quest has
+ * fallen off the board.
  */
 export function mapRoster(
     adventurers: readonly Adventurer[],
     quests: readonly Quest[],
+    city: City,
 ): AdventurerView[] {
-    return adventurers.map((adventurer) => mapAdventurer(adventurer, quests));
+    return adventurers.map((adventurer) => mapAdventurer(adventurer, quests, city));
 }
 
 export function mapCityView(city: City): CityView {
@@ -184,6 +193,22 @@ export function mapCityView(city: City): CityView {
     });
 
     return { buildings };
+}
+
+/** A building's name on screen, or the raw id when the city has no such building. */
+function buildingName(city: City, id: BuildingID): string {
+    return city.buildings.get(id)?.static.name ?? String(id);
+}
+
+function mapQuest(quest: Quest, city: City): QuestSummary {
+    return {
+        id: quest.id,
+        objective: summarizeObjective(quest.objective),
+        item: quest.objective.item,
+        location: quest.objective.location,
+        reward: quest.reward,
+        posterName: buildingName(city, quest.poster),
+    };
 }
 
 /**
@@ -200,16 +225,25 @@ export function mapQuestBoard(
     adventurers: readonly Adventurer[] = [],
 ): QuestRow[] {
     return quests.map((quest) => ({
-        id: quest.id,
-        objective: summarizeObjective(quest.objective),
-        location: quest.objective.location,
-        reward: quest.reward,
+        ...mapQuest(quest, city),
         status: quest.status,
         poster: quest.poster,
-        posterName: city.buildings.get(quest.poster)?.static.name ?? String(quest.poster),
         claimant: quest.claimant,
         claimantName: quest.claimant
             ? adventurers.find((a) => a.gid === quest.claimant)?.name ?? quest.claimant
             : null,
     }));
+}
+
+/** The Market's trades, newest first. */
+export function mapTrades(trades: readonly TradeRecord[], city: City): TradeRow[] {
+    return [...trades].reverse().map(({ tick, side, counterpartyId, total }) => {
+        // Only buildings trade with the Market today, and each uses its own id.
+        const building = side === 'export' ? null : (counterpartyId as BuildingID);
+        const text = building
+            ? `${buildingName(city, building)} ${side === 'sell' ? 'sold' : 'bought'} goods`
+            : 'Stock exported';
+
+        return { tick, side, building, text, total };
+    });
 }

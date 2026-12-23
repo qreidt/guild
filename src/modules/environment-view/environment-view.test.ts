@@ -1,12 +1,18 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { activity } from "./environment-view.ts";
+import { activity, mapRoster, mapTrades, resolveTaskLabel } from "./environment-view.ts";
 import { Action } from "../../game/city/buildings/common/Action.ts";
+import { BuildingID } from "../../game/city/buildings/common/Building.ts";
+import type { City } from "../../game/city/City.ts";
+import type { Adventurer } from "../../game/adventurer/Adventurer.ts";
+import { ItemID } from "../items/id.ts";
+import { QuestStatus, type Quest } from "../quests/common.ts";
+import { Location } from "../world/location.ts";
 
 /**
  * A two-tick action that moves no goods, so `start()` opens no transaction and
- * the test touches nothing but the tick countdown. The mapper reads `static
- * name` as the `task` field, as every concrete action declares it.
+ * the test touches nothing but the tick countdown. The mapper builds the `task`
+ * field from `static name`, as every concrete action declares it.
  */
 class TwoTick extends Action {
     static name = 'TwoTick';
@@ -34,7 +40,7 @@ function finished(): TwoTick {
 
 test("a finished action with no next action on record reads finished at 100%", () => {
     assert.deepEqual(activity({ finished_action: null, active_action: finished() }), {
-        task: 'TwoTick',
+        task: 'Two tick',
         progress: 1,
         status: 'finished',
         next: null,
@@ -46,10 +52,10 @@ test("at a hand-off, the finished action reads 100% and names the started one as
     next.start();
 
     assert.deepEqual(activity({ finished_action: finished(), active_action: next }), {
-        task: 'TwoTick',
+        task: 'Two tick',
         progress: 1,
         status: 'finished',
-        next: 'ThreeTick',
+        next: 'Three tick',
     });
 });
 
@@ -61,7 +67,7 @@ test("a running action reads working, with its progress and no next action", () 
     action.tick();
 
     assert.deepEqual(activity({ finished_action: null, active_action: action }), {
-        task: 'TwoTick',
+        task: 'Two tick',
         progress: 0.5,
         status: 'working',
         next: null,
@@ -79,4 +85,66 @@ test("no action at all reads idle at 0%", () => {
 
 test("an action that is assigned but not started clamps its pre-start sentinel to 0%", () => {
     assert.equal(activity({ finished_action: null, active_action: new TwoTick() }).progress, 0);
+});
+
+test("an action's name reads as a sentence", () => {
+    class MakeIronShieldAction extends TwoTick {
+        static name = 'MakeIronShield';
+    }
+    class WaitAction extends TwoTick {
+        static name = 'Wait';
+    }
+
+    assert.equal(resolveTaskLabel(new MakeIronShieldAction()), 'Make iron shield');
+    assert.equal(resolveTaskLabel(new WaitAction()), 'Wait');
+    assert.equal(resolveTaskLabel(null), null);
+});
+
+/** As much of a city as the mappers read. The real one cannot be loaded on its own. */
+const city = {
+    buildings: new Map([
+        [BuildingID.Apothecary, { static: { name: 'Apothecary' } }],
+        [BuildingID.BlackSmith, { static: { name: 'Blacksmith' } }],
+    ]),
+} as unknown as City;
+
+test("trades come newest first, and name the building that traded", () => {
+    const trade = { items: new Map(), total: 28 };
+    const rows = mapTrades([
+        { ...trade, tick: 1, side: 'sell', counterpartyId: BuildingID.Apothecary },
+        { ...trade, tick: 2, side: 'buy', counterpartyId: BuildingID.BlackSmith },
+        { ...trade, tick: 3, side: 'export', counterpartyId: 'world' },
+    ], city);
+
+    assert.deepEqual(rows.map((r) => [r.tick, r.text, r.building]), [
+        [3, 'Stock exported', null],
+        [2, 'Blacksmith bought goods', BuildingID.BlackSmith],
+        [1, 'Apothecary sold goods', BuildingID.Apothecary],
+    ]);
+});
+
+test("the roster shows what the claimed quest asks, pays and who posted it", () => {
+    const quest: Quest = {
+        id: 'quest:1',
+        poster: BuildingID.Apothecary,
+        claimant: 'adventurer:1',
+        objective: { kind: 'gather', item: ItemID.PineResin, quantity: 8, location: Location.Forest },
+        reward: 24,
+        status: QuestStatus.Claimed,
+    };
+    const wren = {
+        gid: 'adventurer:1',
+        claimed_quest_id: quest.id,
+        active_action: null,
+        inventory: { getCountByGoodId: () => new Map() },
+    } as unknown as Adventurer;
+
+    assert.deepEqual(mapRoster([wren], [quest], city)[0].quest, {
+        id: 'quest:1',
+        objective: 'Gather 8 × Pine Resin',
+        item: ItemID.PineResin,
+        location: Location.Forest,
+        reward: 24,
+        posterName: 'Apothecary',
+    });
 });

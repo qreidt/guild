@@ -307,7 +307,7 @@ const commands: Record<string, Command> = {
         // this seam, so a DTO bug fails here in the terminal instead of hiding
         // until someone opens the panel.
         run: () => {
-            const rows = mapRoster(adventurerService.getAll(), questService.getAll());
+            const rows = mapRoster(adventurerService.getAll(), questService.getAll(), gameController.city);
             if (rows.length === 0) {
                 print('roster: (empty)');
                 return;
@@ -321,7 +321,7 @@ const commands: Record<string, Command> = {
                     `${String(row.location).padEnd(8)} ` +
                     `${(row.task ?? 'Idle').padEnd(10)} ${progress.padStart(4)}  ${next}` +
                     `${String(row.funds).padStart(5)}g  ` +
-                    (row.questObjective ? `on ${row.questObjective} (${row.questId})` : 'no quest')
+                    (row.quest ? `on ${row.quest.objective} (${row.quest.id})` : 'no quest')
                 );
                 const carrying = row.carrying.length === 0
                     ? '(nothing)'

@@ -77,9 +77,9 @@ const adventurers = useAdventurerRoster();
 
         <!-- The quest they hold -->
         <div class="text-xs text-gray-400">
-          <template v-if="adventurer.questObjective">
-            on <span class="text-gray-300">{{ adventurer.questObjective }}</span>
-            <span class="text-gray-500"> ({{ adventurer.questId }})</span>
+          <template v-if="adventurer.quest">
+            on <span class="text-gray-300">{{ adventurer.quest.objective }}</span>
+            <span class="text-gray-500"> ({{ adventurer.quest.id }})</span>
           </template>
           <template v-else>no quest claimed</template>
         </div>
