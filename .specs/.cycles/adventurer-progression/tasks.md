@@ -31,7 +31,7 @@ Every task is done only when all of these hold:
     1,488. The tests cover the level math and a short shift that teaches less.
   - Commit: `feat(adventurers): grow Herbalism with every forage shift`
 
-- [ ] **3a. Wisdom grows.**
+- [x] **3a. Wisdom grows.**
   - Any finished work except waiting teaches it.
   - The panel gets the Attributes part.
   - Done when: after `tick 1488`, Wisdom is 5 and Herbalism is still 14.

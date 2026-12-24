@@ -1,4 +1,5 @@
 import { Action } from "../../city/buildings/common/Action.ts";
+import { ANY_WORK } from "../../../modules/progression/lessons.ts";
 import { travelCost, type Location } from "../../../modules/world/location.ts";
 // Type-only on purpose: `Adventurer` imports this module for its value, so a
 // value import here would close a runtime cycle. Erased at compile time.
@@ -19,6 +20,7 @@ export class TravelAction extends Action {
     static name = 'Travel';
 
     public total_ticks: number;
+    public teaches = ANY_WORK;
 
     constructor(
         private readonly adventurer: Adventurer,

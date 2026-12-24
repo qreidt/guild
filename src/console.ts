@@ -333,6 +333,7 @@ const commands: Record<string, Command> = {
                     (row.quest ? `on ${row.quest.objective} (${row.quest.id})` : 'no quest')
                 );
                 print(`    skills: ${formatStats(row.skills)}`);
+                print(`    attributes: ${formatStats(row.attributes)}`);
                 const carrying = row.carrying.length === 0
                     ? '(nothing)'
                     : row.carrying.map((c) => `${c.name}x${c.count}`).join(', ');

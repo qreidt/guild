@@ -6,7 +6,7 @@ import { AdventurerClass, AdventurerRank, type Adventurer } from "../../game/adv
 import type { GoodLedger } from "../inventory/common.ts";
 import { ItemRegistry } from "../items/registry.ts";
 import { levelFor, levelProgress } from "../progression/experience.ts";
-import { Proficiency, type Stat } from "../progression/stats.ts";
+import { Attribute, Proficiency, type Stat } from "../progression/stats.ts";
 import { summarizeObjective } from "../quests/objectives.ts";
 import type { TradeRecord } from "../market/common.ts";
 import type { Quest } from "../quests/common.ts";
@@ -177,6 +177,7 @@ export function mapAdventurer(
         ...activity({ finished_action: null, active_action: adventurer.active_action }),
         funds: adventurer.money,
         skills: mapStats(adventurer, Object.values(Proficiency)),
+        attributes: mapStats(adventurer, Object.values(Attribute)),
         quest: quest ? mapQuest(quest, city) : null,
         // Emptied stacks stay in the ledger at zero. A building's shelf shows
         // them (knowing you have run out of lumber is useful); a pack does not —

@@ -94,8 +94,9 @@ export interface AdventurerView extends Activity {
     location: Location;
     /** Their purse. */
     funds: number;
-    /** Only the ones that have earned something, so there is no row of zeros. */
+    /** Skills and attributes show only once they have earned something. */
     skills: StatView[];
+    attributes: StatView[];
     /** The quest they hold; null when they have none. */
     quest: QuestSummary | null;
     /** What they are carrying right now. */

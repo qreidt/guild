@@ -46,6 +46,13 @@ const adventurers = useAdventurerRoster();
       <StatMeter v-for="skill in adventurer.skills" :key="skill.name" :stat="skill" />
     </div>
 
+    <div v-if="adventurer.attributes.length > 0" class="flex flex-col gap-1.5">
+      <h3 class="text-sm font-extrabold text-ink-soft">Attributes</h3>
+      <div class="grid grid-cols-2 gap-x-5 gap-y-1.5">
+        <StatMeter v-for="attribute in adventurer.attributes" :key="attribute.name" :stat="attribute" />
+      </div>
+    </div>
+
     <div class="flex flex-col gap-1.5">
       <h3 class="text-sm font-extrabold text-ink-soft">Quest</h3>
       <QuestCard v-if="adventurer.quest" :quest="adventurer.quest" />

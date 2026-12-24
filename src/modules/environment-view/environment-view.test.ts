@@ -6,7 +6,7 @@ import { BuildingID } from "../../game/city/buildings/common/Building.ts";
 import type { City } from "../../game/city/City.ts";
 import type { Adventurer } from "../../game/adventurer/Adventurer.ts";
 import { ItemID } from "../items/id.ts";
-import { Proficiency } from "../progression/stats.ts";
+import { Attribute, Proficiency, type Stat } from "../progression/stats.ts";
 import { QuestStatus, type Quest } from "../quests/common.ts";
 import { Location } from "../world/location.ts";
 
@@ -136,14 +136,15 @@ function wren(more: Partial<Adventurer> = {}): Adventurer {
     } as unknown as Adventurer;
 }
 
-test("the roster shows a skill once it has earned something", () => {
-    assert.deepEqual(mapRoster([wren()], [], city)[0].skills, []);
+test("the roster shows a skill or an attribute once it has earned something", () => {
+    const [arrived] = mapRoster([wren()], [], city);
+    assert.deepEqual([arrived.skills, arrived.attributes], [[], []]);
 
     // Level 1 starts at 50 and level 2 at 200, so 125 is halfway.
-    const practised = wren({ experience: new Map([[Proficiency.Herbalism, 125]]) });
-    assert.deepEqual(mapRoster([practised], [], city)[0].skills, [
-        { name: 'Herbalism', level: 1, progress: 0.5 },
-    ]);
+    const experience = new Map<Stat, number>([[Attribute.Wisdom, 20], [Proficiency.Herbalism, 125]]);
+    const [later] = mapRoster([wren({ experience })], [], city);
+    assert.deepEqual(later.skills, [{ name: 'Herbalism', level: 1, progress: 0.5 }]);
+    assert.deepEqual(later.attributes, [{ name: 'Wisdom', level: 0, progress: 0.4 }]);
 });
 
 test("the roster shows what the claimed quest asks, pays and who posted it", () => {
