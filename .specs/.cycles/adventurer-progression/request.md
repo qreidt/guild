@@ -39,9 +39,9 @@ Read from the code and the console on 2026-12-24, at `3408344`.
   Herbalism and Perception, both in `ForageAction.ts`.
 - The Adventurers panel shows no stats.
 - Wren always claims the oldest open quest.
-- After 15 days the Market has no gold left. The Apothecary cannot sell what it makes, so it
-  stops posting quests, and Wren waits for the rest of the month. They fulfil 23 quests in
-  31 days.
+- On the ninth day the Market runs out of gold. The Apothecary cannot sell what it makes, so
+  it stops posting quests. Wren fulfils the last one after 15 days and waits for the rest of
+  the month. That makes 23 quests in 31 days.
 
 ## Order and gates
 

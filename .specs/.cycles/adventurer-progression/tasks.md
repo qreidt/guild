@@ -15,7 +15,7 @@ Every task is done only when all of these hold:
 
 ---
 
-- [ ] **1. The Market exports by itself.**
+- [x] **1. The Market exports by itself.**
   - When it has less than 200g at the end of its tick, it exports its whole stock.
   - The export button in the panel stays.
   - Done when: after `tick 1488`, `quests` lists 48 fulfilled quests instead of 23.
