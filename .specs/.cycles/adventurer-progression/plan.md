@@ -1,8 +1,9 @@
 # Plan: adventurer progression
 
 > Implements [`request.md`](./request.md). Tasks are in [`tasks.md`](./tasks.md).
-> **Status: approved.** The user reviewed this plan as a document on 2026-12-24, changed two
-> answers, left reading out and asked for the build.
+> **Status: implemented** on 2026-12-24. The user reviewed this plan as a document the same
+> day, changed two answers, left reading out and asked for the build. What came out
+> differently is in [As-built deltas](#as-built-deltas).
 
 Adventurers learn from their work. Skills, which the code calls proficiencies, and
 attributes earn experience when an action finishes. Personality traits earn none. They pick
@@ -177,3 +178,19 @@ because one of its finds depends on Perception starting at 1.
   picked. Whoever builds it has to keep the teaching at once per finished action.
 - **The engine has an import cycle.** The build can load its files in another order than the
   dev server, and the page then stays blank. The production build gets its own check.
+
+## As-built deltas
+
+The levels and the monthly numbers per trait came out the same in the finished game, with one
+exception.
+
+- **Wren reaches Herbalism 14 on the 32nd day, not the 31st.** The levels above were measured
+  without traits. Wren is Traditional, so from step 5 on they take more Carrageen Moss quests.
+  Those are quick, so they fulfil 53 quests a month instead of 50, but spend more of it
+  walking. After 31 days Herbalism is 13, Perception 6 and Wisdom 5.
+- **The traits are rolled when something first reads the roster.** In the console, `seed` has
+  to come before that. Later it changes the luck and not the traits.
+- **`questService.getOpen()` is gone.** Only the old rule for claiming used it.
+- **Two rules of CQR-61 changed**: which quest an adventurer claims, and the find bonuses.
+  Its [requirements](../cqr-61-basic-adventurer/requirements.md) say so, under R5.3 and at the
+  end of R7.

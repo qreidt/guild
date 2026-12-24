@@ -2,7 +2,7 @@
 
 ## Status
 
-Implemented in April 2026. All 11 tasks are complete and logged under `.spec-workflow/specs/city-market/`. Linear: [CQR-36](https://linear.app/cqr/issue/CQR-36/feature-city-market).
+Implemented in April 2026. All 11 tasks are complete and logged under `.spec-workflow/specs/city-market/`. Linear: [CQR-36](https://linear.app/cqr/issue/CQR-36/feature-city-market). The [adventurer-progression](../../.cycles/adventurer-progression/plan.md) cycle added the automatic export in December 2026.
 
 ## Goal
 
@@ -13,7 +13,7 @@ Introduce a single city-wide **Market** building that acts as the canonical sink
 - **Scope**: one `Market` building per city, owned by `City`.
 - **Money**: each building and the Market keep their own `money` counters (no unified treasury yet).
 - **Pricing**: static — `ItemRegistry[id].value` for both buy and sell sides. No spread, no dynamic pricing.
-- **Directions**: sell (producer → market), buy (building/adventurer → market), and export (market → world sink). Export is synchronous and player-triggered in this iteration — the Market panel exposes a single "Export All Stock" button that converts stock into market treasury at `ItemRegistry.value * EXPORT_PRICE_MULTIPLIER`.
+- **Directions**: sell (producer → market), buy (building/adventurer → market), and export (market → world sink). An export sells the whole stock at once, at `ItemRegistry.value * EXPORT_PRICE_MULTIPLIER`. The Market does it by itself when it has less than 200g at the end of its tick, and the player can do it at any time with the "Export all stock" button in the Market panel.
 - **Delivery**: producer sell actions (`TransportAction`) delegate to `MarketService.sell`; worker travel ticks are preserved.
 - **Buyers**: buildings via `BuyFromMarketAction` (travel ticks), adventurers directly (no tick cost).
 
@@ -25,7 +25,7 @@ src/
 │   ├── common.ts            # Wallet interface, TradeRecord, error classes
 │   └── market.service.ts    # MarketService singleton (sell/buy/export)
 ├── game/city/buildings/
-│   ├── Market.ts            # Market extends BaseBuilding
+│   ├── Market.ts            # Market extends BaseBuilding, exports when its gold runs low
 │   └── actions/
 │       └── BuyFromMarketAction.ts
 └── components/panels/
@@ -93,7 +93,7 @@ items are skipped with a warn log (the market never holds instances today).
 
 ## Known gaps / out of scope for this iteration
 
-- **Autonomous market export.** `Market.chooseNextAction()` returns `WaitAction`; only the player triggers exports, from the MarketPanel button. A future policy, for example export when stock value passes a threshold and the treasury is low, would live in `Market.chooseNextAction()`.
+- **The automatic export takes everything.** Below 200g the Market sells its whole stock, and keeps nothing back for a building that wants to buy.
 - **Export price multiplier is neutral.** `EXPORT_PRICE_MULTIPLIER` in `market.service.ts` defaults to `1.0`, meaning export exactly refunds what the market paid producers — it prevents bankruptcy but does not let the market fund structural growth. A real balance pass should tune this below 1.0 in combination with a producer sell price also below 1.0 of buyer cost to create a true spread. Held at 1.0 until there is data to tune against.
 - **Export sink is a memory leak.** The `market:export` destination account is write-only and never garbage-collected. Acceptable at prototype scale; a real caravan/trade entity (or a dedicated `takeGoods`-only path on the repository) would replace it.
 - **Per-row export with quantity selector.** The MarketPanel exposes one "Export all stock" button; a finer affordance (per-good row, quantity field) is explicitly out of scope here. Do not rescope into this iteration.

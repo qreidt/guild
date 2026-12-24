@@ -31,12 +31,12 @@ The current codebase is the city-simulation slice of the full game, plus the fir
 - a goods catalog with raw materials, iron equipment, and the Apothecary's herbs and potions
 - a Market that buys producer output, sells stock to buildings and exports at catalog prices
 - a quest board where a building posts a funded gather quest for goods it cannot make
-- one seeded adventurer who claims a quest, forages in the Forest and delivers
-- a read-only interface: a 3D city, and a panel over it for each building and for the adventurers. The Market can export its stock
+- one seeded adventurer who claims a quest, forages in the Forest and delivers. Their traits choose the quest, and finished work makes them better
+- a read-only interface: a 3D city, and a panel over it for each building and for the adventurers. The player can export the Market's stock
 
 The following core game systems are not yet integrated into the playable surface:
 
-- adventurer recruitment, parties and progression
+- adventurer recruitment, parties and ranks
 - combat and mission resolution
 - save/load
 - local economy balancing
@@ -53,7 +53,8 @@ The following core game systems are not yet integrated into the playable surface
 4. Actions consume time and may consume or produce goods.
 5. Producers sell their output to the Market. The Blacksmith buys inputs it lacks from the Market.
 6. The Apothecary posts a funded quest for herbs it cannot make.
-7. The adventurer claims the quest, forages the herbs and delivers them for the reward the Apothecary paid up front.
+7. The adventurer claims the open quest that suits their traits, forages the herbs and delivers them for the reward the Apothecary paid up front.
+8. Every finished action teaches the adventurer. With more Herbalism and Perception they find herbs faster.
 
 ### Intended extended loop
 
@@ -98,7 +99,15 @@ An equippable item with durability-related degradation, such as swords, spears, 
 
 ### Adventurer
 
-A unit that belongs to no building, with class, rank, attributes, proficiencies, inventory, equipment slots and a wallet. One Scout exists today. The adventurer claims gather quests, travels, forages and delivers on its own. The player cannot recruit, equip or direct one yet.
+A person who belongs to no building, with class, rank, skills, attributes, traits, inventory, equipment slots and a wallet. One Scout exists today. The adventurer claims gather quests, travels, forages and delivers on their own. The player cannot recruit, equip or direct one yet.
+
+### Skill and attribute
+
+What an adventurer gets better at, such as Herbalism, Perception or Wisdom. Each has a level from 0 to 100, which comes from the experience that finished work gives.
+
+### Trait
+
+A side of an adventurer's character, such as Proud or Patient. Everyone has two or three, for life. A trait changes which quest they choose, never how much they learn from it.
 
 ### Quest
 

@@ -12,7 +12,7 @@
 
 The application is a client-only SPA.
 
-- `src/main.ts` mounts `App.vue`
+- `src/main.ts` mounts `App.vue`. After that it gives the first adventurer the traits in `?traits=`, if the address has it
 - `App.vue` wraps singleton class instances in Vue reactivity
 - gameplay state lives in plain TypeScript classes rather than a store library
 - all state is ephemeral and resets on browser refresh
@@ -38,8 +38,8 @@ The application is a client-only SPA.
 - `game/controllers/GameController.ts`: global simulation clock and pause/resume behavior
 - `game/city/City.ts`: root city aggregate
 - `game/city/buildings/**`: concrete building implementations, workers, and actions
-- `game/adventurer/Adventurer.ts`: the adventurer — rank, class, attributes, proficiencies, equipment, wallet, inventory, and the claim → travel → forage → deliver loop. Maps an `ObjectiveStep` to an `Action` and knows no objective kind by name
-- `game/adventurer/actions/**`: `TravelAction` (table cost), `ForageAction` (per-tick roll, deferred settlement, night stall, finishes early at the quest quantity), `DeliverAction` (settles the quest). All extend the building `Action` base
+- `game/adventurer/Adventurer.ts`: the adventurer, with rank, class, experience, traits, equipment, wallet, inventory, and the claim → travel → forage → deliver loop. Adds up what each finished action teaches (ADR 0008). Maps an `ObjectiveStep` to an `Action` and knows no objective kind by name
+- `game/adventurer/actions/**`: `TravelAction` (table cost), `ForageAction` (per-tick roll, deferred settlement, night stall, finishes early at the quest quantity), `DeliverAction` (settles the quest). All extend the building `Action` base, and each says in `teaches` what a tick of it is worth
 
 ### Items module
 
@@ -53,7 +53,8 @@ The application is a client-only SPA.
 ### Quests module
 
 - `modules/quests/common.ts`: `QuestStatus`, the `Objective` union, `Quest`, `QuestClaimant`, the `ObjectiveStep` union, and the board's errors — all plain, serializable shapes
-- `modules/quests/objectives.ts`: the resolver registry keyed by objective `kind`, mirroring `ItemRegistry`. The one place that reads an objective — both halves, fulfilment and planning
+- `modules/quests/objectives.ts`: the resolver registry keyed by objective `kind`, mirroring `ItemRegistry`. It answers whether an objective is done, what to do next, and how hard and how long it is for this claimant
+- `modules/quests/choice.ts`: which open quest suits someone's traits. Each trait scores the open quests, and a quest gains weight with every quest posted after it, so nothing waits forever
 - `modules/quests/quest.service.ts`: the public quest board — post (escrowing the reward), claim, fulfil (which moves the goods *and* pays), and the board queries. A reactive singleton, like `marketService`
 - `modules/quests/sizing.ts`: how big a gather quest should be — a minimum value per quest, and the quantity derived from it as a whole number of recipe batches. Pure policy over numbers. It sits here rather than on the posting building because a building module cannot be imported on its own: `common/Action.ts`, `common/Building.ts` and `City.ts` form an import cycle
 
@@ -61,13 +62,21 @@ The application is a client-only SPA.
 
 - `modules/adventurers/adventurer.service.ts`: the roster. A reactive singleton mirroring `questService`, ticked by `GameController` as a **sibling to the city** — adventurers belong to no building and are not city property. Seeds its roster lazily, for the same import-cycle reason `GameController.city` does
 
+### Progression module
+
+- `modules/progression/stats.ts`: the names of the eight attributes and 16 skills. The code calls a skill a proficiency
+- `modules/progression/experience.ts`: turns experience into a level from 0 to 100, and into the progress towards the next one. Level `n` takes `50 × n × n`
+- `modules/progression/lessons.ts`: what a tick of each kind of work teaches
+- `modules/progression/traits.ts`: the 12 traits, which ones are opposites, the roll for a new adventurer, and the reader for traits typed by hand
+
 ### Random module
 
-- `modules/random/random.ts`: `mulberry32`, `actorSeed`, and `RandomStream` — one private stream per actor, seeded from its id. The project's only source of randomness; `Math.random` is absent from the simulation (ADR 0005)
+- `modules/random/random.ts`: `mulberry32`, `actorSeed`, and `RandomStream` — one private stream per actor, seeded from its id. The project's only source of randomness; `Math.random` is absent from the simulation (ADR 0005). An adventurer has a second stream, only for the roll of their traits
 
 ### World module
 
 - `modules/world/location.ts`: the `Location` enum, travel costs (`TRAVEL_COST` authors one-way legs *from the town*; `travelCost` derives the rest), `buildingLocation`, and the forage table (difficulty per location/item pair), which now feeds the Apothecary's everyday production as well as its potions. Only `Town` and `Forest` exist, so everything forages from the Forest; the authored spot for each item — Beach, Shore rocks, Mountain springs — is a comment on its forage row, waiting for a world that has those places. `Zone` is reserved and unmodelled
+- `modules/world/forage.ts`: the chance to find an item in one tick, from its base chance in the forage table and the forager's Herbalism and Perception. The forage action rolls against it, and the choice of a quest reads it
 
 ### Inventory/accounting layer
 
@@ -127,7 +136,8 @@ Owned by `InventoryRepository`:
    - ticks every worker's active action
 6. Actions decrement `ticks_remaining` when allowed to tick.
 7. Finished actions commit their side effects.
-8. The controller increments the global tick and schedules the next auto-tick when running.
+8. The adventurers tick after the city, in the same way. When an action finishes, its adventurer gains the experience it teaches.
+9. The controller increments the global tick and schedules the next auto-tick when running.
 
 ## UI data flow
 

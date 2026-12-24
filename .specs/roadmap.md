@@ -15,6 +15,8 @@ The project is at prototype stage. The city produces goods, trades them through 
 - the building roster grew from three to six: Market, Apothecary and Adventurers' Guild (city-market, CQR-59, CQR-60)
 - building inventories and worker states are visible in each panel
 - a read-only adventurer roster exists, with one seeded Scout (CQR-61)
+- adventurers learn from their work, and their traits choose their quests (adventurer-progression)
+- the Market exports by itself when its gold runs low, so quests no longer stop after two weeks (adventurer-progression)
 
 ### 1. Stabilize the prototype
 
@@ -32,7 +34,8 @@ The project is at prototype stage. The city produces goods, trades them through 
 
 - recruit adventurers
 - assign classes, gear, and inventories
-- support traits, ranks, and leveling
+- support ranks and rank tests
+- give the other seven traits something to act on
 - surface adventurers in the UI as managed roster entities, not only as a read-only list
 
 ### 4. Add missions and expeditions

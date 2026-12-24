@@ -48,7 +48,7 @@ close button, over a plaster wall. The wall scrolls when the content does not fi
 | Lumber Mill, Iron Mine, Blacksmith, Apothecary | A row per worker with portrait, action and progress, then the inventory. Items that ran out are in a short list below |
 | Adventurers' Guild | Claimed quests, then open ones. A button unfolds the fulfilled ones, newest first |
 | Market | Stock with prices, a button that exports it all, and the last 20 trades |
-| Adventurers | Per adventurer: portrait, class, location, money, action, quest and what they carry |
+| Adventurers | Per adventurer: portrait, class, location, money, traits, action, skills, attributes, quest and what they carry. A skill or an attribute shows once it has earned something |
 
 All of them read one view-model from `src/modules/environment-view/`. The composables in
 `useEnvironmentView.ts` make it reactive, once per tick. Only the export button changes the
@@ -89,6 +89,11 @@ The footer shows:
 - the current tick number
 - a `Pause` or `Resume` button, depending on controller state
 - a `Next tick` button that forces one tick, also while paused
+
+## For testing
+
+`/guild/?traits=Proud,Patient` gives the first adventurer these traits. With a typo they keep
+their own traits, and the browser console says what was wrong.
 
 ## Visual style
 

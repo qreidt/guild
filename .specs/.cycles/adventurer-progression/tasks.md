@@ -55,7 +55,7 @@ Every task is done only when all of these hold:
     quests. The tests cover the quest each trait picks and the waiting rule.
   - Commit: `feat(quests): let traits choose the quest`
 
-- [ ] **6. Docs and the production build.**
+- [x] **6. Docs and the production build.**
   - `CONTEXT.md` gains Experience, Level, Skill, Attribute and Trait. ADR 0008 records that
     only a finished action teaches, and that the game stores experience and not levels.
   - Update `CLAUDE.md`, `.specs/README.md`, `.specs/architecture.md`, `.specs/product.md`,

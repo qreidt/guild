@@ -1,6 +1,6 @@
 # Guild canonical spec
 
-Snapshot date: 2026-12-23. First snapshot: 2026-04-06.
+Snapshot date: 2026-12-24. First snapshot: 2026-04-06.
 
 This directory is the canonical product and architecture spec for the current `guild` repository state. It describes what the prototype is trying to be, what is already implemented, what is only partially implemented, and which parts are still planned.
 
@@ -9,15 +9,15 @@ This directory is the canonical product and architecture spec for the current `g
 - Product type: browser-based fantasy city management prototype
 - Frontend stack: Vue 3 + TypeScript + Vite + Tailwind CSS v4. Three.js and TresJS load in one lazy chunk, for the 3D city only
 - Playable surface: a 3D city that is always on screen, a panel over it for each building and for the adventurers, and tick controls
-- Simulation scope: city state, six buildings with workers and time-based actions, in-memory inventory accounts, a Market that buys, sells and exports at catalog prices, a quest board with rewards paid up front, and one adventurer
+- Simulation scope: city state, six buildings with workers and time-based actions, in-memory inventory accounts, a Market that buys, sells and exports at catalog prices, a quest board with rewards paid up front, and one adventurer who gets better at their work
 - Buildings: Lumber Mill, Iron Mine, Blacksmith, Apothecary, Adventurers' Guild, Market
 - Quests: the board, posting and settlement rules ship (CQR-60), and one adventurer claims, forages and delivers against it (CQR-61). Gather is the only objective kind
-- Adventurers: one Scout is seeded at startup, with a panel of their own. Recruitment, parties, combat, rank progression, equipping and wages are all later work
+- Adventurers: one Scout is seeded at startup, with a panel of their own. Finished work teaches them skills and attributes, and their traits choose their quests. Recruitment, parties, combat, rank progression, equipping and wages are all later work
 - Randomness: one seeded stream per actor, pinned with the console `seed` command (ADR 0005)
 - Headless harness: `npm run console` drives the same simulation from a terminal
 - Implemented but not player-facing yet: equipment catalog, transaction-based inventory plumbing
 - Not implemented yet: persistence, recruitment, combat, expeditions, dungeon exploration, save/load
-- Build status: `npm run build` passes as of 2026-12-23. The lazy 3D chunk is 918 kB minified and trips Vite's chunk-size warning
+- Build status: `npm run build` passes as of 2026-12-24. The lazy 3D chunk is 918 kB minified and trips Vite's chunk-size warning
 
 ## Document map
 
@@ -53,8 +53,8 @@ This directory is the canonical product and architecture spec for the current `g
 - The sidebar lists the six buildings under "Buildings" and the adventurers under "People", each with a picture.
 - The 3D city is an authored grid map with walls, roads, houses and one model per building. A click on a building or its sign opens its panel, and the camera flies there.
 - The panel of a production building shows its money, one progress row per worker and the inventory. The Adventurers' Guild shows its quest board instead.
-- The Market's panel shows the stock with unit prices, a button that exports it all, and recent trades. It is the only panel with a control.
-- The Adventurers panel shows each adventurer's class, location, money, current action, progress, claimed quest and carried goods.
+- The Market's panel shows the stock with unit prices, a button that exports it all, and recent trades. It is the only panel with a control. The Market also exports by itself when it has less than 200g.
+- The Adventurers panel shows each adventurer's class, location, money, traits, current action, progress, skills, attributes, claimed quest and carried goods.
 - The footer shows the tick number, a Pause or Resume button and a Next tick button.
 - The simulation runs entirely in memory and resets on refresh.
 

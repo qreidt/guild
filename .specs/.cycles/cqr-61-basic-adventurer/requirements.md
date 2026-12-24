@@ -173,6 +173,10 @@ proficiency**, so the novice case is exercised at its worst from day one.
 **R5.3** They claim the **first open quest in post order** — deterministic, and
 visibly provisional.
 
+> _Amended by [adventurer-progression](../adventurer-progression/plan.md), 2026-12-24:_
+> their traits choose the quest. Someone whose traits have no say in it still claims the
+> first one in post order.
+
 **R5.4** With no claimable quest they wait, idling in town, without erroring or
 spinning.
 
@@ -250,6 +254,10 @@ the reward.
 > The adventurer's location changes on **arrival**, not departure — someone
 > halfway to the forest is still in town as far as anything that asks, which is
 > the honest answer while travel is a duration rather than a position.
+>
+> _Amended by [adventurer-progression](../adventurer-progression/plan.md), 2026-12-24:_
+> levels go up to 100 now, so the bonuses are 0.0035 per Herbalism level and 0.001 per
+> Perception level.
 
 ## R8 — Day and night, wired and left off
 
