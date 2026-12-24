@@ -32,6 +32,14 @@ const adventurers = useAdventurerRoster();
       </div>
     </div>
 
+    <ul v-if="adventurer.traits.length > 0" aria-label="Traits" class="flex flex-wrap gap-1.5">
+      <li
+        v-for="trait in adventurer.traits"
+        :key="trait"
+        class="rounded-full border-[1.5px] border-plaster-deep bg-paper px-3 py-0.5 text-[13px]/5 font-bold"
+      >{{ trait }}</li>
+    </ul>
+
     <!-- At a hand-off, the next action shows beside the finished one, as in `WorkshopPanel`. -->
     <div class="flex flex-col gap-1">
       <div class="flex items-baseline justify-between gap-2.5 text-[15px]">

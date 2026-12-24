@@ -176,6 +176,7 @@ export function mapAdventurer(
         location: adventurer.location,
         ...activity({ finished_action: null, active_action: adventurer.active_action }),
         funds: adventurer.money,
+        traits: adventurer.traits,
         skills: mapStats(adventurer, Object.values(Proficiency)),
         attributes: mapStats(adventurer, Object.values(Attribute)),
         quest: quest ? mapQuest(quest, city) : null,

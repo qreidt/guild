@@ -10,6 +10,7 @@ import {planObjective} from "../../modules/quests/objectives.ts";
 import type {ClaimantID, Quest, QuestClaimant, QuestID, Wallet} from "../../modules/quests/common.ts";
 import {levelFor} from "../../modules/progression/experience.ts";
 import type {Stat} from "../../modules/progression/stats.ts";
+import {rollTraits, type Trait} from "../../modules/progression/traits.ts";
 import {RandomStream} from "../../modules/random/random.ts";
 import {Location} from "../../modules/world/location.ts";
 import {TravelAction} from "./actions/TravelAction.ts";
@@ -100,6 +101,12 @@ export class Adventurer {
      * action adds to it. Nothing stores a level: `level()` works it out.
      */
     public readonly experience: Map<Stat, number> = new Map();
+
+    /**
+     * Two or three, for life. They have a stream of their own, so the roll leaves the luck
+     * in `random` alone. Only the console and `?traits=` ever change them.
+     */
+    public traits: readonly Trait[] = rollTraits(new RandomStream(`${this.gid}:spawn`));
 
     public inventory: InventoryAccountService;
 

@@ -21,6 +21,7 @@ import { InventoryAccountService } from './modules/inventory/inventory.service.t
 import { mapQuestBoard, mapRoster } from './modules/environment-view/environment-view.ts';
 import type { StatView } from './modules/environment-view/types.ts';
 import adventurerService from './modules/adventurers/adventurer.service.ts';
+import { parseTraits } from './modules/progression/traits.ts';
 import { BuildingID } from './game/city/buildings/common/Building.ts';
 import { ItemID } from './modules/items/id.ts';
 import { ItemRegistry } from './modules/items/registry.ts';
@@ -310,7 +311,7 @@ const commands: Record<string, Command> = {
     },
 
     adventurers: {
-        help: 'list the roster — class, location, current action, progress, quest, levels, carried goods',
+        help: 'list the roster — class, location, current action, progress, quest, traits, levels, carried goods',
         // Prints the AdventurerView DTO the roster screen renders, for the same
         // reason `quests` prints QuestRow: it collapses the view mapper into
         // this seam, so a DTO bug fails here in the terminal instead of hiding
@@ -332,6 +333,7 @@ const commands: Record<string, Command> = {
                     `${String(row.funds).padStart(5)}g  ` +
                     (row.quest ? `on ${row.quest.objective} (${row.quest.id})` : 'no quest')
                 );
+                print(`    traits: ${row.traits.join(', ') || '(none)'}`);
                 print(`    skills: ${formatStats(row.skills)}`);
                 print(`    attributes: ${formatStats(row.attributes)}`);
                 const carrying = row.carrying.length === 0
@@ -339,6 +341,15 @@ const commands: Record<string, Command> = {
                     : row.carrying.map((c) => `${c.name}x${c.count}`).join(', ');
                 print(`    carrying: ${carrying}`);
             }
+        },
+    },
+
+    traits: {
+        help: 'traits [trait...] — give the first adventurer these traits, e.g. traits Proud Patient (no args: show them)',
+        run: (args) => {
+            const [adventurer] = adventurerService.getAll();
+            if (args.length > 0) adventurer.traits = parseTraits(args.join(' '));
+            print(`${adventurer.name}: ${adventurer.traits.join(', ') || '(none)'}`);
         },
     },
 

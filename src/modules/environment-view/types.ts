@@ -94,6 +94,8 @@ export interface AdventurerView extends Activity {
     location: Location;
     /** Their purse. */
     funds: number;
+    /** What they are like, e.g. "Loner". */
+    traits: readonly string[];
     /** Skills and attributes show only once they have earned something. */
     skills: StatView[];
     attributes: StatView[];

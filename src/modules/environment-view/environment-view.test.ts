@@ -131,6 +131,7 @@ function wren(more: Partial<Adventurer> = {}): Adventurer {
         claimed_quest_id: null,
         active_action: null,
         experience: new Map(),
+        traits: [],
         inventory: { getCountByGoodId: () => new Map() },
         ...more,
     } as unknown as Adventurer;

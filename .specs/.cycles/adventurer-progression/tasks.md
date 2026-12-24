@@ -42,7 +42,7 @@ Every task is done only when all of these hold:
   - Done when: after `tick 1488`, Perception is 6 and Wisdom is still 5.
   - Commit: `feat(adventurers): grow Perception with foraging`
 
-- [ ] **4. Adventurers get personality traits.**
+- [x] **4. Adventurers get personality traits.**
   - Add the 12 traits and the roll, with its own random numbers.
   - Show them in the panel and in `adventurers`. Add the `traits` command and `?traits=`.
   - Done when: Wren is Loner, Traditional and Restless, and the month plays out exactly as
