@@ -2,66 +2,22 @@ import gameController from "../../controllers/GameController.ts";
 import { Action } from "../../city/buildings/common/Action.ts";
 import transactionService from "../../../modules/inventory/transaction.service.ts";
 import type { ItemID } from "../../../modules/items/id.ts";
-import { findChance, type Location } from "../../../modules/world/location.ts";
+import { FORAGING } from "../../../modules/progression/lessons.ts";
+import { Proficiency } from "../../../modules/progression/stats.ts";
+import { forageFindChance, type Forager } from "../../../modules/world/forage.ts";
+import type { Location } from "../../../modules/world/location.ts";
 // Type-only on purpose — see the note in `TravelAction.ts`.
 import type { Adventurer } from "../Adventurer.ts";
 
 /** One shift of searching: three hours, then you take stock of what you have. */
 const FORAGE_SHIFT_TICKS = 6;
 
-/**
- * How much skill is worth per attempt. Both bonuses are **added** to the
- * location's base chance, never multiplied by it.
- *
- * That is the whole rule and it is load-bearing: a fresh adventurer has zero
- * herbalism, so a multiplicative formula gives them a find chance of exactly
- * zero — they search forever, the quest never completes, and nothing errors. A
- * novice must be slow, not incapable.
- */
-const HERBALISM_FIND_BONUS = 0.02;
-const PERCEPTION_FIND_BONUS = 0.01;
-
-/** Searching is never a certainty, however skilled the searcher. */
-const MAX_FIND_CHANCE = 0.95;
-
-/** Foraging by touch and lantern-light. Applied only when night is switched on. */
-const NIGHT_FIND_PENALTY = 0.5;
-
 /** Below this herbalism, an adventurer waits out the night rather than searching. */
 const NIGHT_FORAGE_HERBALISM = 3;
 
-/** Whatever the find chance reads off a forager. Narrow so it is easy to sample. */
-export interface Forager {
-    proficiency_herbalism: number;
-    attribute_perception: number;
-}
-
 /** May this forager work after dark at all? */
 export function canForageAtNight(forager: Forager): boolean {
-    return forager.proficiency_herbalism >= NIGHT_FORAGE_HERBALISM;
-}
-
-/**
- * The chance to find one unit on one attempt, in [0, MAX_FIND_CHANCE].
- *
- * Base comes from the location/item pair — how hard it is to find *this* *here*,
- * never a property of the item. Skill is added on top.
- */
-export function forageFindChance(
-    location: Location,
-    item: ItemID,
-    forager: Forager,
-    night: boolean = false,
-): number {
-    const base = findChance(location, item);
-    if (base <= 0) return 0;
-
-    const chance =
-        base +
-        forager.proficiency_herbalism * HERBALISM_FIND_BONUS +
-        forager.attribute_perception * PERCEPTION_FIND_BONUS;
-
-    return Math.min(MAX_FIND_CHANCE, night ? chance * NIGHT_FIND_PENALTY : chance);
+    return forager.level(Proficiency.Herbalism) >= NIGHT_FORAGE_HERBALISM;
 }
 
 /**
@@ -90,6 +46,7 @@ export class ForageAction extends Action {
     static name = 'Forage';
 
     public total_ticks = FORAGE_SHIFT_TICKS;
+    public teaches = FORAGING;
 
     /** Units found this shift. Zero until the first lucky tick; often zero. */
     public found = 0;

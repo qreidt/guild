@@ -5,6 +5,8 @@ import type { City } from "../../game/city/City.ts";
 import { AdventurerClass, AdventurerRank, type Adventurer } from "../../game/adventurer/Adventurer.ts";
 import type { GoodLedger } from "../inventory/common.ts";
 import { ItemRegistry } from "../items/registry.ts";
+import { levelFor, levelProgress } from "../progression/experience.ts";
+import { Attribute, Proficiency, type Stat } from "../progression/stats.ts";
 import { summarizeObjective } from "../quests/objectives.ts";
 import type { TradeRecord } from "../market/common.ts";
 import type { Quest } from "../quests/common.ts";
@@ -17,6 +19,7 @@ import type {
     InventoryRow,
     QuestRow,
     QuestSummary,
+    StatView,
     TradeRow,
     WorkerView,
 } from "./types.ts";
@@ -143,6 +146,16 @@ export function mapEnvironmentView(building: BaseBuilding): EnvironmentView {
     };
 }
 
+/** The ones that have earned something, in the order they are declared. */
+function mapStats(adventurer: Adventurer, stats: readonly Stat[]): StatView[] {
+    return stats.flatMap((stat) => {
+        const experience = adventurer.experience.get(stat);
+        if (!experience) return [];
+
+        return [{ name: stat, level: levelFor(experience), progress: levelProgress(experience) }];
+    });
+}
+
 /**
  * One adventurer, read through the same lens as a worker: what they are doing,
  * how far along, and whether they are busy at all. Everything else — where they
@@ -163,6 +176,9 @@ export function mapAdventurer(
         location: adventurer.location,
         ...activity({ finished_action: null, active_action: adventurer.active_action }),
         funds: adventurer.money,
+        traits: adventurer.traits,
+        skills: mapStats(adventurer, Object.values(Proficiency)),
+        attributes: mapStats(adventurer, Object.values(Attribute)),
         quest: quest ? mapQuest(quest, city) : null,
         // Emptied stacks stay in the ledger at zero. A building's shelf shows
         // them (knowing you have run out of lumber is useful); a pack does not —

@@ -15,3 +15,11 @@ Seeded streams are order-dependent — adding a random call anywhere shifts ever
 result after it. A seed reproduces a run only against identical code, so "same
 seed" does not mean "same outcome across versions". This is normal for seeded
 simulations and is the price of being able to reproduce a bug at all.
+
+---
+
+## Amended by the adventurer-progression cycle, 2026-12-24
+
+An adventurer now has a second stream, `<id>:spawn`. It rolls their traits once, when
+they arrive. The reason is the one above: drawn from the first stream, that roll would
+have moved every foraging result after it.

@@ -2,7 +2,7 @@
 
 ## Status
 
-Domain model present, not integrated into gameplay UI
+One adventurer works, learns and has traits. The equipment is defined, and nothing uses it yet.
 
 ## Goal
 
@@ -12,7 +12,10 @@ Represent recruitable adventurers who can hold items, equip gear, improve over t
 
 The repository currently contains:
 
-- an `Adventurer` class
+- an `Adventurer` class, and a roster with one Scout, Wren
+- the Adventurers panel, and the `adventurers` console command
+- skills and attributes that grow with finished work
+- 12 personality traits, five of which choose the quests
 - enums for ranks, classes, and equipment slots
 - an equipment validation model
 - abstract base classes for equippable items, weapons, and armor
@@ -20,11 +23,10 @@ The repository currently contains:
 
 The repository does not currently contain:
 
-- an adventurer roster UI
 - recruitment
-- mission assignment
+- missions beyond gather quests
 - combat
-- leveling or trait progression
+- rank progression, which needs the rank tests
 - persistence of adventurer state
 
 ## Adventurer model
@@ -54,47 +56,73 @@ The repository does not currently contain:
 - current damage
 - money
 
-### Attributes currently modeled
+### Attributes
 
 - Strength
-- Agility
-- Intelligence
 - Vitality
-- Wisdom
-- Perception
-- Luck
+- Agility
 - Dexterity
 - Stealth
+- Perception
+- Intelligence
+- Wisdom
 
-### Proficiencies currently modeled
+### Skills
 
-Weapons and combat:
+The code calls them proficiencies.
 
-- sword
-- shield
-- dual wielding
-- bow
-- spear
+- utility: Herbalism, Survival, Tracking
+- weapons: Dagger, Sword, Shield, Dual Wielding, Bow, Spear
+- armor: Light Armor, Heavy Armor
+- magic: Fire, Ice, Earth, Air, Lightning
 
-Armor:
+### How skills and attributes grow
 
-- no armor
-- light armor
-- heavy armor
+A finished action gives experience, by the ticks it took
+([ADR 0008](../../../docs/adr/0008-only-a-finished-action-teaches.md)). The amounts are in
+`modules/progression/lessons.ts`:
 
-Magic:
+| Experience per tick | Herbalism | Perception | Wisdom |
+|---------------------|-----------|------------|--------|
+| Forage              | 10        | 2          | 1      |
+| Travel or deliver   | 0         | 0          | 1      |
+| Wait                | 0         | 0          | 0      |
 
-- fire
-- ice
-- earth
-- air
-- lightening
+- Everyone starts at 0, and level `n` takes 50 × n × n experience. The highest level is 100.
+- After a month of 31 days, the default Wren has Herbalism 13, Perception 6 and Wisdom 5.
+- Each Herbalism level adds 0.35 points to the chance of finding an herb in a tick, and each
+  Perception level adds 0.1. The formula is in `modules/world/forage.ts`.
+- Nothing reads Wisdom yet, and nothing teaches the other 21.
 
-Utility:
+### Personality traits
 
-- herbalism
-- survival
-- tracking
+Everyone has two or three, for life, and never both sides of a pair. The rare ones come up a
+third as often as the others.
+
+| Common      | Opposite                |
+|-------------|-------------------------|
+| Curious     | Traditional, rare       |
+| Restless    | Patient, common as well |
+| Proud       | Humble, rare            |
+| Disciplined | Undisciplined, rare     |
+| Protective  | Selfish, rare           |
+| Loner       | Extrovert, rare         |
+
+Five of them decide which open quest someone claims, in `modules/quests/choice.ts`:
+
+| Trait       | What it looks for              |
+|-------------|--------------------------------|
+| Proud       | The hardest herb to find       |
+| Humble      | The easiest herb to find       |
+| Patient     | The longest quest              |
+| Selfish     | The best pay for the time      |
+| Traditional | What they have done most often |
+
+Each of these scores the open quests from 0 to 1, and the highest sum wins. Ten quests posted
+later weigh as much as one trait, so nothing waits forever. Someone without any of the five
+claims the oldest quest.
+
+At the default seed, Wren is Loner, Traditional and Restless.
 
 ## Inventory and equipment
 
@@ -175,9 +203,8 @@ All equipment classes now live in `src/modules/items/`:
 
 ## Known implementation gaps
 
-- The adventurer system is not connected to the city or UI.
-- There is no combat, loadout screen, or item transfer flow between buildings and adventurers.
-- The code models attributes and proficiencies, but no gameplay formulas consume them yet.
+- There is no combat, no loadout screen, and no way for equipment to get from a building to an adventurer.
+- Seven traits change nothing yet: Curious, Restless, Disciplined, Undisciplined, Protective, Loner and Extrovert.
 - `damage_value` and `armor_value` are stored properties set in the constructor rather than getters, so they do not update when wear increases.
 
 ## Design intent from notes

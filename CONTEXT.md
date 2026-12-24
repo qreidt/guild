@@ -94,9 +94,36 @@ existence outside the building that owns it; performs actions.
 _Avoid_: Employee, staff, citizen
 
 **Adventurer**:
-A named, persistent individual with rank, class, attributes, proficiencies, money,
+A named, persistent individual with rank, class, skills, attributes, traits, money,
 and an inventory. Belongs to no building; chooses their own work.
 _Avoid_: Hero, mercenary, unit
+
+### Progression
+
+**Experience**:
+What a finished action teaches an adventurer, by the ticks it took. It belongs to one
+skill or one attribute, and it never goes down.
+_Avoid_: XP, points
+
+**Level**:
+How far a skill or an attribute has come, from 0 to 100. Worked out from its
+experience. An adventurer as a whole has a rank, and no level.
+_Avoid_: Grade, tier, rank
+
+**Skill**:
+Something an adventurer gets better at by practice, such as Herbalism. The code calls
+it a proficiency.
+_Avoid_: Ability, talent, craft
+
+**Attribute**:
+What someone's body or mind is capable of, such as Perception or Wisdom. It grows with
+their work, like a skill.
+_Avoid_: Stat, characteristic
+
+**Trait**:
+A side of someone's character, such as Proud or Patient. Everyone has two or three, for
+life. A trait changes what they choose to do, never how much they learn from it.
+_Avoid_: Perk, quirk, personality
 
 ### Places
 

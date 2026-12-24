@@ -158,11 +158,6 @@ class QuestService {
         return this.quests.find((q) => q.id === questId) ?? null;
     }
 
-    /** Quests still waiting for someone to claim them. */
-    public getOpen(): Quest[] {
-        return this.quests.filter((q) => q.status === QuestStatus.Open);
-    }
-
     /**
      * Quests still in flight (Open or Claimed) that concern `item`, optionally
      * narrowed to one poster. This is how a building answers "am I already

@@ -6,6 +6,7 @@ import EmptyNote from "./EmptyNote.vue";
 import ItemTiles from "./ItemTiles.vue";
 import ProgressBar from "./ProgressBar.vue";
 import QuestCard from "./QuestCard.vue";
+import StatMeter from "./StatMeter.vue";
 
 /** Every adventurer and what they do right now. Read-only: they choose their own work. */
 const adventurers = useAdventurerRoster();
@@ -31,6 +32,14 @@ const adventurers = useAdventurerRoster();
       </div>
     </div>
 
+    <ul v-if="adventurer.traits.length > 0" aria-label="Traits" class="flex flex-wrap gap-1.5">
+      <li
+        v-for="trait in adventurer.traits"
+        :key="trait"
+        class="rounded-full border-[1.5px] border-plaster-deep bg-paper px-3 py-0.5 text-[13px]/5 font-bold"
+      >{{ trait }}</li>
+    </ul>
+
     <!-- At a hand-off, the next action shows beside the finished one, as in `WorkshopPanel`. -->
     <div class="flex flex-col gap-1">
       <div class="flex items-baseline justify-between gap-2.5 text-[15px]">
@@ -38,6 +47,18 @@ const adventurers = useAdventurerRoster();
         <span v-if="adventurer.next" class="text-sm text-ink-soft">Next: {{ adventurer.next }}</span>
       </div>
       <ProgressBar :label="adventurer.name" :progress="adventurer.progress" />
+    </div>
+
+    <div v-if="adventurer.skills.length > 0" class="flex flex-col gap-1.5">
+      <h3 class="text-sm font-extrabold text-ink-soft">Skills</h3>
+      <StatMeter v-for="skill in adventurer.skills" :key="skill.name" :stat="skill" />
+    </div>
+
+    <div v-if="adventurer.attributes.length > 0" class="flex flex-col gap-1.5">
+      <h3 class="text-sm font-extrabold text-ink-soft">Attributes</h3>
+      <div class="grid grid-cols-2 gap-x-5 gap-y-1.5">
+        <StatMeter v-for="attribute in adventurer.attributes" :key="attribute.name" :stat="attribute" />
+      </div>
     </div>
 
     <div class="flex flex-col gap-1.5">

@@ -65,6 +65,16 @@ export interface CityView {
     buildings: CityBuildingSummary[];
 }
 
+/** A skill or an attribute, once it has earned something. */
+export interface StatView {
+    /** e.g. "Herbalism". */
+    name: string;
+    /** From 0 to 100. */
+    level: number;
+    /** How far along the next level is, from 0 to 1. */
+    progress: number;
+}
+
 /**
  * One line of the roster.
  *
@@ -84,6 +94,11 @@ export interface AdventurerView extends Activity {
     location: Location;
     /** Their purse. */
     funds: number;
+    /** What they are like, e.g. "Loner". */
+    traits: readonly string[];
+    /** Skills and attributes show only once they have earned something. */
+    skills: StatView[];
+    attributes: StatView[];
     /** The quest they hold; null when they have none. */
     quest: QuestSummary | null;
     /** What they are carrying right now. */

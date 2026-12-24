@@ -143,4 +143,14 @@ existed. To track a future cycle with the server, author that cycle under
   Open the buildings in the city. The building screens still had the look from before the
   3D city changed. Now the camera flies to a building and its details open in a
   house-shaped panel over the city.
-  **Status: built on 2026-12-23, not merged yet**, branch `feat/open-buildings-in-the-city`.
+  **Status: implemented** on 2026-12-23, branch `feat/open-buildings-in-the-city`, merged as
+  `3408344`.
+- No Linear issue yet, folder [adventurer-progression/](./adventurer-progression/).
+  Adventurer progression. Adventurers learn from their work: skills and attributes earn
+  experience when an action finishes. Personality traits earn none and choose the quests.
+  **Status: implemented** on 2026-12-24, branch `feat/adventurer-progression`. All 7 tasks
+  complete. Foraging, travelling and delivering now teach Herbalism, Perception and Wisdom,
+  and five of the 12 traits decide which quest someone claims. The Market exports by itself,
+  because without it the quests stopped after two weeks. Reading is left out for now. The
+  as-built deltas are in [plan.md](./adventurer-progression/plan.md), and the rule behind the
+  experience is ADR 0008.

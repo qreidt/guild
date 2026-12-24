@@ -6,8 +6,12 @@ import type {ItemID} from "../../modules/items/id.ts";
 import marketService from "../../modules/market/market.service.ts";
 import {Action, WaitAction} from "../city/buildings/common/Action.ts";
 import questService from "../../modules/quests/quest.service.ts";
+import {chooseQuest} from "../../modules/quests/choice.ts";
 import {planObjective} from "../../modules/quests/objectives.ts";
 import type {ClaimantID, Quest, QuestClaimant, QuestID, Wallet} from "../../modules/quests/common.ts";
+import {levelFor} from "../../modules/progression/experience.ts";
+import type {Stat} from "../../modules/progression/stats.ts";
+import {rollTraits, type Trait} from "../../modules/progression/traits.ts";
 import {RandomStream} from "../../modules/random/random.ts";
 import {Location} from "../../modules/world/location.ts";
 import {TravelAction} from "./actions/TravelAction.ts";
@@ -51,10 +55,11 @@ type AdventurerEquipment = Map<AdventurerEquipmentSlot, EquippableItem>;
  * A named, persistent individual who belongs to no building and chooses their
  * own work — the subject the game is named for.
  *
- * The loop is small and complete: look at the board, claim the first open quest,
- * do what its objective asks, get paid, look again. Everything specific to *what*
- * a quest asks lives in the objective resolvers; this class knows travelling,
- * foraging and delivering as verbs and no objective kind by name.
+ * The loop is small and complete: look at the board, claim the open quest that
+ * suits their traits, do what its objective asks, get paid, look again. Every
+ * action they finish on the way teaches them something. Everything specific to
+ * *what* a quest asks lives in the objective resolvers; this class knows
+ * travelling, foraging and delivering as verbs and no objective kind by name.
  *
  * They are not the property of the Adventurers' Guild, and not owned by the city:
  * the roster is ticked as a sibling to the city, not from inside it.
@@ -92,41 +97,17 @@ export class Adventurer {
 
     public money = 100;
 
-    // Attributes
-    public attribute_strength: number = 1;
-    public attribute_agility: number = 1;
-    public attribute_intelligence: number = 5;
-    public attribute_vitality: number = 3;
-    public attribute_wisdom: number = 1;
-    public attribute_perception: number = 1;
-    public attribute_luck: number = 1;
-    public attribute_dexterity: number = 1;
-    public attribute_stealth: number = 1;
+    /**
+     * Experience in each skill and attribute. One that is missing is at 0. Only a finished
+     * action adds to it. Nothing stores a level: `level()` works it out.
+     */
+    public readonly experience: Map<Stat, number> = new Map();
 
-    // Proficiencies proficiency
-    // Equipment
-    public proficiency_sword: number = 0;
-    public proficiency_shield: number = 0;
-    public proficiency_dual_wielding: number = 0;
-    public proficiency_bow: number = 0;
-    public proficiency_spear: number = 0;
-
-    // Armor
-    public proficiency_no_armor: number = 0;
-    public proficiency_light_armor: number = 0;
-    public proficiency_heavy_armor: number = 0;
-
-    // Magic
-    public proficiency_fire: number = 0;
-    public proficiency_ice: number = 0;
-    public proficiency_earth: number = 0;
-    public proficiency_air: number = 0;
-    public proficiency_lightening: number = 0;
-
-    // Utility
-    public proficiency_herbalism: number = 0;
-    public proficiency_survival: number = 0;
-    public proficiency_tracking: number = 0;
+    /**
+     * Two or three, for life. They have a stream of their own, so the roll leaves the luck
+     * in `random` alone. Only the console and `?traits=` ever change them.
+     */
+    public traits: readonly Trait[] = rollTraits(new RandomStream(`${this.gid}:spawn`));
 
     public inventory: InventoryAccountService;
 
@@ -162,6 +143,9 @@ export class Adventurer {
             }
 
             this.active_action?.tick();
+
+            // Here a finished action is seen exactly once: the next tick replaces it.
+            if (this.active_action?.isDone()) this.learnFrom(this.active_action);
         } catch (e) {
             const message = e instanceof Error ? e.message : String(e);
             console.error(`[${this.name}] dropped their work: ${message}`);
@@ -173,12 +157,25 @@ export class Adventurer {
         return this.active_action === null || this.active_action.isDone();
     }
 
-    /** What a resolver is allowed to see of them: what they carry, and where. */
+    /** Their level in a skill or an attribute, from 0 to 100. */
+    public level(stat: Stat): number {
+        return levelFor(this.experience.get(stat) ?? 0);
+    }
+
+    /** By the ticks it took, so a shift that ends early teaches less. */
+    private learnFrom(action: Action): void {
+        for (const [stat, amount] of Object.entries(action.teaches ?? {}) as [Stat, number][]) {
+            this.experience.set(stat, (this.experience.get(stat) ?? 0) + amount * action.ticks_worked);
+        }
+    }
+
+    /** What a resolver is allowed to see of them: what they carry, where, and their levels. */
     public get claimant(): QuestClaimant {
         return {
             id: this.gid,
             inventory: this.inventory,
             location: this.location,
+            level: (stat) => this.level(stat),
         };
     }
 
@@ -231,17 +228,11 @@ export class Adventurer {
     }
 
     /**
-     * The **first open quest in post order**.
-     *
-     * Deliberately provisional, and deliberately not "the best-paying one".
-     * Deterministic keeps console runs assertable, and obviously-arbitrary keeps
-     * anyone from mistaking it for a design decision. It is replaced by rank- and
-     * skill-matched claiming when missions aimed at experienced adventurers
-     * arrive; a "highest reward" rule would be a preference model that quietly
-     * survived into that cycle and fought with it.
+     * Their traits decide, and nothing in it is random. Rank and skill do not limit what
+     * they claim yet. That comes with quests meant for experienced adventurers.
      */
     private claimNextQuest(): Quest | null {
-        const next = questService.getOpen()[0];
+        const next = chooseQuest(questService.getAll(), this.claimant, this.traits);
         if (!next) return null;
 
         const quest = questService.claim(next.id, this.gid);

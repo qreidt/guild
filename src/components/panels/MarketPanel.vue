@@ -9,7 +9,10 @@ import { buildingPicture, COIN, itemPicture } from "../pictures.ts";
 import EmptyNote from "./EmptyNote.vue";
 import PanelSection from "./PanelSection.vue";
 
-/** The only panel with a control: the player can export the stock. */
+/**
+ * The only panel with a control: the player can export the stock. The Market also
+ * does it by itself when its gold runs low.
+ */
 const props = defineProps<{ view: EnvironmentView }>();
 
 /** Items that sold out stay in the inventory with a count of zero. */

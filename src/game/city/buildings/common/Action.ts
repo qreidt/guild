@@ -6,6 +6,7 @@ import transactionService from "../../../../modules/inventory/transaction.servic
 import {ItemRegistry} from "../../../../modules/items/registry.ts";
 import marketService from "../../../../modules/market/market.service.ts";
 import {MarketInsufficientFundsError, type Wallet} from "../../../../modules/market/common.ts";
+import type {Lesson} from "../../../../modules/progression/lessons.ts";
 
 let global_id = 0;
 
@@ -26,6 +27,15 @@ export abstract class Action {
 
     public status: ActionStatus;
     public ticks_remaining: number = 999;
+
+    /**
+     * Ticks of work done so far. `total_ticks` minus `ticks_remaining` is not the
+     * same: an action that finishes early sets the rest to 0.
+     */
+    public ticks_worked: number = 0;
+
+    /** What an adventurer learns from it once it is finished. Null teaches nothing. */
+    public teaches: null | Lesson = null;
 
     public inventory: InventoryAccountService;
 
@@ -97,6 +107,7 @@ export abstract class Action {
         this.beforeTick();
 
         this.ticks_remaining--;
+        this.ticks_worked++;
 
         this.afterTick();
 

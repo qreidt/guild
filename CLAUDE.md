@@ -46,6 +46,12 @@ inventory, and a market economy.
   open. `OpenPanel.vue` picks the content, and `panels.ts` holds the ids, the roof colors and
   the panel's size, which the camera also uses. Panels are read-only, except for the Market's
   export button. The design is in `.specs/.cycles/open-buildings-in-the-city/plan.md`.
+- **Progression** (`src/modules/progression/`): `stats.ts` names the skills and attributes,
+  `experience.ts` turns experience into levels, `lessons.ts` holds what each action teaches,
+  and `traits.ts` holds the 12 traits and their roll. Only a finished action teaches, through
+  its `teaches` field (ADR 0008). Traits decide which quest someone claims, in
+  `modules/quests/choice.ts`, and never what they learn from it. To try a trait, type
+  `traits Proud` in the console or open `/guild/?traits=Proud`.
 - **Pictures** of items, people and buildings are image files in `src/assets/pictures/`, drawn
   from `city/kit/items.ts`, `portraits.ts` and `landmarks.ts`. After a change to a shape, open
   `/guild/icons.html` on the dev server and save them again. An item without a picture shows a

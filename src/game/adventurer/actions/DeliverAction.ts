@@ -1,4 +1,5 @@
 import { Action } from "../../city/buildings/common/Action.ts";
+import { ANY_WORK } from "../../../modules/progression/lessons.ts";
 import questService from "../../../modules/quests/quest.service.ts";
 import type { QuestID } from "../../../modules/quests/common.ts";
 // Type-only on purpose — see the note in `TravelAction.ts`.
@@ -25,6 +26,7 @@ export class DeliverAction extends Action {
     static name = 'Deliver';
 
     public total_ticks = DELIVER_TICKS;
+    public teaches = ANY_WORK;
 
     constructor(
         private readonly adventurer: Adventurer,
