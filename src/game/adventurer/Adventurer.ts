@@ -6,6 +6,7 @@ import type {ItemID} from "../../modules/items/id.ts";
 import marketService from "../../modules/market/market.service.ts";
 import {Action, WaitAction} from "../city/buildings/common/Action.ts";
 import questService from "../../modules/quests/quest.service.ts";
+import {chooseQuest} from "../../modules/quests/choice.ts";
 import {planObjective} from "../../modules/quests/objectives.ts";
 import type {ClaimantID, Quest, QuestClaimant, QuestID, Wallet} from "../../modules/quests/common.ts";
 import {levelFor} from "../../modules/progression/experience.ts";
@@ -54,11 +55,11 @@ type AdventurerEquipment = Map<AdventurerEquipmentSlot, EquippableItem>;
  * A named, persistent individual who belongs to no building and chooses their
  * own work — the subject the game is named for.
  *
- * The loop is small and complete: look at the board, claim the first open quest,
- * do what its objective asks, get paid, look again. Every action they finish on the
- * way teaches them something. Everything specific to *what* a quest asks lives in
- * the objective resolvers; this class knows travelling, foraging and delivering as
- * verbs and no objective kind by name.
+ * The loop is small and complete: look at the board, claim the open quest that
+ * suits their traits, do what its objective asks, get paid, look again. Every
+ * action they finish on the way teaches them something. Everything specific to
+ * *what* a quest asks lives in the objective resolvers; this class knows
+ * travelling, foraging and delivering as verbs and no objective kind by name.
  *
  * They are not the property of the Adventurers' Guild, and not owned by the city:
  * the roster is ticked as a sibling to the city, not from inside it.
@@ -168,12 +169,13 @@ export class Adventurer {
         }
     }
 
-    /** What a resolver is allowed to see of them: what they carry, and where. */
+    /** What a resolver is allowed to see of them: what they carry, where, and their levels. */
     public get claimant(): QuestClaimant {
         return {
             id: this.gid,
             inventory: this.inventory,
             location: this.location,
+            level: (stat) => this.level(stat),
         };
     }
 
@@ -226,17 +228,11 @@ export class Adventurer {
     }
 
     /**
-     * The **first open quest in post order**.
-     *
-     * Deliberately provisional, and deliberately not "the best-paying one".
-     * Deterministic keeps console runs assertable, and obviously-arbitrary keeps
-     * anyone from mistaking it for a design decision. It is replaced by rank- and
-     * skill-matched claiming when missions aimed at experienced adventurers
-     * arrive; a "highest reward" rule would be a preference model that quietly
-     * survived into that cycle and fought with it.
+     * Their traits decide, and nothing in it is random. Rank and skill do not limit what
+     * they claim yet. That comes with quests meant for experienced adventurers.
      */
     private claimNextQuest(): Quest | null {
-        const next = questService.getOpen()[0];
+        const next = chooseQuest(questService.getAll(), this.claimant, this.traits);
         if (!next) return null;
 
         const quest = questService.claim(next.id, this.gid);

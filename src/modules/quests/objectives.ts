@@ -1,7 +1,8 @@
 import type { ItemID } from "../items/id.ts";
 import type { GoodLedger } from "../inventory/common.ts";
 import { ItemRegistry } from "../items/registry.ts";
-import { buildingLocation, findChance } from "../world/location.ts";
+import { forageFindChance } from "../world/forage.ts";
+import { buildingLocation, findChance, travelCost } from "../world/location.ts";
 import {
     QuestStatus,
     type GatherObjective,
@@ -21,10 +22,10 @@ import {
  * one entry in `OBJECTIVE_RESOLVERS`: the board, the claim flow and the
  * adventurer's loop never change.
  *
- * Two halves: *fulfilment* (is it done? could it ever be? does it concern this
- * item?) and *planning* (what should the claimant do next?). Both are pure
- * functions over data — nothing here reaches into the engine, and nothing here
- * mutates.
+ * Three parts: *fulfilment* (is it done? could it ever be? does it concern this
+ * item?), *planning* (what should the claimant do next?) and *choosing* (how hard
+ * is it, and how long does it take?). All are pure functions over data — nothing
+ * here reaches into the engine, and nothing here mutates.
  */
 export interface ObjectiveResolver<O extends Objective = Objective> {
     /** One-line board summary, e.g. "Gather 10 × Bloodroot". */
@@ -63,7 +64,19 @@ export interface ObjectiveResolver<O extends Objective = Objective> {
      * wrong by its second entry.
      */
     plan(objective: O, quest: Quest, claimant: QuestClaimant): ObjectiveStep;
+
+    /** How hard it is for this claimant, from 0 to 1. */
+    difficulty(objective: O, claimant: QuestClaimant): number;
+
+    /**
+     * About how many ticks it takes this claimant, with the way there and back. Only an
+     * estimate, because luck decides how long a search takes.
+     */
+    duration(objective: O, quest: Quest, claimant: QuestClaimant): number;
 }
+
+/** Handing the goods over takes a tick, as in `DeliverAction`. */
+const HANDOVER_TICKS = 1;
 
 const gatherResolver: ObjectiveResolver<GatherObjective> = {
     summarize: (objective) =>
@@ -97,6 +110,15 @@ const gatherResolver: ObjectiveResolver<GatherObjective> = {
             ? { step: 'deliver' }
             : { step: 'travel', to: handover };
     },
+
+    difficulty: (objective, claimant) =>
+        1 - forageFindChance(objective.location, objective.item, claimant),
+
+    duration: (objective, quest, claimant) =>
+        travelCost(claimant.location, objective.location) +
+        objective.quantity / forageFindChance(objective.location, objective.item, claimant) +
+        travelCost(objective.location, buildingLocation(quest.poster)) +
+        HANDOVER_TICKS,
 };
 
 /**
@@ -131,6 +153,14 @@ export function objectiveConcerns(objective: Objective, item: ItemID): boolean {
 
 export function objectiveDelivery(objective: Objective): GoodLedger {
     return resolverFor(objective).delivery(objective);
+}
+
+export function objectiveDifficulty(objective: Objective, claimant: QuestClaimant): number {
+    return resolverFor(objective).difficulty(objective, claimant);
+}
+
+export function objectiveDuration(quest: Quest, claimant: QuestClaimant): number {
+    return resolverFor(quest.objective).duration(quest.objective, quest, claimant);
 }
 
 /**

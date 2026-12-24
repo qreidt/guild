@@ -49,7 +49,7 @@ Every task is done only when all of these hold:
     after 3b. The tests cover the pairs.
   - Commit: `feat(adventurers): give adventurers personality traits`
 
-- [ ] **5. Traits choose the quest.**
+- [x] **5. Traits choose the quest.**
   - Each kind of quest says how hard and how long it is. Five traits score the open quests.
   - Done when: after `traits Proud` and `tick 1488`, `quests` lists 17 fulfilled Sulfur
     quests. The tests cover the quest each trait picks and the waiting rule.

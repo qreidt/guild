@@ -412,6 +412,7 @@ const commands: Record<string, Command> = {
                     id: claimantId,
                     inventory: new InventoryAccountService(claimantId),
                     location: Location.Town,
+                    level: () => 0,
                 },
                 debugPurse(claimantId),
             );

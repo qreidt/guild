@@ -1,5 +1,6 @@
 import type { ItemID } from "../items/id.ts";
 import type { InventoryAccountService } from "../inventory/inventory.service.ts";
+import type { Stat } from "../progression/stats.ts";
 import type { BuildingID } from "../../game/city/buildings/common/Building.ts";
 import type { Location } from "../world/location.ts";
 
@@ -74,15 +75,18 @@ export interface Quest {
 
 /**
  * Whatever a resolver may inspect about the claimant. Kept deliberately narrow —
- * what they carry, and where they are. That is everything a gather objective
- * needs to decide both "is this done?" and "what next?", and narrow enough that
- * an `Adventurer` is not the only thing that can ever satisfy the shape.
+ * what they carry, where they are and how skilled they are. That is everything a
+ * gather objective needs to decide "is this done?", "what next?" and "how hard is
+ * it?", and narrow enough that an `Adventurer` is not the only thing that can ever
+ * satisfy the shape.
  */
 export interface QuestClaimant {
     id: ClaimantID;
     inventory: InventoryAccountService;
     /** Where they are standing right now. */
     location: Location;
+    /** Their level in a skill or an attribute. */
+    level(stat: Stat): number;
 }
 
 /**
