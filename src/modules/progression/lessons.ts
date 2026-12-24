@@ -13,4 +13,5 @@ export const ANY_WORK: Lesson = {
 export const FORAGING: Lesson = {
     ...ANY_WORK,
     [Proficiency.Herbalism]: 10,
+    [Attribute.Perception]: 2,
 };

@@ -37,7 +37,7 @@ Every task is done only when all of these hold:
   - Done when: after `tick 1488`, Wisdom is 5 and Herbalism is still 14.
   - Commit: `feat(adventurers): grow Wisdom with any finished work`
 
-- [ ] **3b. Perception grows.**
+- [x] **3b. Perception grows.**
   - Foraging teaches it.
   - Done when: after `tick 1488`, Perception is 6 and Wisdom is still 5.
   - Commit: `feat(adventurers): grow Perception with foraging`
