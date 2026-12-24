@@ -21,7 +21,7 @@ Every task is done only when all of these hold:
   - Done when: after `tick 1488`, `quests` lists 48 fulfilled quests instead of 23.
   - Commit: `feat(market): export the stock when gold runs low`
 
-- [ ] **2. Herbalism grows.**
+- [x] **2. Herbalism grows.**
   - Add `modules/progression/` with the names, the level math and the amounts.
   - One map of experience replaces the 25 stat fields. A finished action adds to it, by the
     ticks it took.

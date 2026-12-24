@@ -7,6 +7,8 @@ const props = defineProps<{
   label: string;
   /** From 0 to 1. */
   progress: number;
+  /** Only the bar, without the percentage beside it. */
+  bare?: boolean;
 }>();
 
 const percent = computed(() => Math.round(props.progress * 100));
@@ -27,6 +29,6 @@ const percent = computed(() => Math.round(props.progress * 100));
         :style="{ width: `${percent}%` }"
       />
     </div>
-    <span class="w-10.5 text-right text-sm font-bold text-ink-soft tabular-nums">{{ percent }}%</span>
+    <span v-if="!bare" class="w-10.5 text-right text-sm font-bold text-ink-soft tabular-nums">{{ percent }}%</span>
   </div>
 </template>

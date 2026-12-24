@@ -19,6 +19,7 @@ import questService from './modules/quests/quest.service.ts';
 import { QuestStatus, type Wallet } from './modules/quests/common.ts';
 import { InventoryAccountService } from './modules/inventory/inventory.service.ts';
 import { mapQuestBoard, mapRoster } from './modules/environment-view/environment-view.ts';
+import type { StatView } from './modules/environment-view/types.ts';
 import adventurerService from './modules/adventurers/adventurer.service.ts';
 import { BuildingID } from './game/city/buildings/common/Building.ts';
 import { ItemID } from './modules/items/id.ts';
@@ -77,6 +78,14 @@ function formatStacks(stacks: Map<ItemID, number>, indent: string): string[] {
         rows.push(`${indent}${String(itemId).padEnd(20)} ${qty}`);
     }
     return rows;
+}
+
+/** e.g. "Herbalism 14 (38%)", where 38% is how far along the next level is. */
+function formatStats(stats: readonly StatView[]): string {
+    if (stats.length === 0) return '(none yet)';
+    return stats
+        .map((s) => `${s.name} ${s.level} (${Math.round(s.progress * 100)}%)`)
+        .join(', ');
 }
 
 const commands: Record<string, Command> = {
@@ -301,7 +310,7 @@ const commands: Record<string, Command> = {
     },
 
     adventurers: {
-        help: 'list the roster — class, location, current action, progress, quest, carried goods',
+        help: 'list the roster — class, location, current action, progress, quest, levels, carried goods',
         // Prints the AdventurerView DTO the roster screen renders, for the same
         // reason `quests` prints QuestRow: it collapses the view mapper into
         // this seam, so a DTO bug fails here in the terminal instead of hiding
@@ -323,6 +332,7 @@ const commands: Record<string, Command> = {
                     `${String(row.funds).padStart(5)}g  ` +
                     (row.quest ? `on ${row.quest.objective} (${row.quest.id})` : 'no quest')
                 );
+                print(`    skills: ${formatStats(row.skills)}`);
                 const carrying = row.carrying.length === 0
                     ? '(nothing)'
                     : row.carrying.map((c) => `${c.name}x${c.count}`).join(', ');

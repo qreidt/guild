@@ -6,6 +6,7 @@ import { BuildingID } from "../../game/city/buildings/common/Building.ts";
 import type { City } from "../../game/city/City.ts";
 import type { Adventurer } from "../../game/adventurer/Adventurer.ts";
 import { ItemID } from "../items/id.ts";
+import { Proficiency } from "../progression/stats.ts";
 import { QuestStatus, type Quest } from "../quests/common.ts";
 import { Location } from "../world/location.ts";
 
@@ -123,6 +124,28 @@ test("trades come newest first, and name the building that traded", () => {
     ]);
 });
 
+/** As much of an adventurer as the roster reads. */
+function wren(more: Partial<Adventurer> = {}): Adventurer {
+    return {
+        gid: 'adventurer:1',
+        claimed_quest_id: null,
+        active_action: null,
+        experience: new Map(),
+        inventory: { getCountByGoodId: () => new Map() },
+        ...more,
+    } as unknown as Adventurer;
+}
+
+test("the roster shows a skill once it has earned something", () => {
+    assert.deepEqual(mapRoster([wren()], [], city)[0].skills, []);
+
+    // Level 1 starts at 50 and level 2 at 200, so 125 is halfway.
+    const practised = wren({ experience: new Map([[Proficiency.Herbalism, 125]]) });
+    assert.deepEqual(mapRoster([practised], [], city)[0].skills, [
+        { name: 'Herbalism', level: 1, progress: 0.5 },
+    ]);
+});
+
 test("the roster shows what the claimed quest asks, pays and who posted it", () => {
     const quest: Quest = {
         id: 'quest:1',
@@ -132,14 +155,8 @@ test("the roster shows what the claimed quest asks, pays and who posted it", () 
         reward: 24,
         status: QuestStatus.Claimed,
     };
-    const wren = {
-        gid: 'adventurer:1',
-        claimed_quest_id: quest.id,
-        active_action: null,
-        inventory: { getCountByGoodId: () => new Map() },
-    } as unknown as Adventurer;
 
-    assert.deepEqual(mapRoster([wren], [quest], city)[0].quest, {
+    assert.deepEqual(mapRoster([wren({ claimed_quest_id: quest.id })], [quest], city)[0].quest, {
         id: 'quest:1',
         objective: 'Gather 8 × Pine Resin',
         item: ItemID.PineResin,

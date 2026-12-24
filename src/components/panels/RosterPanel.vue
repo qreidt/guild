@@ -6,6 +6,7 @@ import EmptyNote from "./EmptyNote.vue";
 import ItemTiles from "./ItemTiles.vue";
 import ProgressBar from "./ProgressBar.vue";
 import QuestCard from "./QuestCard.vue";
+import StatMeter from "./StatMeter.vue";
 
 /** Every adventurer and what they do right now. Read-only: they choose their own work. */
 const adventurers = useAdventurerRoster();
@@ -38,6 +39,11 @@ const adventurers = useAdventurerRoster();
         <span v-if="adventurer.next" class="text-sm text-ink-soft">Next: {{ adventurer.next }}</span>
       </div>
       <ProgressBar :label="adventurer.name" :progress="adventurer.progress" />
+    </div>
+
+    <div v-if="adventurer.skills.length > 0" class="flex flex-col gap-1.5">
+      <h3 class="text-sm font-extrabold text-ink-soft">Skills</h3>
+      <StatMeter v-for="skill in adventurer.skills" :key="skill.name" :stat="skill" />
     </div>
 
     <div class="flex flex-col gap-1.5">
