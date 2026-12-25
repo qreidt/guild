@@ -14,7 +14,7 @@ Every task is done only when all of these hold:
 
 ---
 
-- [ ] **1. Black behind the city.**
+- [x] **1. Black behind the city.**
   - `bg-grass` becomes `bg-black` in `src/Layout.vue`. Remove `--color-grass` from
     `src/style.css`.
   - Done when: no green shows while the city loads, or when it cannot load.
