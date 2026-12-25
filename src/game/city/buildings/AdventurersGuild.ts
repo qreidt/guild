@@ -10,8 +10,9 @@ const GUILD_INITIAL_MONEY = 100;
  *
  * It owns neither. The board lives in `questService` (ADR 0002) and this is a
  * thin shell over it — exactly the relationship `Market` has with
- * `marketService`. The guild is where the two meet, nothing more, which is why
- * it holds no state of its own.
+ * `marketService`. The guild is where the two meet, and all it holds is its
+ * gold. That grows by a cut of every reward, which `questService` puts there
+ * when a quest is fulfilled.
  *
  * Named `AdventurersGuild`, not `Guild` or `GuildHall`: the project itself is
  * called Guild, and the shorter names are permanently ambiguous in prose,

@@ -17,6 +17,7 @@ import inventoryRepository from './modules/inventory/inventory.repository.ts';
 import marketService from './modules/market/market.service.ts';
 import questService from './modules/quests/quest.service.ts';
 import { QuestStatus, type Wallet } from './modules/quests/common.ts';
+import { guildCut } from './modules/quests/cut.ts';
 import { InventoryAccountService } from './modules/inventory/inventory.service.ts';
 import { mapQuestBoard, mapRoster } from './modules/environment-view/environment-view.ts';
 import type { StatView } from './modules/environment-view/types.ts';
@@ -417,7 +418,8 @@ const commands: Record<string, Command> = {
                 debugPurse(claimantId),
             );
             print(
-                `${claimantId} fulfilled ${quest.id} for ${quest.reward}g ` +
+                `${claimantId} fulfilled ${quest.id} for ${quest.reward}g, ` +
+                `and the guild kept ${guildCut(quest.reward)}g of it ` +
                 `(purse: ${debugPurses.get(claimantId)}g)`
             );
         },

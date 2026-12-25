@@ -7,6 +7,7 @@ import {AdventurersGuild} from "./buildings/AdventurersGuild.ts";
 import {Market} from "./buildings/Market.ts";
 import {InventoryAccountService} from "../../modules/inventory/inventory.service.ts";
 import marketService from "../../modules/market/market.service.ts";
+import questService from "../../modules/quests/quest.service.ts";
 
 export class City {
     public citizens_count: number;
@@ -23,17 +24,19 @@ export class City {
         this.money = money;
 
         this.market = new Market();
+        const guild = new AdventurersGuild();
 
         this.buildings = new Map<BuildingID, BaseBuilding>([
             [BuildingID.LumberMill, new LumberMill()],
             [BuildingID.IronMine, new IronMine()],
             [BuildingID.BlackSmith, new BlackSmith()],
             [BuildingID.Apothecary, new Apothecary()],
-            [BuildingID.AdventurersGuild, new AdventurersGuild()],
+            [BuildingID.AdventurersGuild, guild],
             [BuildingID.Market, this.market],
         ]);
 
         marketService.init(this.market);
+        questService.init(guild);
     }
 
     handleTick(): void {

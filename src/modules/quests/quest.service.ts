@@ -1,7 +1,9 @@
 import { reactive } from 'vue';
 import type { ItemID } from '../items/id.ts';
 import type { BuildingID } from '../../game/city/buildings/common/Building.ts';
+import type { AdventurersGuild } from '../../game/city/buildings/AdventurersGuild.ts';
 import transactionService from '../inventory/transaction.service.ts';
+import { guildCut } from './cut.ts';
 import {
     isObjectiveFulfilled,
     isObjectiveObtainable,
@@ -34,6 +36,16 @@ let global_id = 1;
  */
 class QuestService {
     private readonly quests: Quest[] = [];
+
+    private guild: AdventurersGuild | null = null;
+
+    /**
+     * Tell the board which guild keeps the cut. Without one, as when the board runs
+     * without a `City`, nobody takes a cut and the claimant gets the whole reward.
+     */
+    public init(guild: AdventurersGuild): void {
+        this.guild = guild;
+    }
 
     /**
      * Put a funded quest on the board. The reward is debited from `wallet`
@@ -105,6 +117,9 @@ class QuestService {
      * move the goods from the claimant to the poster, pay the escrowed reward
      * out, and close the quest. Terminal — a fulfilled quest never moves again.
      *
+     * The guild keeps its cut of the reward and the claimant gets the rest. Both
+     * parts are paid here, so together they are always what the poster gave up.
+     *
      * The goods move **here**, not alongside a call to here. Settling used to be
      * money only, which let a claimant settle repeatedly against one held stack:
      * a poster paid out forever and never restocked. Delivery and payment are
@@ -137,9 +152,16 @@ class QuestService {
         this.deliver(claimant, quest);
 
         quest.status = QuestStatus.Fulfilled;
-        wallet.add(quest.reward);
 
-        console.debug(`[QuestService] ${claimant.id} fulfilled ${quest.id} for ${quest.reward}g`);
+        let pay = quest.reward;
+        if (this.guild) {
+            const cut = guildCut(quest.reward);
+            this.guild.money += cut;
+            pay -= cut;
+        }
+        wallet.add(pay);
+
+        console.debug(`[QuestService] ${claimant.id} fulfilled ${quest.id} and got ${pay}g of its ${quest.reward}g`);
 
         return quest;
     }
