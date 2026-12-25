@@ -42,9 +42,6 @@ export class DeliverAction extends Action {
             this.adventurer.wallet,
         );
 
-        console.debug(
-            `[${this.adventurer.name}] delivered ${quest.id} to ${quest.poster} ` +
-            `and was paid ${quest.reward}g.`
-        );
+        console.debug(`[${this.adventurer.name}] delivered ${quest.id} to ${quest.poster}.`);
     }
 }

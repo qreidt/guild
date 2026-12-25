@@ -177,4 +177,5 @@ The active economy uses an in-memory account system.
 - Sales currently increase `building.money`, while the visible header shows `city.money`. The visible treasury therefore does not yet reflect production output.
 - Some actions do not fully configure `input_origin` and `output_destination`, so transaction behavior is not yet a reliable source of truth for all recipes.
 - The Blacksmith's gold only grows, by about 440g a month. Nothing in the city takes it yet.
+- The Adventurers' Guild's gold only grows too, by about 119g a month from its cut of the rewards. It has nothing to spend it on yet.
 - Transactions of single equipment pieces, the `instances`, are explicitly marked as not implemented.

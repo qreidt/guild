@@ -21,3 +21,16 @@ that loss.
   building needs a revenue line.
 - Because there is no `Abandoned` or `Failed` state, escrowed money never needs
   returning. Adding either state later means also deciding who gets the deposit.
+
+---
+
+## Amended by the guild-cut cycle, 2026-12-25
+
+The adventurer no longer gets the whole reward. The Adventurers' Guild keeps a cut of it,
+and fulfilment pays both in the same call. Together the two are always what the poster paid.
+
+The cut comes out of the reward and not on top of it, so posting a quest costs a building
+the same as before.
+
+The cut is 10%, rounded up to whole gold. The percentage is `GUILD_CUT_PERCENT` in
+`src/modules/quests/cut.ts`, and it may still change after some playing.

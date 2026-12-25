@@ -161,3 +161,10 @@ existed. To track a future cycle with the server, author that cycle under
   **Status: implemented** on 2026-12-24, branch `feat/blacksmith-sells-surplus`. All 6 tasks
   complete. The as-built deltas are in [plan.md](./blacksmith-sells-surplus/plan.md), and the
   decision to trade equipment is ADR 0009.
+- No Linear issue yet, folder [guild-cut/](./guild-cut/).
+  The guild keeps a cut. The adventurer got the whole reward of every quest, so the
+  Adventurers' Guild earned nothing. Now it keeps 10% of each reward when a quest is
+  fulfilled, rounded up to whole gold, and the adventurer gets the rest.
+  **Status: implemented** on 2026-12-25, branch `feat/guild-cut`. All 3 tasks complete. The
+  decisions are in [plan.md](./guild-cut/plan.md), and the change to the payment is in ADR
+  0003.
