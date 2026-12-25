@@ -57,6 +57,7 @@ export class BlackSmith extends BaseBuilding {
             [ItemID.IronBoots]:    {desired_amount:  8, action: MakeIronBootsAction},
             [ItemID.IronGauntlet]: {desired_amount:  8, action: MakeIronGauntletAction},
             [ItemID.IronSpear]:    {desired_amount:  4, action: MakeIronSpearAction},
+            [ItemID.IronDagger]:   {desired_amount:  8, action: MakeIronDaggerAction},
         };
 
         // any item with count below a minimum amount
@@ -218,3 +219,16 @@ class MakeIronSpearAction extends Action {
     output_destination = BuildingID.BlackSmith;
     output = new Map([[ItemID.IronSpear, 1]])
 }
+
+class MakeIronDaggerAction extends Action {
+    static name = 'MakeIronDagger';
+    static building_id = BuildingID.BlackSmith;
+    total_ticks = 8; // 4 hours
+
+    input_origin = BuildingID.BlackSmith;
+    input = new Map([[ItemID.IronIngot, 1]]);
+
+    output_destination = BuildingID.BlackSmith;
+    output = new Map([[ItemID.IronDagger, 1]])
+}
+

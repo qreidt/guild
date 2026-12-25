@@ -151,6 +151,19 @@ function sword(k: BuildingKit): void {
     k.pop(2);
 }
 
+/** Shorter and broader than the sword, with a longer grip. */
+function dagger(k: BuildingKit): void {
+    k.push(0, 0, 0, 0, FRONT).push(0, 0, 0, 0, 0, -0.7);
+    k.box(0.27, 0.36, 0.08, 0, 0.44, 0, STEEL, { taper: 0.9, bevel: 0.03, ao: 0.1 });
+    k.box(0.243, 0.38, 0.08, 0, 0.79, 0, STEEL, { taper: 0.1, bevel: 0.01, ao: 0 });
+    k.box(0.05, 0.32, 0.1, 0, 0.44, 0, STEEL_DARK, { bevel: 0.01, ao: 0 });
+    k.box(0.52, 0.11, 0.17, 0, 0.35, 0, BRASS, { bevel: 0.04 });
+    k.cylinder(0.085, 0.08, 0.35, 0, 0.02, 0, PALETTE.timberDark, { sides: 8 });
+    for (const y of [0.08, 0.18, 0.28]) k.cylinder(0.095, 0.095, 0.04, 0, y, 0, WOOD.board, { sides: 8 });
+    k.blob(0.12, 0, -0.02, 0, BRASS, { smooth: true });
+    k.pop(2);
+}
+
 function spear(k: BuildingKit): void {
     k.push(0, 0, 0, 0, FRONT).push(0, 0, 0, 0, 0, -0.7);
     k.cylinder(0.06, 0.055, 1.35, 0, 0, 0, WOOD.board, { sides: 8 });
@@ -322,6 +335,7 @@ const DRAWINGS: Partial<Record<ItemID, Draw>> = {
 
     [ItemID.IronSword]: sword,
     [ItemID.IronSpear]: spear,
+    [ItemID.IronDagger]: dagger,
     [ItemID.IronShield]: shield,
     [ItemID.IronHelmet]: helmet,
     [ItemID.IronPlate]: plate,

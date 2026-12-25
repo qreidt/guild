@@ -24,7 +24,7 @@ Every task is done only when all of these hold:
     three months still have 53, 52 and 54 fulfilled quests.
   - Commit: `feat(market): export equipment and keep ore for the city`
 
-- [ ] **3. Iron Daggers.**
+- [x] **3. Iron Daggers.**
   - `MakeIronDaggerAction`, a row with 8, the shape and the picture.
   - Done when: after `tick 1488` the Blacksmith holds 8 daggers and 20 ingots, and its panel
     shows a dagger instead of a sack.
