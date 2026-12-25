@@ -1,13 +1,13 @@
 import {BaseBuilding, BuildingID} from "./common/Building.ts";
 import {Worker} from "./common/Worker.ts";
-import {Action, WaitAction} from "./common/Action.ts";
+import {Action, TransportAction, WaitAction} from "./common/Action.ts";
 import {InventoryAccountService} from "../../../modules/inventory/inventory.service.ts";
 import {ItemID} from "../../../modules/items/id.ts";
 import inventoryRepository from "../../../modules/inventory/inventory.repository.ts";
 import {BuyFromMarketAction} from "./actions/BuyFromMarketAction.ts";
 import marketService from "../../../modules/market/market.service.ts";
 import type {GoodLedger} from "../../../modules/inventory/common.ts";
-import {nextToMake, type ProductLine} from "../../../modules/production/rounds.ts";
+import {nextToMake, surplusOf, type ProductLine} from "../../../modules/production/rounds.ts";
 
 export class BlackSmith extends BaseBuilding {
     level = 1;
@@ -34,40 +34,68 @@ export class BlackSmith extends BaseBuilding {
         ];
     }
 
+    /**
+     * Buy ore, sell a finished round, or make the next product, in that order.
+     *
+     * Only one smith buys and only one sells at a time. `TransportAction` leaves the
+     * goods on the shelf until it finishes, so two sellers would take the same goods.
+     * The second sale would throw, and nothing between here and the tick loop catches
+     * it. `handleTick` starts one smith before it asks for the next, so the second one
+     * sees what the first is doing.
+     */
     protected chooseNextAction(): Action {
-        const ironOreCount = this.inventory.getCount(ItemID.IronOre);
-        const ORE_BUY_THRESHOLD = 80;
-        const ORE_BUY_BATCH = 80;
-        const orePrice = marketService.getPrice(ItemID.IronOre);
-        if (ironOreCount < ORE_BUY_THRESHOLD && this.money >= orePrice * ORE_BUY_BATCH) {
-            return new BuyFromMarketAction(this, new Map([[ItemID.IronOre, ORE_BUY_BATCH]]), 14);
+        const busy = this.actionsUnderway();
+        const ore = this.inventory.getCount(ItemID.IronOre);
+        const canPayForOre = this.money >= marketService.getPrice(ItemID.IronOre) * ORE_BATCH;
+
+        if (
+            ore < ORE_BATCH
+            && canPayForOre
+            && (marketService.getStock().get(ItemID.IronOre) ?? 0) >= ORE_BATCH
+            && !busy.some((action) => action instanceof BuyFromMarketAction)
+        ) {
+            return new BuyFromMarketAction(this, new Map([[ItemID.IronOre, ORE_BATCH]]), 14);
         }
 
-        const next = nextToMake(PRODUCTION_LIST, this.countWithUnderway());
-        if (next) {
-            const action = new next.action();
-            if (this.inventory.validateLedger(action.input!)) return action;
+        const sale = busy.find((action) => action instanceof SellSurplusAction);
+        const shelf = this.inventory.getCountByGoodId();
+        // Already sold, only not gone yet. The next round starts without them.
+        sale?.input?.forEach((amount, item) => addTo(shelf, item, -amount));
+
+        const surplus = surplusOf(PRODUCTION_LIST, shelf);
+        const roundIsFinished = surplus.size === PRODUCTION_LIST.length;
+        if (roundIsFinished && !sale) return new SellSurplusAction(surplus);
+
+        const counted = new Map(shelf);
+        for (const { output } of busy) {
+            output?.forEach((amount, item) => addTo(counted, item, amount));
         }
 
-        if (this.inventory.getCount(ItemID.IronOre) >= 2) return new MakeIngotAction();
+        const action = new (nextToMake(PRODUCTION_LIST, counted).action)();
+        if (this.inventory.validateLedger(action.input!)) return action;
+        if (ore >= 2) return new MakeIngotAction();
+
+        // Out of iron in the middle of a round. Selling now starts the next round from
+        // the top of the list, and the products at its end would hardly ever get made.
+        // So it only happens when the gold is needed for ore.
+        if (surplus.size > 0 && !canPayForOre && !sale) return new SellSurplusAction(surplus);
 
         return new WaitAction();
     }
 
-    /** The shelf, plus what the smiths are making right now. */
-    private countWithUnderway(): GoodLedger {
-        const counted = this.inventory.getCountByGoodId();
-
-        for (const { active_action } of this.workers) {
-            if (!active_action || active_action.isDone()) continue;
-
-            active_action.output?.forEach((amount, item) => {
-                counted.set(item, (counted.get(item) ?? 0) + amount);
-            });
-        }
-
-        return counted;
+    /** What the smiths are doing right now. */
+    private actionsUnderway(): Action[] {
+        return this.workers
+            .map((worker) => worker.active_action)
+            .filter((action): action is Action => action !== null && !action.isDone());
     }
+}
+
+/** The Blacksmith buys this much ore at a time, once it has less than that left. */
+const ORE_BATCH = 80;
+
+function addTo(ledger: GoodLedger, item: ItemID, amount: number): void {
+    ledger.set(item, (ledger.get(item) ?? 0) + amount);
 }
 
 class MakeIngotAction extends Action {
@@ -216,11 +244,34 @@ class MakeIronDaggerAction extends Action {
     output = new Map([[ItemID.IronDagger, 1]])
 }
 
+/** One trip to the Market with everything above the baselines. */
+class SellSurplusAction extends TransportAction {
+    static name = 'SellSurplus';
+    static building_id = BuildingID.BlackSmith;
+
+    total_ticks = 4; // 2 hours, the Market is inside the walls
+
+    input_origin = BuildingID.BlackSmith;
+
+    constructor(surplus: GoodLedger) {
+        super();
+        this.input = surplus;
+    }
+
+    protected finished() {
+        super.finished();
+        console.debug(`Blacksmith sold its surplus for ${this.value} g.`);
+    }
+}
+
 interface ProductionRow extends ProductLine {
     action: new () => Action;
 }
 
-/** Everything the Blacksmith makes. When two products tie, the earlier row goes first. */
+/**
+ * Everything the Blacksmith makes. It keeps `baseline` of each and sells the rest. When
+ * two products tie, the earlier row goes first.
+ */
 const PRODUCTION_LIST: readonly ProductionRow[] = [
     { product: ItemID.IronSword, baseline: 12, action: MakeIronSwordAction },
     { product: ItemID.IronShield, baseline: 8, action: MakeIronShieldAction },

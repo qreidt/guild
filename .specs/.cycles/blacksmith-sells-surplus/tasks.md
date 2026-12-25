@@ -37,7 +37,7 @@ Every task is done only when all of these hold:
     that is still below its own.
   - Commit: `feat(blacksmith): make what is lowest in stock first`
 
-- [ ] **5. Rounds, sales and ore.**
+- [x] **5. Rounds, sales and ore.**
   - One of each above the baseline, then a sale. One seller and one ore buyer at a time.
   - Done when: `tick 4464` matches the table in the plan, and no baseline is ever sold.
   - Commit: `feat(blacksmith): sell the surplus and buy ore with it`
