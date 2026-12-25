@@ -180,7 +180,7 @@ const BUILDING_PLOTS: Partial<Record<BuildingID, BuildingPlot>> = {
     // market square and the west-band housing — where work is offered belongs
     // beside where goods are traded. Sits on the southern band (i = 3..4) that
     // stays clear of houses and trees, so nothing had to move to make room.
-    [BuildingID.AdventurersGuild]: { anchor: [3, 4], offset: [0, 0], scale: 1.0, tone: "#c2a15a", yard: { x: 0, z: 0, w: 6.2, d: 6.2 } },
+    [BuildingID.AdventurersGuild]: { anchor: [-6, -2], offset: [0, 0], scale: 1.0, tone: "#c2a15a", yard: { x: 0, z: 0, w: 6.2, d: 6.2 } },
 };
 
 // ---------------------------------------------------------------------------
