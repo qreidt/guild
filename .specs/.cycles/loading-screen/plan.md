@@ -1,7 +1,9 @@
 # Plan: a loading screen until the city is drawn
 
 > Implements [`request.md`](./request.md). Tasks are in [`tasks.md`](./tasks.md).
-> **Status: approved.** The user approved the plan on 2026-12-25.
+> **Status: implemented** on 2026-12-25, on branch `t3/fix-initial-loading-screen`. The user
+> approved the plan and decided D1 and D2 the same day. What came on top is in
+> [As-built deltas](#as-built-deltas).
 
 ![The loading screen](./mock-ups/loading.jpg)
 
@@ -71,3 +73,25 @@ opened. The `Tab` key reached no hidden button, and nothing blinked under reduce
 
 The wait itself. The city takes as long as it does today. Making it shorter means changing how
 the city file loads and builds its shapes, which is a cycle of its own.
+
+## As-built deltas
+
+The decisions are built as written. The finished build, next to the one from before this
+cycle and measured the same way:
+
+| Visit | First thing on the page | City drawn |
+|---|---|---|
+| Full speed, first visit | 0.3 s before, 0.1 s now | 1.8 s, no change |
+| Fast 4G, computer 4 times slower | 0.8 s before, 0.5 s now | 5.2 s, no change |
+| Slow 4G | 1.9 s before, 1.3 s now | 6.6 s, no change |
+
+- **The fade starts unevenly.** It stands almost still for its first 0.1 s, because the
+  graphics card is still busy with the city's first frame. Then it runs smoothly. To hide
+  that, the loading screen would have to stay longer.
+- **An error after the first frame goes on as before.** `CityStage` only catches errors until
+  the city is drawn, so a bug during play does not replace the city with the message.
+- **If the game's own script cannot load, the loading screen stays.** The page used to stay
+  blank then. To tell the player, `index.html` would need a script of its own.
+- **In a background tab the loading screen waits**, because the browser draws no frames there.
+  At full speed it leaves about 2 s after the player switches to the tab.
+- **All checks ran in Chrome only.**

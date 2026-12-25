@@ -1,6 +1,6 @@
 # Guild canonical spec
 
-Snapshot date: 2026-12-24. First snapshot: 2026-04-06.
+Snapshot date: 2026-12-25. First snapshot: 2026-04-06.
 
 This directory is the canonical product and architecture spec for the current `guild` repository state. It describes what the prototype is trying to be, what is already implemented, what is only partially implemented, and which parts are still planned.
 
@@ -17,7 +17,7 @@ This directory is the canonical product and architecture spec for the current `g
 - Headless harness: `npm run console` drives the same simulation from a terminal
 - Implemented but not player-facing yet: equipment stats and slots, transaction-based inventory plumbing
 - Not implemented yet: persistence, recruitment, combat, expeditions, dungeon exploration, save/load
-- Build status: `npm run build` passes as of 2026-12-24. The lazy 3D chunk is 918 kB minified and trips Vite's chunk-size warning
+- Build status: `npm run build` passes as of 2026-12-25. The lazy 3D chunk is 918 kB minified and trips Vite's chunk-size warning
 
 ## Document map
 
@@ -49,6 +49,7 @@ This directory is the canonical product and architecture spec for the current `g
 ## Current implementation summary
 
 - The app is one page: a top bar, a sidebar beside the 3D city, and a footer.
+- A loading screen covers the page until the city is drawn. If the city cannot load, the main area says so and the rest of the page keeps working.
 - The top bar shows the city's money and citizen count. Clicking `City` closes the open panel.
 - The sidebar lists the six buildings under "Buildings" and the adventurers under "People", each with a picture.
 - The 3D city is an authored grid map with walls, roads, houses and one model per building. A click on a building or its sign opens its panel, and the camera flies there.

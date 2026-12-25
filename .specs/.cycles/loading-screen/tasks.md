@@ -35,7 +35,7 @@ Every task is done only when all of these hold:
     reduced motion, and the city is drawn as early as in the plan's table.
   - Commit: `feat(ui): loading screen until the city is drawn`
 
-- [ ] **4. Docs.**
+- [x] **4. Docs.**
   - `CLAUDE.md`, `.specs/architecture.md`, the cycle index, and
     `.specs/features/interface-controls/README.md`, which still says "over plain green".
     As-built deltas in `plan.md`.

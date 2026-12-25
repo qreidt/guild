@@ -162,7 +162,9 @@ existed. To track a future cycle with the server, author that cycle under
   `c06be37`. All 6 tasks complete. The as-built deltas are in
   [plan.md](./blacksmith-sells-surplus/plan.md), and the decision to trade equipment is ADR 0009.
 - No Linear issue yet, folder [loading-screen/](./loading-screen/).
-  A loading screen until the city is drawn. The main area is plain green until the 3D city
-  shows, which takes 1.8 s at full speed and 5 s or more on a slow computer.
-  **Status: approved** on 2026-12-25, branch `t3/fix-initial-loading-screen`. The design is in
+  A loading screen until the city is drawn. The main area was plain green until the 3D city
+  showed, which takes 1.8 s at full speed and 5 s or more on a slow computer. Now a loading
+  screen covers the page for that time, and a city that cannot load says so.
+  **Status: implemented** on 2026-12-25, branch `t3/fix-initial-loading-screen`. All 4 tasks
+  complete. The colors wait for a redesign. The as-built deltas are in
   [plan.md](./loading-screen/plan.md).
