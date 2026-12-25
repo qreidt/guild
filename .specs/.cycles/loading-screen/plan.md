@@ -37,6 +37,10 @@ repeat visit at full speed the green lasts until 0.9 s.
 | D3 | When does the screen leave? | When the city's first frame is drawn, or when the city fails to load. | None. The two obvious signals come too early, see below. |
 | D4 | What if the city cannot load? | The main area says "The city could not load." with a "Try again" button that reloads the page. The panels keep working. | Plain black, with no message. |
 
+> **As built, later:** the redesign of D2 came on the same day. The screen is charcoal and shows a
+> campfire, see [charcoal-and-campfire](../charcoal-and-campfire/plan.md). The main area is still
+> black.
+
 ![The city could not load](./mock-ups/could-not-load.jpg)
 
 ## What changes

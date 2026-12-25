@@ -46,7 +46,7 @@ const look = computed(() => {
     ref="panel"
     tabindex="-1"
     :aria-label="name"
-    class="flex max-h-full max-w-full flex-col outline-none motion-safe:animate-panel-in drop-shadow-[0_14px_18px_rgb(6_38_42/.42)]"
+    class="flex max-h-full max-w-full flex-col outline-none motion-safe:animate-panel-in drop-shadow-[0_14px_18px_rgb(24_20_16/.42)]"
     :style="look.panel"
   >
     <header class="relative z-10 flex min-h-20 shrink-0 items-center gap-2.5 rounded-t-2xl pt-2.5 pr-3 pb-1.5 pl-3.5 text-white" :style="look.roof">

@@ -172,6 +172,12 @@ existed. To track a future cycle with the server, author that cycle under
   A loading screen until the city is drawn. The main area was plain green until the 3D city
   showed, which takes 1.8 s at full speed and 5 s or more on a slow computer. Now a loading
   screen covers the page for that time, and a city that cannot load says so.
-  **Status: implemented** on 2026-12-25, branch `t3/fix-initial-loading-screen`. All 4 tasks
-  complete. The colors wait for a redesign. The as-built deltas are in
+  **Status: implemented** on 2026-12-25, branch `t3/fix-initial-loading-screen`, merged as
+  `e750ca2`. All 4 tasks complete. The colors waited for the redesign below. The as-built deltas are in
   [plan.md](./loading-screen/plan.md).
+- No Linear issue yet, folder [charcoal-and-campfire/](./charcoal-and-campfire/).
+  A new main color and a new game icon. The page frame and the loading screen were deep teal,
+  and the icon was a city gate. Now the frame is charcoal, the loading screen shows three
+  adventurers around a campfire, and the browser tab shows the fire.
+  **Status: implemented** on 2026-12-25, branch `feat/charcoal-and-campfire`. All 4 tasks
+  complete. The colors before and after are in [plan.md](./charcoal-and-campfire/plan.md).

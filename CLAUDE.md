@@ -64,6 +64,10 @@ inventory, and a market economy.
   from `city/kit/items.ts`, `portraits.ts` and `landmarks.ts`. After a change to a shape, open
   `/guild/icons.html` on the dev server and save them again. An item without a picture shows a
   sack.
+- **Icons** (`src/assets/icons/`): one-color SVGs that take the text color. `PartyCampfire.svg` is
+  the game's icon. `index.html` holds a copy of it, and `public/favicon.svg` a copy of
+  `CampfireSmall.svg`, so change those too. The design is in
+  `.specs/.cycles/charcoal-and-campfire/plan.md`.
 - The city is an **authored grid map** (`city/grid.ts` model + `city/town-layout.ts`
   data): `CELL = 3` world units, **one occupant per cell** enforced by `buildOccupancy()`
   at module load — a bad authored placement throws on load. New authored structures must

@@ -25,7 +25,8 @@ from a new game at tick 130.
 ## Layout
 
 - The page is a column: top bar, then sidebar and city side by side, then the footer. All
-  three bars are deep teal.
+  three bars are deep teal. **As built, later:** charcoal since 2026-12-25, see
+  [charcoal-and-campfire](../charcoal-and-campfire/plan.md).
 - The city fills the whole main area and is always there. It is no longer one of the
   screens that replace each other.
 - A panel floats over the right side of the city, 464 px wide. It is as tall as its content
