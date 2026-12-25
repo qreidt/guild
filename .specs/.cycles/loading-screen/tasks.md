@@ -28,7 +28,7 @@ Every task is done only when all of these hold:
     server and in the build, and a panel still opens.
   - Commit: `feat(city): say when the city is drawn or cannot load`
 
-- [ ] **3. The loading screen.**
+- [x] **3. The loading screen.**
   - Add it to `index.html`, with its own CSS. `App.vue` fades it out on `settled`.
   - Done when: it is the first thing on the page, the stones keep lighting up until the city
     shows, nothing flashes in between, `Tab` reaches no hidden button, nothing blinks under
