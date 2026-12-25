@@ -53,7 +53,7 @@ The following core game systems are not yet integrated into the playable surface
 4. Actions consume time and may consume or produce goods.
 5. Producers sell their output to the Market. The Blacksmith keeps a baseline of each product, sells the rest there, and buys ore with the gold.
 6. The Apothecary posts a funded quest for herbs it cannot make.
-7. The adventurer claims the open quest that suits their traits, forages the herbs and delivers them for the reward the Apothecary paid up front.
+7. The adventurer claims the open quest that suits their traits, forages the herbs and delivers them for the reward the Apothecary paid up front. The Adventurers' Guild keeps a cut of it.
 8. Every finished action teaches the adventurer. With more Herbalism and Perception they find herbs faster.
 
 ### Intended extended loop
@@ -111,7 +111,7 @@ A side of an adventurer's character, such as Proud or Patient. Everyone has two 
 
 ### Quest
 
-A funded request that a building posts on the board for goods it cannot make. The poster pays the reward when it posts the quest. The quest holds the money until delivery. Gather is the only objective kind today.
+A funded request that a building posts on the board for goods it cannot make. The poster pays the reward when it posts the quest. The quest holds the money until delivery. Then the Adventurers' Guild keeps a cut, 10% today and rounded up to whole gold, and the adventurer gets the rest. Gather is the only objective kind today.
 
 ### Mission / Adventure / Zone
 

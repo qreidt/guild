@@ -57,7 +57,8 @@ The application is a client-only SPA.
 - `modules/quests/common.ts`: `QuestStatus`, the `Objective` union, `Quest`, `QuestClaimant`, the `ObjectiveStep` union, and the board's errors — all plain, serializable shapes
 - `modules/quests/objectives.ts`: the resolver registry keyed by objective `kind`, mirroring `ItemRegistry`. It answers whether an objective is done, what to do next, and how hard and how long it is for this claimant
 - `modules/quests/choice.ts`: which open quest suits someone's traits. Each trait scores the open quests, and a quest gains weight with every quest posted after it, so nothing waits forever
-- `modules/quests/quest.service.ts`: the public quest board — post (escrowing the reward), claim, fulfil (which moves the goods *and* pays), and the board queries. A reactive singleton, like `marketService`
+- `modules/quests/quest.service.ts`: the public quest board — post (escrowing the reward), claim, fulfil (which moves the goods *and* pays the adventurer and the guild), and the board queries. A reactive singleton, like `marketService`. `City` tells it which guild keeps the cut
+- `modules/quests/cut.ts`: how much of a reward the guild keeps, a percentage rounded up to whole gold. Pure policy over numbers
 - `modules/quests/sizing.ts`: how big a gather quest should be — a minimum value per quest, and the quantity derived from it as a whole number of recipe batches. Pure policy over numbers. It sits here rather than on the posting building because a building module cannot be imported on its own: `common/Action.ts`, `common/Building.ts` and `City.ts` form an import cycle
 
 ### Adventurers module

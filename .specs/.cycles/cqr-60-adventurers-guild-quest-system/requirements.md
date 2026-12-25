@@ -84,6 +84,9 @@ funded quest. (ADR 0003)
 
 **R3.2** Fulfilment pays the escrowed reward to the claimant.
 
+> _Amended by [guild-cut](../guild-cut/plan.md), 2026-12-25:_ the Adventurers' Guild keeps a
+> cut of the reward, and the claimant gets the rest.
+
 **R3.3** The reward amount is an author-set constant on the posting building, not
 derived from item value.
 

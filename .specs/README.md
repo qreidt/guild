@@ -9,7 +9,7 @@ This directory is the canonical product and architecture spec for the current `g
 - Product type: browser-based fantasy city management prototype
 - Frontend stack: Vue 3 + TypeScript + Vite + Tailwind CSS v4. Three.js and TresJS load in one lazy chunk, for the 3D city only
 - Playable surface: a 3D city that is always on screen, a panel over it for each building and for the adventurers, and tick controls
-- Simulation scope: city state, six buildings with workers and time-based actions, in-memory inventory accounts, a Market that buys, sells and exports at catalog prices, a quest board with rewards paid up front, and one adventurer who gets better at their work
+- Simulation scope: city state, six buildings with workers and time-based actions, in-memory inventory accounts, a Market that buys, sells and exports at catalog prices, a quest board with rewards paid up front and a cut for the guild, and one adventurer who gets better at their work
 - Buildings: Lumber Mill, Iron Mine, Blacksmith, Apothecary, Adventurers' Guild, Market
 - Quests: the board, posting and settlement rules ship (CQR-60), and one adventurer claims, forages and delivers against it (CQR-61). Gather is the only objective kind
 - Adventurers: one Scout is seeded at startup, with a panel of their own. Finished work teaches them skills and attributes, and their traits choose their quests. Recruitment, parties, combat, rank progression, equipping and wages are all later work

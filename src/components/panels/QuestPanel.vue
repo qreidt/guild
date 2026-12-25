@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import { QuestStatus } from "../../modules/quests/common.ts";
+import { GUILD_CUT_PERCENT } from "../../modules/quests/cut.ts";
 import { useQuestBoard } from "../environment/useEnvironmentView.ts";
 import EmptyNote from "./EmptyNote.vue";
 import PanelSection from "./PanelSection.vue";
@@ -21,6 +22,7 @@ const unfolded = ref(false);
 
 <template>
   <PanelSection title="Claimed">
+    <template #note>The guild keeps {{ GUILD_CUT_PERCENT }}% of each reward</template>
     <EmptyNote v-if="claimed.length === 0">Nobody is on a quest right now</EmptyNote>
     <QuestCard v-for="quest in claimed" :key="quest.id" :quest="quest">claimed by {{ quest.claimantName }}</QuestCard>
   </PanelSection>

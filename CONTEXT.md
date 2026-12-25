@@ -39,6 +39,11 @@ What the poster gives up for a quest to be fulfilled. Committed when the quest i
 posted, not when it is fulfilled — so a posted quest is always a funded one.
 _Avoid_: Payment, fee, bounty, payout
 
+**Cut**:
+The part of a reward that the Adventurers' Guild keeps when a quest is fulfilled. The
+adventurer gets the rest.
+_Avoid_: Fee, tax, commission, share
+
 **Gather**:
 An objective satisfied by holding a quantity of an item. Says what must be true at
 the end, never how it was achieved.
@@ -148,7 +153,7 @@ _Avoid_: Facility, site, plot
 
 **Adventurers' Guild**:
 The building where quests are posted and adventurers are registered. Owns neither
-the quests nor the adventurers — it is where they meet.
+the quests nor the adventurers — it is where they meet. It earns a cut of every reward.
 _Avoid_: Guild (ambiguous with the game itself), guild hall, lodge
 
 **Location**:

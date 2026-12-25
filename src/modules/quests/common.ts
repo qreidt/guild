@@ -68,7 +68,10 @@ export interface Quest {
     /** The adventurer that claimed it; null while Open. */
     claimant: ClaimantID | null;
     objective: Objective;
-    /** Gold, already debited from the poster — a posted quest is a funded one. */
+    /**
+     * Gold, already debited from the poster — a posted quest is a funded one. The
+     * claimant gets it less the guild's cut (`cut.ts`).
+     */
     reward: number;
     status: QuestStatus;
 }
