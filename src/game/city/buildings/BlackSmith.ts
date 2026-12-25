@@ -6,6 +6,8 @@ import {ItemID} from "../../../modules/items/id.ts";
 import inventoryRepository from "../../../modules/inventory/inventory.repository.ts";
 import {BuyFromMarketAction} from "./actions/BuyFromMarketAction.ts";
 import marketService from "../../../modules/market/market.service.ts";
+import type {GoodLedger} from "../../../modules/inventory/common.ts";
+import {nextToMake, type ProductLine} from "../../../modules/production/rounds.ts";
 
 export class BlackSmith extends BaseBuilding {
     level = 1;
@@ -41,48 +43,30 @@ export class BlackSmith extends BaseBuilding {
             return new BuyFromMarketAction(this, new Map([[ItemID.IronOre, ORE_BUY_BATCH]]), 14);
         }
 
-        const list = this.inventory.getCountByGoodId();
-
-        const make_ingot_action = new MakeIngotAction();
-        const can_make_ingot = make_ingot_action.validateInput();
-
-        // map ordered by priority with a minimum amount of each item
-        const production_list = {
-            [ItemID.IronSword]:    {desired_amount: 12, action: MakeIronSwordAction},
-            [ItemID.IronShield]:   {desired_amount:  8, action: MakeIronShieldAction},
-            [ItemID.IronHelmet]:   {desired_amount:  6, action: MakeIronHelmetAction},
-            [ItemID.IronPlate]:    {desired_amount:  4, action: MakeIronPlateAction},
-            [ItemID.IronMail]:     {desired_amount:  4, action: MakeIronMailAction},
-            [ItemID.IronPants]:    {desired_amount:  8, action: MakeIronPantsAction},
-            [ItemID.IronBoots]:    {desired_amount:  8, action: MakeIronBootsAction},
-            [ItemID.IronGauntlet]: {desired_amount:  8, action: MakeIronGauntletAction},
-            [ItemID.IronSpear]:    {desired_amount:  4, action: MakeIronSpearAction},
-            [ItemID.IronDagger]:   {desired_amount:  8, action: MakeIronDaggerAction},
-        };
-
-        // any item with count below a minimum amount
-        for (const [item_id, recipe] of Object.entries(production_list)) {
-            const current_amount = list.get(item_id as ItemID) ?? 0;
-            const action = new recipe.action();
-
-            if (current_amount < recipe.desired_amount) {
-                if (! this.inventory.validateLedger(action.input!)) {
-                    if (can_make_ingot) {
-                        return make_ingot_action;
-                    }
-
-                    continue;
-                }
-
-                return action;
-            }
+        const next = nextToMake(PRODUCTION_LIST, this.countWithUnderway());
+        if (next) {
+            const action = new next.action();
+            if (this.inventory.validateLedger(action.input!)) return action;
         }
 
-        if (this.inventory.getCount(ItemID.IronOre) >= 2) {
-            return new MakeIngotAction();
-        }
+        if (this.inventory.getCount(ItemID.IronOre) >= 2) return new MakeIngotAction();
 
         return new WaitAction();
+    }
+
+    /** The shelf, plus what the smiths are making right now. */
+    private countWithUnderway(): GoodLedger {
+        const counted = this.inventory.getCountByGoodId();
+
+        for (const { active_action } of this.workers) {
+            if (!active_action || active_action.isDone()) continue;
+
+            active_action.output?.forEach((amount, item) => {
+                counted.set(item, (counted.get(item) ?? 0) + amount);
+            });
+        }
+
+        return counted;
     }
 }
 
@@ -232,3 +216,20 @@ class MakeIronDaggerAction extends Action {
     output = new Map([[ItemID.IronDagger, 1]])
 }
 
+interface ProductionRow extends ProductLine {
+    action: new () => Action;
+}
+
+/** Everything the Blacksmith makes. When two products tie, the earlier row goes first. */
+const PRODUCTION_LIST: readonly ProductionRow[] = [
+    { product: ItemID.IronSword, baseline: 12, action: MakeIronSwordAction },
+    { product: ItemID.IronShield, baseline: 8, action: MakeIronShieldAction },
+    { product: ItemID.IronHelmet, baseline: 6, action: MakeIronHelmetAction },
+    { product: ItemID.IronPlate, baseline: 4, action: MakeIronPlateAction },
+    { product: ItemID.IronMail, baseline: 4, action: MakeIronMailAction },
+    { product: ItemID.IronPants, baseline: 8, action: MakeIronPantsAction },
+    { product: ItemID.IronBoots, baseline: 8, action: MakeIronBootsAction },
+    { product: ItemID.IronGauntlet, baseline: 8, action: MakeIronGauntletAction },
+    { product: ItemID.IronSpear, baseline: 4, action: MakeIronSpearAction },
+    { product: ItemID.IronDagger, baseline: 8, action: MakeIronDaggerAction },
+];

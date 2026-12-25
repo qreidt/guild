@@ -30,7 +30,7 @@ Every task is done only when all of these hold:
     shows a dagger instead of a sack.
   - Commit: `feat(blacksmith): make Iron Daggers`
 
-- [ ] **4. The lowest stock first.**
+- [x] **4. The lowest stock first.**
   - Add `modules/production/rounds.ts` with its tests. `desired_amount` becomes `baseline`.
   - The smiths count what the other one is making.
   - Done when: on the way to the baselines, no product gets more than one ahead of another
