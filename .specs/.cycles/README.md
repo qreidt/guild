@@ -158,6 +158,11 @@ existed. To track a future cycle with the server, author that cycle under
   The Blacksmith sells its surplus. Both smiths stop on the tenth day, because every product is
   at its limit and nobody buys any. Now the Blacksmith keeps a baseline of each product, sells
   what it makes above that to the Market, and buys ore with the gold.
-  **Status: implemented** on 2026-12-24, branch `feat/blacksmith-sells-surplus`. All 6 tasks
-  complete. The as-built deltas are in [plan.md](./blacksmith-sells-surplus/plan.md), and the
-  decision to trade equipment is ADR 0009.
+  **Status: implemented** on 2026-12-24, branch `feat/blacksmith-sells-surplus`, merged as
+  `c06be37`. All 6 tasks complete. The as-built deltas are in
+  [plan.md](./blacksmith-sells-surplus/plan.md), and the decision to trade equipment is ADR 0009.
+- No Linear issue yet, folder [loading-screen/](./loading-screen/).
+  A loading screen until the city is drawn. The main area is plain green until the 3D city
+  shows, which takes 1.8 s at full speed and 5 s or more on a slow computer.
+  **Status: approved** on 2026-12-25, branch `t3/fix-initial-loading-screen`. The design is in
+  [plan.md](./loading-screen/plan.md).
