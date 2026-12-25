@@ -86,6 +86,21 @@ The moment a finished action gives way to the next action. For one tick, a worke
 an adventurer shows both.
 _Avoid_: Transition, switch, swap
 
+### Production
+
+**Baseline**:
+How many of a product a building keeps for itself. It never sells them.
+_Avoid_: Target, minimum, desired amount, quota
+
+**Surplus**:
+What a building has of its products above their baselines. All of it may be sold.
+_Avoid_: Excess, overstock, leftovers
+
+**Round**:
+One of each product, made above the baselines. The next round starts when every product
+has its one.
+_Avoid_: Batch, cycle, set
+
 ### People
 
 **Worker**:

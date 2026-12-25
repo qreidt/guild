@@ -51,7 +51,7 @@ The following core game systems are not yet integrated into the playable surface
 2. The player resumes time or advances the game one tick at a time.
 3. Buildings assign available workers to actions.
 4. Actions consume time and may consume or produce goods.
-5. Producers sell their output to the Market. The Blacksmith buys inputs it lacks from the Market.
+5. Producers sell their output to the Market. The Blacksmith keeps a baseline of each product, sells the rest there, and buys ore with the gold.
 6. The Apothecary posts a funded quest for herbs it cannot make.
 7. The adventurer claims the open quest that suits their traits, forages the herbs and delivers them for the reward the Apothecary paid up front.
 8. Every finished action teaches the adventurer. With more Herbalism and Perception they find herbs faster.

@@ -173,10 +173,10 @@ This keeps the prototype simple, but it tightly couples the UI to mutable single
 - The day/night API exists but always returns `false`, so time-of-day behavior is not active.
 - Several action classes rely on partially configured transaction metadata, so accounting behavior is not yet robust enough to serve as a stable economy foundation.
 - `validateLedger` in `InventoryRepository` uses `forEach` with an early `return false` inside the callback, which exits only the callback — validation always returns `true`. Economy integrity is not enforced until this is fixed.
-- Equipment stats (damage, armor value, weight, value) are uniform placeholders across all item classes; differentiation by tier is needed before combat or crafting comparisons are meaningful.
+- Equipment stats (damage, armor value, weight) are uniform placeholders across all item classes, and so is the value of most; differentiation by tier is needed before combat or crafting comparisons are meaningful.
 - `damage_value` and `armor_value` are computed once in the constructor and never updated; they should be getters so they reflect wear changes over time.
 - `common/Action.ts`, `common/Building.ts` and `City.ts` form an import cycle. The app's own entry order resolves it, but entering the graph at a building module throws `ReferenceError: Cannot access 'Action' before initialization` from `IronMine.ts`. **No test can import a building directly**, so building logic worth testing has to be lifted into `modules/` first — as CQR-118 did with `quests/sizing.ts`.
-- `TransportAction` does not debit its goods at `start()`, so two concurrent sellers from one building snapshot the same stock and the second throws `InsufficientGoodsError` out of `takeGoods` — uncaught, killing the tick loop. The Apothecary guards against this; the LumberMill is only safe because its second worker is commented out. A building that gains a second worker and a sales line inherits the bug.
+- `TransportAction` does not debit its goods at `start()`, so two concurrent sellers from one building snapshot the same stock and the second throws `InsufficientGoodsError` out of `takeGoods` — uncaught, killing the tick loop. The Apothecary and the Blacksmith guard against this; the LumberMill is only safe because its second worker is commented out. A building that gains a second worker and a sales line inherits the bug.
 
 ## Intended evolution
 

@@ -42,7 +42,7 @@ Every task is done only when all of these hold:
   - Done when: `tick 4464` matches the table in the plan, and no baseline is ever sold.
   - Commit: `feat(blacksmith): sell the surplus and buy ore with it`
 
-- [ ] **6. Docs and the production build.**
+- [x] **6. Docs and the production build.**
   - ADR 0009 and the glossary. The city-market and buildings-economy specs, the other docs
     these tasks touch, and the cycle index. As-built deltas in `plan.md`.
   - Done when: `npm run build` passes, the built page opens and plays, and the docs describe

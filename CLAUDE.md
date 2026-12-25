@@ -52,6 +52,10 @@ inventory, and a market economy.
   its `teaches` field (ADR 0008). Traits decide which quest someone claims, in
   `modules/quests/choice.ts`, and never what they learn from it. To try a trait, type
   `traits Proud` in the console or open `/guild/?traits=Proud`.
+- **Production and trade**: the Blacksmith keeps a baseline of each product and sells the rest
+  (ADR 0009). `src/modules/production/rounds.ts` picks what to make and what to sell.
+  `src/modules/market/exportable.ts` says what the Market keeps when it exports. Only one
+  worker of a building may sell at a time, or the second sale throws and stops the game.
 - **Pictures** of items, people and buildings are image files in `src/assets/pictures/`, drawn
   from `city/kit/items.ts`, `portraits.ts` and `landmarks.ts`. After a change to a shape, open
   `/guild/icons.html` on the dev server and save them again. An item without a picture shows a

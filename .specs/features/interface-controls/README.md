@@ -47,7 +47,7 @@ close button, over a plaster wall. The wall scrolls when the content does not fi
 |---|---|
 | Lumber Mill, Iron Mine, Blacksmith, Apothecary | A row per worker with portrait, action and progress, then the inventory. Items that ran out are in a short list below |
 | Adventurers' Guild | Claimed quests, then open ones. A button unfolds the fulfilled ones, newest first |
-| Market | Stock with prices, a button that exports it all, and the last 20 trades |
+| Market | Stock with prices, a button that exports it except for the 100 ore the city keeps, and the last 20 trades |
 | Adventurers | Per adventurer: portrait, class, location, money, traits, action, skills, attributes, quest and what they carry. A skill or an attribute shows once it has earned something |
 
 All of them read one view-model from `src/modules/environment-view/`. The composables in

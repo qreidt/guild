@@ -1,14 +1,15 @@
 # Plan: the Blacksmith sells its surplus
 
 > Implements [`request.md`](./request.md). Tasks are in [`tasks.md`](./tasks.md).
-> **Status: approved** on 2026-12-24. The user reviewed this plan as a document, set the
-> Market's minimum of ore and kept the Iron Mine at one miner.
+> **Status: implemented** on 2026-12-24, on branch `feat/blacksmith-sells-surplus`. The user
+> reviewed this plan as a document, set the Market's minimum of ore and kept the Iron Mine at
+> one miner. What came out differently is in [As-built deltas](#as-built-deltas).
 
 The Blacksmith keeps a baseline of each product, makes one of each above it, and sells that
 surplus to the Market. The gold pays for ore. In a throwaway copy of the game it goes from
 stuck at 100g to 1,420g in three months, and it buys ore every month.
 
-The numbers here come from that copy, run for 4,464 ticks at the default seed.
+The numbers in the plan come from that copy, run for 4,464 ticks at the default seed.
 
 ## Decisions
 
@@ -95,3 +96,19 @@ Apothecary's potions and stays as it is.
   Market.
 - **Two smiths share one shelf.** A sale leaves the goods there until it finishes. Without the
   one-seller rule, the second sale throws and stops the game.
+
+## As-built deltas
+
+The finished game gives the same numbers as the table above, for all three months. The
+decisions are built as written. These details came on top:
+
+- **The button is now called "Export stock".** It was "Export all stock", and that is no longer
+  true with 100 ore staying behind.
+- **What an export may take is a file of its own**, `modules/market/exportable.ts`, with tests.
+  The plan had it inside the Market's service, where a test would need a whole city.
+- **Only the first sale is an unfinished round.** The Blacksmith starts with 100g and needs 160g
+  for ore. So on the eleventh day, when the first 400 ore run out, it sells the five products it
+  has. The other 35 sales in the three months are full rounds.
+- **A year was played too**, once at the default seed and once at seed 7 with the player
+  exporting every 37 ticks. No baseline was sold, no two smiths sold or bought at once, and the
+  kept ore stayed. The Market never had less than 200g. The Blacksmith ended both with 5,630g.
