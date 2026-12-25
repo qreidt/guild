@@ -8,7 +8,8 @@ import type { City } from '../City.ts';
 const MARKET_INITIAL_MONEY = 1000;
 
 /**
- * With less gold than this, the Market exports its whole stock.
+ * With less gold than this, the Market exports its stock, except for what it keeps
+ * for buyers in the city (`modules/market/exportable.ts`).
  *
  * Otherwise it runs out of gold for good. The Apothecary then cannot sell, stops
  * posting quests, and adventurers have nothing to do.

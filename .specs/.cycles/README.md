@@ -148,9 +148,16 @@ existed. To track a future cycle with the server, author that cycle under
 - No Linear issue yet, folder [adventurer-progression/](./adventurer-progression/).
   Adventurer progression. Adventurers learn from their work: skills and attributes earn
   experience when an action finishes. Personality traits earn none and choose the quests.
-  **Status: implemented** on 2026-12-24, branch `feat/adventurer-progression`. All 7 tasks
-  complete. Foraging, travelling and delivering now teach Herbalism, Perception and Wisdom,
-  and five of the 12 traits decide which quest someone claims. The Market exports by itself,
+  **Status: implemented** on 2026-12-24, branch `feat/adventurer-progression`, merged as
+  `f0dbb46`. All 7 tasks complete. Foraging, travelling and delivering now teach Herbalism,
+  Perception and Wisdom, and five of the 12 traits decide which quest someone claims. The Market exports by itself,
   because without it the quests stopped after two weeks. Reading is left out for now. The
   as-built deltas are in [plan.md](./adventurer-progression/plan.md), and the rule behind the
   experience is ADR 0008.
+- No Linear issue yet, folder [blacksmith-sells-surplus/](./blacksmith-sells-surplus/).
+  The Blacksmith sells its surplus. Both smiths stop on the tenth day, because every product is
+  at its limit and nobody buys any. Now the Blacksmith keeps a baseline of each product, sells
+  what it makes above that to the Market, and buys ore with the gold.
+  **Status: implemented** on 2026-12-24, branch `feat/blacksmith-sells-surplus`. All 6 tasks
+  complete. The as-built deltas are in [plan.md](./blacksmith-sells-surplus/plan.md), and the
+  decision to trade equipment is ADR 0009.

@@ -11,6 +11,7 @@ import {
     type TradeRecord,
     type Wallet,
 } from './common.ts';
+import { exportable } from './exportable.ts';
 import type { Market } from '../../game/city/buildings/Market.ts';
 
 const TRADE_RING_BUFFER_CAP = 20;
@@ -124,36 +125,26 @@ class MarketService {
      * lever that keeps the market economy solvent — producers sell into the
      * market, and export converts piled-up stock back into liquidity.
      *
-     * Non-stackable items (equipment) are silently skipped: the market does
-     * not currently hold any, and instance-level transactions are not
-     * implemented in the transaction service yet.
+     * Equipment leaves too. The Blacksmith makes it by the count, so the Market
+     * holds it in `stacks`. Single pieces with their own wear cannot go through
+     * here, because the transaction service does not move `instances` yet.
      */
     public export(items: Map<ItemID, number>): void {
-        const exportable = new Map<ItemID, number>();
-        for (const [itemId, qty] of items) {
-            if (qty <= 0) continue;
-            if (!ItemRegistry[itemId].stackable) {
-                console.warn(`[MarketService] Skipping non-stackable item '${itemId}' in export`);
-                continue;
-            }
-            exportable.set(itemId, qty);
-        }
+        if (items.size === 0) return;
 
-        if (exportable.size === 0) return;
-
-        if (!inventoryRepository.validateLedger(BuildingID.Market, exportable)) {
+        if (!inventoryRepository.validateLedger(BuildingID.Market, items)) {
             throw new MarketInsufficientStockError(
                 `Market has insufficient stock for export`
             );
         }
 
-        const total = this.getExportQuote(exportable);
+        const total = this.getExportQuote(items);
 
         const txId = transactionService.createTransaction(
             BuildingID.Market,
             EXPORT_SINK_ID,
-            { stacks: exportable },
-            { stacks: exportable },
+            { stacks: items },
+            { stacks: items },
         );
         transactionService.commitTransaction(txId);
 
@@ -163,28 +154,26 @@ class MarketService {
             tick: gameController.tick,
             side: 'export',
             counterpartyId: 'world',
-            items: exportable,
+            items,
             total,
         });
     }
 
     /**
-     * Export the market's entire current stock in one shot.
-     * Snapshots the stock map first so we don't mutate the live inventory
-     * while iterating.
+     * Export everything the Market does not keep for buyers in the city, in
+     * one shot.
      */
     public exportAll(): void {
-        const snapshot = new Map(this.getStock());
-        this.export(snapshot);
+        this.export(exportable(this.getStock()));
     }
 
     /**
      * How much gold the market would receive by exporting the given items.
-     * Defaults to the current full stock. Single source of truth for the
+     * Defaults to what `exportAll()` would take. Single source of truth for the
      * multiplier math so UI and service cannot disagree.
      */
     public getExportQuote(items?: Map<ItemID, number>): number {
-        const target = items ?? this.getStock();
+        const target = items ?? exportable(this.getStock());
         return Math.floor(this.computeTotal(target) * EXPORT_PRICE_MULTIPLIER);
     }
 

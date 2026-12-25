@@ -93,7 +93,8 @@ Current intended role:
 
 - refine ore into ingots
 - craft iron weapons and armor
-- maintain minimum stock targets across multiple item types
+- keep a baseline of every product for the city
+- sell what it makes above that to the Market, and buy ore with the gold
 
 Current worker count:
 
@@ -102,28 +103,40 @@ Current worker count:
 Seeded starting inventory:
 
 - `IronOre = 400`
-- `IronSword = 1`
 
-Current production priority order:
+Products, in list order. Each takes 8 ticks:
 
-- Iron Sword until 12
-- Iron Shield until 8
-- Iron Helmet until 6
-- Iron Plate until 4
-- Iron Mail until 4
-- Iron Pants until 8
-- Iron Boots until 8
-- Iron Gauntlet until 8
-- Iron Spear until 4
+| Product       | Baseline | Ingots | Price |
+|---------------|---------:|-------:|------:|
+| Iron Sword    |       12 |      2 |   10g |
+| Iron Shield   |        8 |      4 |   20g |
+| Iron Helmet   |        6 |      2 |   10g |
+| Iron Plate    |        4 |      6 |   30g |
+| Iron Mail     |        4 |      3 |   15g |
+| Iron Pants    |        8 |      4 |   20g |
+| Iron Boots    |        8 |      2 |   10g |
+| Iron Gauntlet |        8 |      2 |   10g |
+| Iron Spear    |        4 |      1 |   10g |
+| Iron Dagger   |        8 |      1 |   10g |
 
-Fallback behavior:
+A round, one of each, takes 27 ingots. That is 54 ore for 108g, and the round sells for 145g.
 
-- if ore is available, make ingots
-- otherwise wait
+Current action selection logic. The first line that applies wins:
+
+1. Buy 80 ore, when fewer than 80 are left, the Blacksmith can pay for them, the Market has them, and the other smith is not already buying.
+2. Sell the surplus, when every product is above its baseline and the other smith is not already selling.
+3. Make the next product, when there are enough ingots. Below the baselines it is the product with the fewest in stock. Above them it is the one with the smallest surplus, so every round has one of each. A tie keeps the list order, and what the other smith is making counts as stock.
+4. Make an ingot, when there is ore.
+5. Sell an unfinished round, when the Blacksmith cannot pay for its next 80 ore.
+6. Wait.
+
+The baseline itself is never sold. The choice of a product and the surplus are pure functions in `src/modules/production/rounds.ts`, because no test can import a building. Why gear goes to the Market is in [ADR 0009](../../../docs/adr/0009-the-blacksmiths-surplus-is-sold-on-the-market.md).
+
+With one miner the smiths run out of ore and wait for part of the time, 39% in the second month and 35% in the third. The Blacksmith has 1,420g after three months.
 
 ## Goods catalog in active economy
 
-Items are defined in `src/modules/items/` and identified by `ItemID`. Stackable goods have `stackable = true` and are tracked by count in a `GoodLedger`. Equipment instances are tracked individually in the `instances` array.
+Items are defined in `src/modules/items/` and identified by `ItemID`. Stackable goods have `stackable = true` and are tracked by count in a `GoodLedger`. Equipment instances are tracked individually in the `instances` array. The gear the Blacksmith makes is not: it is counted in the `GoodLedger` too, and that is why the Market can trade it.
 
 ### Raw and refined materials (`modules/items/values/goods.ts`)
 
@@ -136,7 +149,7 @@ Items are defined in `src/modules/items/` and identified by `ItemID`. Stackable 
 
 ### Produced equipment (`modules/items/values/weapons.ts`, `armor.ts`)
 
-The current available equipment set — all with placeholder stats pending differentiation:
+The current available equipment set. Damage and armor are placeholders pending differentiation. Iron Mail, Shield, Pants and Plate are priced by the iron they take, and the Wood Staff costs 30g. Everything else costs 10g:
 
 **Weapons:** Iron Sword, Iron Dagger, Iron Spear, Wood Bow, Reinforced Wood Bow, Wood Staff
 
@@ -163,5 +176,5 @@ The active economy uses an in-memory account system.
 - The lumber mill's `TakeDownTreeAction` is coded with an input of one `WoodPlank` and no output, which does not match the documented design intent and would block the lumber loop from bootstrapping correctly.
 - Sales currently increase `building.money`, while the visible header shows `city.money`. The visible treasury therefore does not yet reflect production output.
 - Some actions do not fully configure `input_origin` and `output_destination`, so transaction behavior is not yet a reliable source of truth for all recipes.
-- The blacksmith's crafting flow is partially implemented at the recipe level but not yet validated as a fully correct closed-loop economy.
-- Equipment transactions are explicitly marked as not implemented.
+- The Blacksmith's gold only grows, by about 440g a month. Nothing in the city takes it yet.
+- Transactions of single equipment pieces, the `instances`, are explicitly marked as not implemented.

@@ -17,6 +17,7 @@ The project is at prototype stage. The city produces goods, trades them through 
 - a read-only adventurer roster exists, with one seeded Scout (CQR-61)
 - adventurers learn from their work, and their traits choose their quests (adventurer-progression)
 - the Market exports by itself when its gold runs low, so quests no longer stop after two weeks (adventurer-progression)
+- the Blacksmith sells what it makes above its baseline, so its smiths no longer stop after ten days (blacksmith-sells-surplus)
 
 ### 1. Stabilize the prototype
 

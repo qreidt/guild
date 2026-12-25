@@ -1,11 +1,13 @@
 import {BaseBuilding, BuildingID} from "./common/Building.ts";
 import {Worker} from "./common/Worker.ts";
-import {Action, WaitAction} from "./common/Action.ts";
+import {Action, TransportAction, WaitAction} from "./common/Action.ts";
 import {InventoryAccountService} from "../../../modules/inventory/inventory.service.ts";
 import {ItemID} from "../../../modules/items/id.ts";
 import inventoryRepository from "../../../modules/inventory/inventory.repository.ts";
 import {BuyFromMarketAction} from "./actions/BuyFromMarketAction.ts";
 import marketService from "../../../modules/market/market.service.ts";
+import type {GoodLedger} from "../../../modules/inventory/common.ts";
+import {nextToMake, surplusOf, type ProductLine} from "../../../modules/production/rounds.ts";
 
 export class BlackSmith extends BaseBuilding {
     level = 1;
@@ -32,57 +34,68 @@ export class BlackSmith extends BaseBuilding {
         ];
     }
 
+    /**
+     * Buy ore, sell a finished round, or make the next product, in that order.
+     *
+     * Only one smith buys and only one sells at a time. `TransportAction` leaves the
+     * goods on the shelf until it finishes, so two sellers would take the same goods.
+     * The second sale would throw, and nothing between here and the tick loop catches
+     * it. `handleTick` starts one smith before it asks for the next, so the second one
+     * sees what the first is doing.
+     */
     protected chooseNextAction(): Action {
-        const ironOreCount = this.inventory.getCount(ItemID.IronOre);
-        const ORE_BUY_THRESHOLD = 80;
-        const ORE_BUY_BATCH = 80;
-        const orePrice = marketService.getPrice(ItemID.IronOre);
-        if (ironOreCount < ORE_BUY_THRESHOLD && this.money >= orePrice * ORE_BUY_BATCH) {
-            return new BuyFromMarketAction(this, new Map([[ItemID.IronOre, ORE_BUY_BATCH]]), 14);
+        const busy = this.actionsUnderway();
+        const ore = this.inventory.getCount(ItemID.IronOre);
+        const canPayForOre = this.money >= marketService.getPrice(ItemID.IronOre) * ORE_BATCH;
+
+        if (
+            ore < ORE_BATCH
+            && canPayForOre
+            && (marketService.getStock().get(ItemID.IronOre) ?? 0) >= ORE_BATCH
+            && !busy.some((action) => action instanceof BuyFromMarketAction)
+        ) {
+            return new BuyFromMarketAction(this, new Map([[ItemID.IronOre, ORE_BATCH]]), 14);
         }
 
-        const list = this.inventory.getCountByGoodId();
+        const sale = busy.find((action) => action instanceof SellSurplusAction);
+        const shelf = this.inventory.getCountByGoodId();
+        // Already sold, only not gone yet. The next round starts without them.
+        sale?.input?.forEach((amount, item) => addTo(shelf, item, -amount));
 
-        const make_ingot_action = new MakeIngotAction();
-        const can_make_ingot = make_ingot_action.validateInput();
+        const surplus = surplusOf(PRODUCTION_LIST, shelf);
+        const roundIsFinished = surplus.size === PRODUCTION_LIST.length;
+        if (roundIsFinished && !sale) return new SellSurplusAction(surplus);
 
-        // map ordered by priority with a minimum amount of each item
-        const production_list = {
-            [ItemID.IronSword]:    {desired_amount: 12, action: MakeIronSwordAction},
-            [ItemID.IronShield]:   {desired_amount:  8, action: MakeIronShieldAction},
-            [ItemID.IronHelmet]:   {desired_amount:  6, action: MakeIronHelmetAction},
-            [ItemID.IronPlate]:    {desired_amount:  4, action: MakeIronPlateAction},
-            [ItemID.IronMail]:     {desired_amount:  4, action: MakeIronMailAction},
-            [ItemID.IronPants]:    {desired_amount:  8, action: MakeIronPantsAction},
-            [ItemID.IronBoots]:    {desired_amount:  8, action: MakeIronBootsAction},
-            [ItemID.IronGauntlet]: {desired_amount:  8, action: MakeIronGauntletAction},
-            [ItemID.IronSpear]:    {desired_amount:  4, action: MakeIronSpearAction},
-        };
-
-        // any item with count below a minimum amount
-        for (const [item_id, recipe] of Object.entries(production_list)) {
-            const current_amount = list.get(item_id as ItemID) ?? 0;
-            const action = new recipe.action();
-
-            if (current_amount < recipe.desired_amount) {
-                if (! this.inventory.validateLedger(action.input!)) {
-                    if (can_make_ingot) {
-                        return make_ingot_action;
-                    }
-
-                    continue;
-                }
-
-                return action;
-            }
+        const counted = new Map(shelf);
+        for (const { output } of busy) {
+            output?.forEach((amount, item) => addTo(counted, item, amount));
         }
 
-        if (this.inventory.getCount(ItemID.IronOre) >= 2) {
-            return new MakeIngotAction();
-        }
+        const action = new (nextToMake(PRODUCTION_LIST, counted).action)();
+        if (this.inventory.validateLedger(action.input!)) return action;
+        if (ore >= 2) return new MakeIngotAction();
+
+        // Out of iron in the middle of a round. Selling now starts the next round from
+        // the top of the list, and the products at its end would hardly ever get made.
+        // So it only happens when the gold is needed for ore.
+        if (surplus.size > 0 && !canPayForOre && !sale) return new SellSurplusAction(surplus);
 
         return new WaitAction();
     }
+
+    /** What the smiths are doing right now. */
+    private actionsUnderway(): Action[] {
+        return this.workers
+            .map((worker) => worker.active_action)
+            .filter((action): action is Action => action !== null && !action.isDone());
+    }
+}
+
+/** The Blacksmith buys this much ore at a time, once it has less than that left. */
+const ORE_BATCH = 80;
+
+function addTo(ledger: GoodLedger, item: ItemID, amount: number): void {
+    ledger.set(item, (ledger.get(item) ?? 0) + amount);
 }
 
 class MakeIngotAction extends Action {
@@ -218,3 +231,56 @@ class MakeIronSpearAction extends Action {
     output_destination = BuildingID.BlackSmith;
     output = new Map([[ItemID.IronSpear, 1]])
 }
+
+class MakeIronDaggerAction extends Action {
+    static name = 'MakeIronDagger';
+    static building_id = BuildingID.BlackSmith;
+    total_ticks = 8; // 4 hours
+
+    input_origin = BuildingID.BlackSmith;
+    input = new Map([[ItemID.IronIngot, 1]]);
+
+    output_destination = BuildingID.BlackSmith;
+    output = new Map([[ItemID.IronDagger, 1]])
+}
+
+/** One trip to the Market with everything above the baselines. */
+class SellSurplusAction extends TransportAction {
+    static name = 'SellSurplus';
+    static building_id = BuildingID.BlackSmith;
+
+    total_ticks = 4; // 2 hours, the Market is inside the walls
+
+    input_origin = BuildingID.BlackSmith;
+
+    constructor(surplus: GoodLedger) {
+        super();
+        this.input = surplus;
+    }
+
+    protected finished() {
+        super.finished();
+        console.debug(`Blacksmith sold its surplus for ${this.value} g.`);
+    }
+}
+
+interface ProductionRow extends ProductLine {
+    action: new () => Action;
+}
+
+/**
+ * Everything the Blacksmith makes. It keeps `baseline` of each and sells the rest. When
+ * two products tie, the earlier row goes first.
+ */
+const PRODUCTION_LIST: readonly ProductionRow[] = [
+    { product: ItemID.IronSword, baseline: 12, action: MakeIronSwordAction },
+    { product: ItemID.IronShield, baseline: 8, action: MakeIronShieldAction },
+    { product: ItemID.IronHelmet, baseline: 6, action: MakeIronHelmetAction },
+    { product: ItemID.IronPlate, baseline: 4, action: MakeIronPlateAction },
+    { product: ItemID.IronMail, baseline: 4, action: MakeIronMailAction },
+    { product: ItemID.IronPants, baseline: 8, action: MakeIronPantsAction },
+    { product: ItemID.IronBoots, baseline: 8, action: MakeIronBootsAction },
+    { product: ItemID.IronGauntlet, baseline: 8, action: MakeIronGauntletAction },
+    { product: ItemID.IronSpear, baseline: 4, action: MakeIronSpearAction },
+    { product: ItemID.IronDagger, baseline: 8, action: MakeIronDaggerAction },
+];
