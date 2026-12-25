@@ -41,8 +41,8 @@ import { HERO_PLOTS, STRUCTURES, type HeroPlot } from "./city/town-layout.ts";
  * over the canvas.
  *
  * It reads only its props, with no engine access. `three` and `@tresjs/core` are
- * imported only in the `.vue` files here, and `App.vue` loads this component later,
- * so they stay out of the first bundle.
+ * imported only in the `.vue` files here, and `CityStage.vue` loads this component
+ * later, so they stay out of the first bundle.
  */
 const props = defineProps<{
   view: CityView;
@@ -53,6 +53,8 @@ const props = defineProps<{
 const emit = defineEmits<{
   /** The player picked a building in the city. */
   pick: [id: BuildingID];
+  /** The first frame is on the canvas. */
+  drawn: [];
 }>();
 
 // Plain object on purpose: it changes every frame, and nothing in the template reads it.
@@ -127,11 +129,13 @@ function placeSigns(width: number, height: number) {
 
 <template>
   <div class="relative size-full overflow-hidden">
+    <!-- Not `@ready`: it fires before the first frame is drawn. -->
     <TresCanvas
       :clear-color="PALETTE.waterDeep"
       :shadow-map-type="PCFShadowMap"
       :tone-mapping-exposure="0.98"
       shadows
+      @render.once="emit('drawn')"
     >
       <CityCameraRig :rig="rig" :shot="open && (SHOTS[open] ?? null)" @tap="onTap" @moved="placeSigns" />
       <CityLight :rig="rig" />

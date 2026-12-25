@@ -22,7 +22,7 @@
       <LeftMenu :buildings="city.buildings" :open="open_panel" @open="open_panel = $event" />
     </template>
 
-    <CityGlobalView3D :view="city_view" :open="open_panel" @pick="pick" />
+    <CityStage :view="city_view" :open="open_panel" @pick="pick" />
     <div v-if="open_panel !== null" ref="overlay" class="pointer-events-none absolute inset-y-4 right-5 flex max-w-full items-start *:pointer-events-auto">
       <OpenPanel ref="panel" :id="open_panel" @close="close" />
     </div>
@@ -43,16 +43,14 @@
 import Layout from "./Layout.vue";
 import Button from "./components/Button.vue";
 import GoldAmount from "./components/GoldAmount.vue";
-import {defineAsyncComponent, nextTick, onMounted, onUnmounted, reactive, ref, useTemplateRef} from "vue";
+import {nextTick, onMounted, onUnmounted, reactive, ref, useTemplateRef} from "vue";
 import GameControllerSingleton, {GameController} from "./game/controllers/GameController.ts";
 import LeftMenu from "./components/left-menu/LeftMenu.vue";
+import CityStage from "./components/environment/CityStage.vue";
 import {useCityView} from "./components/environment/useEnvironmentView.ts";
 import OpenPanel from "./components/panels/OpenPanel.vue";
 import type {PanelID} from "./components/panels/panels.ts";
 import {VILLAGER} from "./components/pictures.ts";
-
-// Loads later, so `three` stays out of the first bundle.
-const CityGlobalView3D = defineAsyncComponent(() => import("./components/environment/views/CityGlobalView3D.vue"));
 
 const c = reactive(GameControllerSingleton) as GameController;
 const city = c.city;

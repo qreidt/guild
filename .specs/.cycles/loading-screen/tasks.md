@@ -20,7 +20,7 @@ Every task is done only when all of these hold:
   - Done when: no green shows while the city loads, or when it cannot load.
   - Commit: `fix(ui): black main area until the city is drawn`
 
-- [ ] **2. Know when the city is on screen.**
+- [x] **2. Know when the city is on screen.**
   - `CityGlobalView3D.vue` says `drawn` on its first `@render`.
   - Add `src/components/environment/CityStage.vue`. It loads the city, says `settled`, and
     shows the message with "Try again" when the city fails.
