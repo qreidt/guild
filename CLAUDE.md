@@ -28,6 +28,10 @@ inventory, and a market economy.
   imported **only** in the `.vue` mesh components, and `CityGlobalView3D.vue` is
   lazy-loaded so `three` stays out of the first bundle. Keep it that way. The
   `.ts` files beside them are plain math and arrays, so `npm test` covers them.
+- **Loading screen** (`index.html`): covers the page until the city is drawn or has failed.
+  `CityStage.vue` loads the city and says `settled`, and `App.vue` then fades the screen out.
+  The city keeps the page busy, so only `opacity` may change on the screen. It repeats four
+  colors of `src/style.css`. The design is in `.specs/.cycles/loading-screen/plan.md`.
 - The city follows the look and camera of Epic's Cropout sample, ahead of a UE 5 port. The
   numbers and their sources are in `.specs/.cycles/cropout-city-look/plan.md`. All shapes
   and textures are ours. Never copy an asset or code from the sample.

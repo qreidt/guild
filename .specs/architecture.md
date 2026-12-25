@@ -12,6 +12,7 @@
 
 The application is a client-only SPA.
 
+- `index.html` holds the loading screen as plain HTML and CSS, so it shows before any script runs. `App.vue` fades it out once the city is drawn or has failed
 - `src/main.ts` mounts `App.vue`. After that it gives the first adventurer the traits in `?traits=`, if the address has it
 - `App.vue` wraps singleton class instances in Vue reactivity
 - gameplay state lives in plain TypeScript classes rather than a store library
@@ -28,7 +29,8 @@ The application is a client-only SPA.
 - `components/panels/`: what opens over the city. `HousePanel.vue` is the frame, `OpenPanel.vue` picks the content, and `panels.ts` holds the ids, colors and size
 - `components/pictures.ts`: finds the image file for an item, a person or a building
 - `components/environment/useEnvironmentView.ts`: makes the view-model reactive, once per tick
-- `components/environment/views/CityGlobalView3D.vue`: the 3D city, always on screen. It loads after the page, so `three` stays out of the first bundle. It reads the shared `CityView` and which panel is open, and says which building the player picked
+- `components/environment/CityStage.vue`: loads the 3D city after the page, so `three` stays out of the first bundle. It says when the city is on screen, and shows a message when the city cannot load
+- `components/environment/views/CityGlobalView3D.vue`: the 3D city, always on screen. It reads the shared `CityView` and which panel is open. It says when its first frame is drawn and which building the player picked
 - `components/environment/views/city/*.vue`: the parts of the 3D city that touch `three`: camera, light, land, water, houses, nature, townsfolk, smoke and the cursor ring
 - `components/environment/views/city/*.ts`: the plain, tested half: the grid and town layout, the shore, the camera math, the signs, the walkers' routes and the palette
 - `components/environment/views/city/kit/`: builds every shape in the city as plain arrays, which `KitMesh.vue` and `KitInstances.vue` draw. Its items and portraits are only drawn by `tools/IconStudio.vue`, a page for developers that saves the image files

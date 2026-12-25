@@ -8,7 +8,7 @@
     --font-sans: "Nunito Variable", system-ui, sans-serif;
     --font-display: "Baloo 2 Variable", "Nunito Variable", system-ui, sans-serif;
 
-    /* The page frame */
+    /* The page frame. The loading screen in `index.html` repeats three of these, and the gold. */
     --color-shell: #0b3b41;
     --color-shell-deep: #072c31;
     --color-shell-light: #1b626a;
@@ -26,7 +26,6 @@
 
     --color-gold: #e2b650;
     --color-gold-edge: #a97a22;
-    --color-grass: #3f9f74;
 
     --animate-panel-in: panel-in 0.35s ease-out;
     @keyframes panel-in {

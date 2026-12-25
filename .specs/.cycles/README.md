@@ -158,13 +158,20 @@ existed. To track a future cycle with the server, author that cycle under
   The Blacksmith sells its surplus. Both smiths stop on the tenth day, because every product is
   at its limit and nobody buys any. Now the Blacksmith keeps a baseline of each product, sells
   what it makes above that to the Market, and buys ore with the gold.
-  **Status: implemented** on 2026-12-24, branch `feat/blacksmith-sells-surplus`. All 6 tasks
-  complete. The as-built deltas are in [plan.md](./blacksmith-sells-surplus/plan.md), and the
-  decision to trade equipment is ADR 0009.
+  **Status: implemented** on 2026-12-24, branch `feat/blacksmith-sells-surplus`, merged as
+  `c06be37`. All 6 tasks complete. The as-built deltas are in
+  [plan.md](./blacksmith-sells-surplus/plan.md), and the decision to trade equipment is ADR 0009.
 - No Linear issue yet, folder [guild-cut/](./guild-cut/).
   The guild keeps a cut. The adventurer got the whole reward of every quest, so the
   Adventurers' Guild earned nothing. Now it keeps 10% of each reward when a quest is
   fulfilled, rounded up to whole gold, and the adventurer gets the rest.
-  **Status: implemented** on 2026-12-25, branch `feat/guild-cut`. All 3 tasks complete. The
-  decisions are in [plan.md](./guild-cut/plan.md), and the change to the payment is in ADR
-  0003.
+  **Status: implemented** on 2026-12-25, branch `feat/guild-cut`, merged as `db3a0f0`. All 3
+  tasks complete. The decisions are in [plan.md](./guild-cut/plan.md), and the change to the
+  payment is in ADR 0003.
+- No Linear issue yet, folder [loading-screen/](./loading-screen/).
+  A loading screen until the city is drawn. The main area was plain green until the 3D city
+  showed, which takes 1.8 s at full speed and 5 s or more on a slow computer. Now a loading
+  screen covers the page for that time, and a city that cannot load says so.
+  **Status: implemented** on 2026-12-25, branch `t3/fix-initial-loading-screen`. All 4 tasks
+  complete. The colors wait for a redesign. The as-built deltas are in
+  [plan.md](./loading-screen/plan.md).

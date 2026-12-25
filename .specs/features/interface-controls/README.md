@@ -11,6 +11,16 @@ Rewritten on 2026-12-23, when the buildings moved into panels over the city
 Give the player a readable browser interface for the city simulation and for the game
 clock.
 
+## Loading screen
+
+The first thing on the page is the city's gate on dark teal, with "Loading the city…" and
+three stones that light up in turn. It covers the whole page, and no click or key reaches what
+is behind it. It fades out when the city's first frame is drawn, or when the city cannot load.
+With reduced motion on in the system, the stones do not light up.
+
+It is plain HTML in `index.html`, so it shows before the scripts and the fonts arrive
+([plan](../../.cycles/loading-screen/plan.md)).
+
 ## Screen structure
 
 `Layout.vue` is a column that fills the window:
@@ -36,7 +46,8 @@ The 3D city fills the main area and is always there. `App.vue` keeps one value,
 `open_panel`: a `BuildingID`, the roster, or nothing. While it is set, `OpenPanel.vue`
 shows that panel over the right side of the city.
 
-If the 3D city cannot load, the panels still open, over plain green.
+If the 3D city cannot load, the main area is black and says "The city could not load.", with a
+`Try again` button that reloads the page. The panels still open.
 
 ### Panels
 
@@ -98,6 +109,8 @@ their own traits, and the browser console says what was wrong.
 ## Visual style
 
 - Tailwind utility classes define most styling. The colors and fonts are in `src/style.css`
+- the loading screen repeats four of those colors in `index.html`: `shell`, `shell-deep`,
+  `shell-ink-soft` and `gold`. Change them in both places
 - the page frame is deep teal, and the panels are plaster and timber, like the city's houses
 - headings use Baloo 2 and text uses Nunito, both from npm packages
 - pictures come from the city's own shapes, as image files in `src/assets/pictures/`

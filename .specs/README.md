@@ -49,6 +49,7 @@ This directory is the canonical product and architecture spec for the current `g
 ## Current implementation summary
 
 - The app is one page: a top bar, a sidebar beside the 3D city, and a footer.
+- A loading screen covers the page until the city is drawn. If the city cannot load, the main area says so and the rest of the page keeps working.
 - The top bar shows the city's money and citizen count. Clicking `City` closes the open panel.
 - The sidebar lists the six buildings under "Buildings" and the adventurers under "People", each with a picture.
 - The 3D city is an authored grid map with walls, roads, houses and one model per building. A click on a building or its sign opens its panel, and the camera flies there.
