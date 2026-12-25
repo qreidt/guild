@@ -12,7 +12,7 @@ Every task is done only when all of these hold:
 
 ---
 
-- [ ] **1. New prices.**
+- [x] **1. New prices.**
   - Mail 15g, Shield and Pants 20g, Plate 30g, in `modules/items/values/armor.ts`.
   - Done when: one of each product sells for 145g, and a month still has 53 fulfilled quests.
   - Commit: `feat(items): price iron armor by the iron it takes`

@@ -72,7 +72,7 @@ export class IronPlate extends Armor {
     static name = 'Iron Plate';
     static type = ArmorType.Chest;
     static base_armor_value = 10;
-    static value = 10;
+    static value = 30;
     static weight = 5;
 }
 
@@ -82,7 +82,7 @@ export class IronMail extends Armor {
     static name = 'Iron Mail';
     static type = ArmorType.Chest;
     static base_armor_value = 10;
-    static value = 10;
+    static value = 15;
     static weight = 5;
 }
 
@@ -92,7 +92,7 @@ export class IronPants extends Armor {
     static name = 'Iron Pants';
     static type = ArmorType.Pants;
     static base_armor_value = 10;
-    static value = 10;
+    static value = 20;
     static weight = 5;
 }
 
@@ -192,7 +192,7 @@ export class IronShield extends Armor {
     static name = 'Iron Shield';
     static type = ArmorType.Shield;
     static base_armor_value = 10;
-    static value = 10;
+    static value = 20;
     static weight = 5;
 }
 
