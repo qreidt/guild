@@ -9,11 +9,11 @@
     --font-display: "Baloo 2 Variable", "Nunito Variable", system-ui, sans-serif;
 
     /* The page frame. The loading screen in `index.html` repeats three of these, and the gold. */
-    --color-shell: #0b3b41;
-    --color-shell-deep: #072c31;
-    --color-shell-light: #1b626a;
-    --color-shell-ink: #f1fbf7;
-    --color-shell-ink-soft: #a9d3cd;
+    --color-shell: #302d2a;
+    --color-shell-deep: #1f1c1a;
+    --color-shell-light: #5b5753;
+    --color-shell-ink: #fef9f1;
+    --color-shell-ink-soft: #d1c9bc;
 
     /* The walls of a panel, and writing on them */
     --color-plaster: #f7ebcf;
