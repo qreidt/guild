@@ -13,8 +13,8 @@ clock.
 
 ## Loading screen
 
-The first thing on the page is the city's gate on dark teal, with "Loading the city…" and
-three stones that light up in turn. It covers the whole page, and no click or key reaches what
+The first thing on the page is three adventurers around a campfire, in cream on charcoal, with
+"Loading the city…" and three stones that light up in turn. It covers the whole page, and no click or key reaches what
 is behind it. It fades out when the city's first frame is drawn, or when the city cannot load.
 With reduced motion on in the system, the stones do not light up.
 
@@ -109,9 +109,13 @@ their own traits, and the browser console says what was wrong.
 ## Visual style
 
 - Tailwind utility classes define most styling. The colors and fonts are in `src/style.css`
-- the loading screen repeats four of those colors in `index.html`: `shell`, `shell-deep`,
+- the loading screen repeats four of those colors in `index.html`: `shell`, `shell-ink`,
   `shell-ink-soft` and `gold`. Change them in both places
-- the page frame is deep teal, and the panels are plaster and timber, like the city's houses
+- the page frame is charcoal, and the panels are plaster and timber, like the city's houses
+- the game's icon is the campfire, `src/assets/icons/PartyCampfire.svg`. The loading screen has a
+  copy of it. The browser tab shows the fire alone, because the faces blur at that size
+- `src/assets/icons/` holds 16 more one-color icons. Nothing uses them yet, except that the tab
+  copies `CampfireSmall.svg`. They take the text color around them
 - headings use Baloo 2 and text uses Nunito, both from npm packages
 - pictures come from the city's own shapes, as image files in `src/assets/pictures/`
 
