@@ -10,14 +10,16 @@ import EmptyNote from "./EmptyNote.vue";
 import PanelSection from "./PanelSection.vue";
 
 /**
- * The only panel with a control: the player can export the stock. The Market also
- * does it by itself when its gold runs low.
+ * The only panel with a control: the player can export the stock, except for what the
+ * Market keeps for the city. The Market also does it by itself when its gold runs low.
  */
 const props = defineProps<{ view: EnvironmentView }>();
 
 /** Items that sold out stay in the inventory with a count of zero. */
 const stock = computed(() => props.view.inventory.filter((row) => row.count > 0));
 const trades = useTrades();
+/** Zero when all that is left is what the Market keeps for buyers in the city. */
+const exportQuote = computed(() => marketService.getExportQuote());
 
 function exportAll(): void {
   try {
@@ -53,11 +55,11 @@ function exportAll(): void {
   <button
     type="button"
     class="flex min-h-12.5 shrink-0 items-center justify-between gap-3 rounded-xl bg-gold px-4.5 font-display text-lg font-bold shadow-[0_4px_0_var(--color-gold-edge)] hover:brightness-105 active:translate-y-0.5 disabled:cursor-not-allowed disabled:bg-plaster-deep disabled:text-ink-soft disabled:shadow-none disabled:brightness-100"
-    :disabled="stock.length === 0"
+    :disabled="exportQuote === 0"
     @click="exportAll"
   >
-    Export all stock
-    <GoldAmount v-if="stock.length > 0" :amount="marketService.getExportQuote()" gain />
+    Export stock
+    <GoldAmount v-if="exportQuote > 0" :amount="exportQuote" gain />
   </button>
 
   <PanelSection title="Recent trades">

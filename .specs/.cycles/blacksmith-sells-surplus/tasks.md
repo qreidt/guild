@@ -17,7 +17,7 @@ Every task is done only when all of these hold:
   - Done when: one of each product sells for 145g, and a month still has 53 fulfilled quests.
   - Commit: `feat(items): price iron armor by the iron it takes`
 
-- [ ] **2. The Market exports equipment and keeps 100 ore.**
+- [x] **2. The Market exports equipment and keeps 100 ore.**
   - `export()` stops skipping equipment. `exportAll()` leaves 100 ore for buyers in the city.
   - The button in the panel shows the gold for what really leaves.
   - Done when: after an export the Market holds 100 ore or all it had, whichever is less, and
