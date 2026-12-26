@@ -17,7 +17,7 @@ Every task is done only when all of these hold:
 
 - [x] **0. The guild's new place.** `[3, 4]` to `[-6, -2]`, committed as `c2d457d`.
 
-- [ ] **1. Colors for walls and roofs.**
+- [x] **1. Colors for walls and roofs.**
   - `city/palette.ts`: `homeRoofs` and `homeWalls` in place of `roofs`.
   - `city/kit/building-kit.ts`: `walls()` and `roof()` can put their plaster in another kit.
   - `city/kit/houses.ts` and `HousesMesh.vue`: three meshes per model. Each home gets a roof and

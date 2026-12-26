@@ -8,11 +8,17 @@ export interface RoofOptions {
     columns?: number;
     /** Put the tiles in another kit, so instances can tint them apart from the walls. */
     tiles?: BuildingKit;
+    /** Color of the two gable ends. */
+    plaster?: string;
+    /** Put the plaster in another kit, for the same reason as the tiles. */
+    fill?: BuildingKit;
 }
 
 export interface WallOptions {
     plaster?: string;
     brace?: boolean;
+    /** Put the plaster in another kit, so instances can tint it apart from the frame. */
+    fill?: BuildingKit;
 }
 
 /** Kit parts for timber-framed buildings. The front faces +z and the ridge runs along x. */
@@ -38,7 +44,7 @@ export class BuildingKit extends Kit {
 
     /** A gable roof of overlapping tiles for `w×d` walls. `h` is its height and `y` the top of the walls. */
     roof(w: number, d: number, h: number, y: number, hex: string, options: RoofOptions = {}): this {
-        const { overhang = 0.22, rows = 3, columns = 5, tiles = this } = options;
+        const { overhang = 0.22, rows = 3, columns = 5, tiles = this, fill = this, plaster: gable = PALETTE.plaster } = options;
         const kits: BuildingKit[] = tiles === this ? [this] : [this, tiles];
         const slope = Math.atan2(h, d / 2);
         const length = Math.hypot(h, d / 2) + overhang;
@@ -70,19 +76,19 @@ export class BuildingKit extends Kit {
             tiles.pop();
         }
 
-        const plaster = this.tint(PALETTE.plaster);
+        const plaster = fill.tint(gable);
         for (const end of [-1, 1]) {
             const x = (end * w) / 2;
-            this.face([[x, y, -d / 2], [x, y, d / 2], [x, y + h, 0]], plaster, [0, y, 0], { shade: () => 0.9 });
+            fill.face([[x, y, -d / 2], [x, y, d / 2], [x, y + h, 0]], plaster, [0, y, 0], { shade: () => 0.9 });
         }
         return this;
     }
 
     /** Stone foot, plaster walls and a timber frame. */
-    walls(w: number, d: number, h: number, { plaster = PALETTE.plaster, brace = true }: WallOptions = {}): this {
+    walls(w: number, d: number, h: number, { plaster = PALETTE.plaster, brace = true, fill = this }: WallOptions = {}): this {
         const wood = PALETTE.timber;
         this.box(w + 0.2, 0.26, d + 0.2, 0, 0, 0, PALETTE.stoneDark, { bevel: 0.06, skew: 0.025 });
-        this.box(w, h - 0.1, d, 0, 0.1, 0, plaster, { bevel: 0.03 });
+        fill.box(w, h - 0.1, d, 0, 0.1, 0, plaster, { bevel: 0.03 });
         for (const a of [-1, 1]) {
             for (const b of [-1, 1]) this.box(0.2, h, 0.2, (a * w) / 2, 0.06, (b * d) / 2, wood, { bevel: 0.04, skew: 0.02 });
         }

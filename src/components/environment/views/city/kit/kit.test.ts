@@ -103,7 +103,8 @@ test("the same seed builds the same shape", () => {
 
 test("house models are sound and the town places them the same way each time", () => {
     HOUSE_MODELS.forEach((m, i) => {
-        checkMesh(`house ${i} walls`, m.walls);
+        checkMesh(`house ${i} frame`, m.frame);
+        checkMesh(`house ${i} plaster`, m.plaster);
         checkMesh(`house ${i} roof`, m.roof);
     });
     assert.deepEqual(placeHouses(), HOUSES);
