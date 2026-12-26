@@ -34,7 +34,7 @@ Every task is done only when all of these hold:
     house reaches onto a lane.
   - Commit: `feat(city): add four house models`
 
-- [ ] **3. Quay, piers and the way in.**
+- [x] **3. Quay, piers and the way in.**
   - Add `city/harbor.ts`, and `city/kit/harbor.ts` with the quay, piers, crane and cargo. Add
     sack, coil, bollard and lantern to `city/kit/props.ts`.
   - `city/town-layout.ts`: the quay's path in `ROADS` and its ground in `GRID_DIRT`.

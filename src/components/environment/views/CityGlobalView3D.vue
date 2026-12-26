@@ -18,6 +18,7 @@ import Townsfolk from "./city/Townsfolk.vue";
 import NatureMesh from "./city/NatureMesh.vue";
 import KitMesh from "./city/kit/KitMesh.vue";
 import { CROPS_MESH } from "./city/kit/crops.ts";
+import { HARBOR_MESH } from "./city/kit/harbor.ts";
 import { SMOKING_CHIMNEYS } from "./city/kit/houses.ts";
 import { CHIMNEYS, FORGE, LANDMARKS, STRUCTURE_MODELS } from "./city/kit/landmarks.ts";
 import type { Vec3 } from "./city/kit/kit.ts";
@@ -177,6 +178,7 @@ function placeSigns(width: number, height: number) {
       >
         <KitMesh :data="STRUCTURE_MODELS[s.model]" />
       </TresGroup>
+      <KitMesh :data="HARBOR_MESH" />
       <BoatMesh />
 
       <HousesMesh />

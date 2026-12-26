@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { BuildingKit } from "./building-kit.ts";
+import { HARBOR_MESH } from "./harbor.ts";
 import { HOUSE_MODELS, HOUSES, placeHouses } from "./houses.ts";
 import { cross, dot, Kit, sub, type Vec3 } from "./kit.ts";
 import { BOAT, LANDMARKS, STRUCTURE_MODELS } from "./landmarks.ts";
@@ -115,6 +116,10 @@ test("every plot in the layout has a sound model", () => {
     for (const id of Object.keys(HERO_PLOTS)) assert.ok(LANDMARKS[id as keyof typeof LANDMARKS], `no model for ${id}`);
     for (const { model } of STRUCTURES) assert.ok(STRUCTURE_MODELS[model], `no model for ${model}`);
     for (const [name, mesh] of Object.entries({ ...LANDMARKS, ...STRUCTURE_MODELS, boat: BOAT })) checkMesh(name, mesh);
+});
+
+test("the harbor is sound", () => {
+    checkMesh("harbor", HARBOR_MESH);
 });
 
 test("walls, mountains and plants are sound, and nothing grows in the sea", () => {

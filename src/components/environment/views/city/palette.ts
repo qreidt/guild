@@ -30,6 +30,7 @@ export const PALETTE = {
     stone: "#a9abbb",
     stoneBlue: "#8f92ad",
     stoneDark: "#84879c",
+    quay: "#c2b8a8",
     door: "#6f9a48",
     doorRed: "#c9553f",
     doorTeal: "#4f8f8a",

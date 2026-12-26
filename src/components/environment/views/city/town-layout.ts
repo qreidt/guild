@@ -13,6 +13,7 @@ import {
     type PlacedOccupant,
     type Terrain,
 } from "./grid.ts";
+import { QUAY, QUAY_ROADS } from "./harbor.ts";
 import { cornersOf, LANES, lineWithHouses, overlaps, type Footprint } from "./lanes.ts";
 
 /**
@@ -497,6 +498,7 @@ export const ROADS: Road[] = [
     // Along the fields.
     { from: [-15, FARM_TRACK_Z - 0.2], to: [0, FARM_TRACK_Z], width: 1.4 },
     { from: [0, FARM_TRACK_Z], to: [14, FARM_TRACK_Z], width: 1.4 },
+    ...QUAY_ROADS,
     ...LANE_ROADS,
 ];
 
@@ -507,6 +509,9 @@ const GRID_DIRT: GroundRect[] = [
     ...Object.values(BUILDING_PLOTS).map((p) => rectAt(blockCenter(p.anchor[0], p.anchor[1], 2, 2), p.yard)),
     ...STRUCTURE_PLOTS.map((s) => rectAt(blockCenter(s.anchor[0], s.anchor[1], s.w, s.d), s.yard)),
     ...FIELDS.map((f) => ({ ...f, w: f.w + 1.2, d: f.d + 0.8 })),
+    // Under the quay, and a strip of bare ground in front of the Market
+    { ...QUAY, x: QUAY.x - 0.5, w: QUAY.w + 1, d: QUAY.d + 0.6 },
+    { x: 11.8, z: 7.6, w: 3.4, d: 7 },
 ];
 
 function rectAt([x, z]: Vec2, r: GroundRect): GroundRect {
