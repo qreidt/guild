@@ -6,7 +6,7 @@ import type { Vec3 } from "./kit.ts";
 import type { Instance, MeshData } from "./mesh-data.ts";
 
 /**
- * The homes. Three models, each split into frame, plaster and roof so every copy can
+ * The homes. Seven models, each split into frame, plaster and roof so every copy can
  * have its own wall and roof color. A single cell gets one house and a dense 2×2 block
  * gets a terrace of six. The houses along the lanes bring their own place and angle.
  */
@@ -16,7 +16,7 @@ export interface HouseModel {
     frame: MeshData;
     /** White plaster. The copy's wall color tints it. */
     plaster: MeshData;
-    /** White tiles. The copy's roof color tints it. */
+    /** White tiles or straw. The copy's roof color tints it. */
     roof: MeshData;
     /** Where smoke leaves the chimney. */
     chimney: Vec3;
@@ -53,8 +53,8 @@ class HouseKit {
         for (const kit of kits) kit.pop();
     }
 
-    walls(w: number, d: number, h: number): void {
-        this.k.walls(w, d, h, { plaster: WHITE, fill: this.fill });
+    walls(w: number, d: number, h: number, foot = true): void {
+        this.k.walls(w, d, h, { plaster: WHITE, fill: this.fill, foot });
     }
 
     roof(w: number, d: number, h: number, y: number, rows = 3, columns = 5, overhang = 0.22): void {
@@ -91,13 +91,114 @@ function cottage(seed: number, w: number, d: number, walls: number, roof: number
     return h.build([w * 0.26, walls + roof + 0.45, -d * 0.22]);
 }
 
+/** Two floors, the upper one wider, with its gable to the street. */
+function townhouse(seed: number): HouseModel {
+    const h = new HouseKit(seed);
+    const { k } = h;
+    const [low, high] = [1.1, 1.05];
+    k.box(1.5, low, 1.4, 0, 0, 0, PALETTE.stone, { bevel: 0.05, skew: 0.02 });
+    k.box(1.66, 0.24, 1.56, 0, 0, 0, PALETTE.stoneDark, { bevel: 0.06, skew: 0.025 });
+    h.at(0, low, 0, 0, () => h.walls(1.72, 1.66, high, false));
+    k.box(1.9, 0.16, 1.84, 0, low - 0.08, 0, PALETTE.timber, { bevel: 0.05, skew: 0.015 });
+    h.at(0, 0, 0, QUARTER, () => h.roof(1.66, 1.72, 1.2, low + high, 3, 5, 0.2));
+
+    k.door(-0.3, 0.75, 0, 1, PALETTE.doorTeal);
+    k.window(0.38, 0.48, 0.74, 0, 0.85);
+    for (const x of [-0.42, 0.42]) k.window(x, low + 0.34, 0.87, 0, 0.85);
+    k.window(0, low + high + 0.2, 0.86, 0, 0.75);
+    for (const s of [-1, 1]) k.window(s * 0.9, low + 0.34, 0.1, s * QUARTER, 0.95);
+    k.window(0.79, 0.45, -0.1, QUARTER, 0.8);
+    k.chimney(0.5, low + high + 0.2, -0.42, 1.1);
+    return h.build([0.5, low + high + 1.5, -0.42]);
+}
+
+/** A long house with a wing that comes forward under its own gable. */
+function gabled(seed: number): HouseModel {
+    const h = new HouseKit(seed);
+    const { k } = h;
+    h.at(0, 0, -0.3, 0, () => {
+        h.walls(2, 1.2, 1.15);
+        h.roof(2, 1.2, 0.85, 1.15, 3, 6, 0.18);
+    });
+    h.at(-0.45, 0, 0.32, QUARTER, () => {
+        h.walls(1.15, 1, 1.35);
+        h.roof(1.15, 1, 0.8, 1.35, 3, 3, 0.16);
+    });
+    k.window(-0.45, 0.5, 0.93, 0, 1);
+    k.shutters(-0.45, 0.5, 0.92, 0, 1, PALETTE.door);
+    k.window(-0.45, 1.42, 0.92, 0, 0.6);
+    k.door(0.42, 0.36, 0, 0.95, PALETTE.doorRed);
+    k.window(1.04, 0.5, -0.3, QUARTER, 0.95);
+    k.window(-1.04, 0.5, 0.1, -QUARTER, 0.95);
+    k.box(0.55, 0.3, 0.3, 0.78, 0, 0.62, PALETTE.wood.counter, { bevel: 0.04, skew: 0.02 });
+    for (let i = 0; i < 3; i++) k.blob(0.12, 0.62 + i * 0.16, 0.36, 0.62, PALETTE.herbs[i], { lumps: 0.15 });
+    k.chimney(0.7, 1.35, -0.55, 0.95);
+    return h.build([0.7, 2.5, -0.55]);
+}
+
+/** Low and round, under thick straw. */
+function thatched(seed: number): HouseModel {
+    const h = new HouseKit(seed);
+    const { k } = h;
+    h.walls(1.8, 1.5, 0.98);
+    h.tiles.thatch(1.8, 1.5, 0.98, 0.98, WHITE);
+    for (const end of [-1, 1]) {
+        const x = end * 0.9;
+        h.fill.face([[x, 0.98, -0.75], [x, 0.98, 0.75], [x, 1.86, 0]], h.fill.tint(WHITE), [0, 0.98, 0], { shade: () => 0.9 });
+    }
+    k.door(0.1, 0.79, 0, 0.95);
+    k.window(-0.55, 0.42, 0.78, 0, 0.8);
+    k.window(0.72, 0.42, 0.78, 0, 0.7);
+    k.window(0.94, 0.42, -0.1, QUARTER, 0.9);
+    k.window(-0.94, 0.42, 0, -QUARTER, 0.9);
+    k.chimney(-0.5, 1.45, -0.22, 0.95, 1.05);
+    k.blob(0.2, -0.95, 0.12, 0.95, PALETTE.leaves[1], { smooth: true });
+    k.blob(0.15, -0.7, 0.1, 1.02, PALETTE.leaves[2], { smooth: true });
+    return h.build([-0.5, 2.55, -0.22]);
+}
+
+/** A steep roof with a dormer window, and a shed for firewood at its side. */
+function dormer(seed: number): HouseModel {
+    const h = new HouseKit(seed);
+    const { k, fill } = h;
+    h.at(0.25, 0, 0, 0, () => {
+        h.walls(1.55, 1.6, 1.1);
+        h.roof(1.55, 1.6, 1.5, 1.1, 4, 4, 0.2);
+        // The dormer looks out of the front slope.
+        fill.box(0.62, 0.72, 0.6, 0, 1.4, 0.38, WHITE, { bevel: 0.03 });
+        for (const s of [-1, 1]) k.box(0.1, 0.74, 0.1, s * 0.31, 1.4, 0.67, PALETTE.timber, { bevel: 0.02 });
+        k.window(0, 1.52, 0.69, 0, 0.8);
+        h.at(0, 0, 0.32, QUARTER, () => h.roof(0.72, 0.66, 0.36, 2.1, 2, 2, 0.12));
+        k.door(0.2, 0.85, 0, 1, PALETTE.timberDark);
+        k.window(-0.42, 0.5, 0.84, 0, 0.8);
+        k.window(0.81, 0.5, 0, QUARTER, 0.95);
+        k.shutters(0.8, 0.5, 0, QUARTER, 0.95, PALETTE.doorTeal);
+        k.window(0.8, 1.3, 0, QUARTER, 0.7);
+        k.chimney(0.42, 1.7, -0.42, 1.25);
+    });
+    // Firewood under a slanted board roof
+    for (const z of [-0.5, 0.45]) k.box(0.1, 0.72, 0.1, -1.05, 0, z, PALETTE.timber, { bevel: 0.02 });
+    k.box(0.72, 0.09, 1.3, -0.82, 0.84, 0, PALETTE.wood.trim, { bevel: 0.02, rz: 0.38, centered: true });
+    for (let row = 0; row < 3; row++) {
+        for (let i = 0; i < 5 - row; i++) {
+            k.cylinder(0.09, 0.09, 0.4, -1.02, 0.1 + row * 0.15, -0.36 + row * 0.09 + i * 0.18, PALETTE.wood.bark, { sides: 7, rz: -QUARTER, cap: PALETTE.wood.cut });
+        }
+    }
+    return h.build([0.67, 3.15, -0.42]);
+}
+
 const { homeRoofs: ROOFS, homeWalls: WALLS } = PALETTE;
 
 export const HOUSE_MODELS: readonly HouseModel[] = [
     cottage(0, 1.75, 1.55, 1.2, 1, true),
     cottage(1, 1.6, 1.7, 1.55, 1.05, false),
     cottage(2, 1.9, 1.5, 1.1, 0.95, true),
+    townhouse(3),
+    gabled(4),
+    thatched(5),
+    dormer(6),
 ];
+const THATCHED = 5;
 
 type Look = Pick<HousePlacement, "model" | "roof" | "wall">;
 
@@ -113,6 +214,7 @@ const pick = <T>(rnd: RandomFn, from: readonly T[]): T => from[Math.floor(rnd() 
 function randomLook(rnd: RandomFn): Look {
     const model = Math.floor(rnd() * HOUSE_MODELS.length);
     const wall = pick(rnd, PLASTERS);
+    if (model === THATCHED) return { model, wall, roof: pick(rnd, ROOFS.straw) };
     let at = rnd();
     const colors = TILED.find(([, share]) => (at -= share) < 0)?.[0] ?? ROOFS.red;
     return { model, wall, roof: pick(rnd, colors) };

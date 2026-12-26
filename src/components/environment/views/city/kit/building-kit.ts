@@ -19,6 +19,8 @@ export interface WallOptions {
     brace?: boolean;
     /** Put the plaster in another kit, so instances can tint it apart from the frame. */
     fill?: BuildingKit;
+    /** Leave out the stone foot, for an upper floor. */
+    foot?: boolean;
 }
 
 /** Kit parts for timber-framed buildings. The front faces +z and the ridge runs along x. */
@@ -84,10 +86,63 @@ export class BuildingKit extends Kit {
         return this;
     }
 
+    /** A thick, rounded straw roof for `w×d` walls. Same measures as `roof`. */
+    thatch(w: number, d: number, h: number, y: number, hex: string, overhang = 0.3): this {
+        const width = w + overhang * 1.5;
+        const half = d / 2 + overhang;
+        const [courses, strands] = [3, 22];
+        const color = this.tint(hex);
+        /** A point on the roof: `t` runs from the ridge to the eave and `s` along the ridge. */
+        const at = (side: number, t: number, s: number, lift = 0): Vec3 => {
+            const bulge = Math.sin(t * Math.PI * 0.85) * 0.17;
+            return [(s - 0.5) * width, y + h + 0.08 - t * (h + 0.36) + bulge + lift + (s - 0.5) ** 2 * 0.3 * (1 - t), side * (half * t + bulge * 0.5)];
+        };
+        /** The same point on the inside. The straw is as thick at the steep eave as at the ridge. */
+        const inside = (side: number, t: number, s: number): Vec3 => {
+            const [px, py, pz] = at(side, t, s);
+            return [px, py - 0.2, side * Math.max(0, side * pz - 0.2)];
+        };
+        const under: Vec3 = [0, y - 0.6, 0];
+        for (const side of [-1, 1]) {
+            for (let i = 0; i < courses; i++) {
+                // Each course starts under the one above, and its strands end unevenly.
+                const [top, end] = [Math.max(0, i / courses - 0.05), (i + 1) / courses];
+                let last = end + this.rnd() * 0.03;
+                for (let j = 0; j < strands; j++) {
+                    const [s, e] = [j / strands, (j + 1) / strands];
+                    const next = end + (this.rnd() - 0.3) * 0.06;
+                    const tone = scaleRgb(color, 0.86 + this.rnd() * 0.22);
+                    const [low, high] = [at(side, last, s, 0.07), at(side, next, e, 0.07)];
+                    this.face([at(side, top, s), at(side, top, e), high, low], tone, under, { shade: (q) => (q === low || q === high ? 1.06 : 0.84) });
+                    this.face([low, high, at(side, next, e, -0.05), at(side, last, s, -0.05)], scaleRgb(tone, 0.62), under);
+                    last = next;
+                }
+            }
+            for (const [s, e] of [[0, 0.5], [0.5, 1]]) {
+                this.face([at(side, 0.98, s), at(side, 0.98, e), inside(side, 0.98, e), inside(side, 0.98, s)], scaleRgb(color, 0.66), under);
+                this.face([inside(side, 0.98, s), inside(side, 0.98, e), inside(side, 0.1, e), inside(side, 0.1, s)], scaleRgb(color, 0.45), [0, y + 9, 0]);
+            }
+            for (const s of [0, 1]) {
+                for (let i = 0; i < 6; i++) {
+                    const [a, b] = [i / 6, (i + 1) / 6];
+                    this.face([at(side, a, s, 0.03), at(side, b, s, 0.03), inside(side, b, s), inside(side, a, s)], scaleRgb(color, 0.8), [0, y, 0]);
+                }
+            }
+        }
+        // A second layer binds the ridge.
+        for (let j = 0; j < 7; j++) {
+            const x = ((j + 0.5) / 7 - 0.5) * width;
+            for (const side of [-1, 1]) {
+                this.box(width / 7 + 0.01, 0.12, 0.5 + (j % 2) * 0.06, x, y + h + 0.13 + (x / width) ** 2 * 0.3, side * 0.17, hex, { bevel: 0.04, rx: side * 0.75, centered: true, skew: 0.02, ao: 0.25 });
+            }
+        }
+        return this;
+    }
+
     /** Stone foot, plaster walls and a timber frame. */
-    walls(w: number, d: number, h: number, { plaster = PALETTE.plaster, brace = true, fill = this }: WallOptions = {}): this {
+    walls(w: number, d: number, h: number, { plaster = PALETTE.plaster, brace = true, fill = this, foot = true }: WallOptions = {}): this {
         const wood = PALETTE.timber;
-        this.box(w + 0.2, 0.26, d + 0.2, 0, 0, 0, PALETTE.stoneDark, { bevel: 0.06, skew: 0.025 });
+        if (foot) this.box(w + 0.2, 0.26, d + 0.2, 0, 0, 0, PALETTE.stoneDark, { bevel: 0.06, skew: 0.025 });
         fill.box(w, h - 0.1, d, 0, 0.1, 0, plaster, { bevel: 0.03 });
         for (const a of [-1, 1]) {
             for (const b of [-1, 1]) this.box(0.2, h, 0.2, (a * w) / 2, 0.06, (b * d) / 2, wood, { bevel: 0.04, skew: 0.02 });
@@ -104,6 +159,13 @@ export class BuildingKit extends Kit {
         this.box(0.3, 0.38, 0.05, 0, 0.07, 0.045, PALETTE.glass, { bevel: 0.01, ao: 0 });
         this.box(0.05, 0.38, 0.05, 0, 0.07, 0.06, PALETTE.timber, { bevel: 0.01 });
         this.box(0.54, 0.08, 0.16, 0, -0.05, 0.03, PALETTE.timberDark, { bevel: 0.02 });
+        return this.pop();
+    }
+
+    /** A pair of open shutters beside a window at the same place. */
+    shutters(x: number, y: number, z: number, ry: number, s: number, hex: string): this {
+        this.push(x, y, z, 0, ry, 0, s);
+        for (const side of [-1, 1]) this.box(0.19, 0.5, 0.06, side * 0.33, 0.01, 0.02, hex, { bevel: 0.02, skew: 0.01 });
         return this.pop();
     }
 

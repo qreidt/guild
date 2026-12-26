@@ -27,7 +27,7 @@ Every task is done only when all of these hold:
   - Done when: the six game buildings, the port and the storage house look as they did before.
   - Commit: `feat(city): give homes different roof and wall colors`
 
-- [ ] **2. Four new house models.**
+- [x] **2. Four new house models.**
   - `city/kit/building-kit.ts`: `thatch()` and `shutters()`.
   - `city/kit/houses.ts`: townhouse, gabled house, thatched cottage, dormer house.
   - Done when: all seven models stand in the town, smoke leaves each chimney at its top, and no

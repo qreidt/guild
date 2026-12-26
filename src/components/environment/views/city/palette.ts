@@ -69,6 +69,7 @@ export const PALETTE = {
         brown: ["#96654c", "#85573f"],
         moss: ["#8a9a5b", "#7b8b52"],
         clay: ["#b9a48c", "#a99580"],
+        straw: ["#cda36a", "#bb8f5c"],
     },
     homeWalls: ["#f0e2c4", "#fdf8ee", "#f0bf5c", "#e59a7c", "#a9c386", "#93bccb"],
     roofGuild: "#4b86b4",
