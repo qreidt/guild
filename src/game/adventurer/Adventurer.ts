@@ -85,6 +85,9 @@ export class Adventurer {
      */
     public claimed_quest_id: null | QuestID = null;
 
+    /** The animal they are close enough to shoot at. Tracking sets it and a shot clears it. */
+    public tracked: null | ItemID = null;
+
     /**
      * Their own luck. Private per adventurer so an unrelated system's roll can
      * never perturb their foraging, and so a fixed seed replays their run

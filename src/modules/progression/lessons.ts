@@ -15,3 +15,17 @@ export const FORAGING: Lesson = {
     [Proficiency.Herbalism]: 10,
     [Attribute.Perception]: 2,
 };
+
+export const TRACKING: Lesson = {
+    ...ANY_WORK,
+    [Proficiency.Tracking]: 10,
+    [Attribute.Perception]: 2,
+    [Attribute.Stealth]: 2,
+};
+
+/** A shot takes 1 tick and tracking takes several, so this is what keeps Bow close to Tracking. */
+export const SHOOTING: Lesson = {
+    ...ANY_WORK,
+    [Proficiency.Bow]: 30,
+    [Attribute.Dexterity]: 6,
+};

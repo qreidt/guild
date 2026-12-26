@@ -18,17 +18,21 @@ Every task is done only when all of these hold:
   - Done when: the picture tests pass, and a month still has 53 fulfilled quests.
   - Commit: `feat(items): add game animals and what they give`
 
-- [ ] **2. The hunt objective.**
-  - `modules/world/hunting.ts` with its tests, and the `hunt` kind with its resolver.
-  - Tests: a new hunter and level 50 get the numbers in the plan, and four rabbits need four.
-  - Done when: `npm test` passes. Nobody posts a hunt yet.
-  - Commit: `feat(quests): add the hunt objective`
-
-- [ ] **3. Track and shoot.**
-  - `TrackAction` and `ShootAction` with their lessons. The adventurer turns the steps into them.
-  - Tests under a pinned seed: a shot is 1 tick for every animal, at level 0 and at level 50. A hit
-    brings one animal, a miss brings none and leads back to tracking, and both teach.
+- [x] **2. Track and shoot.**
+  - `modules/world/hunting.ts` with its tests, and `TrackAction` and `ShootAction` with their
+    lessons. This was task 3. The adventurer has to handle every step a quest can ask for, or the
+    code does not compile, so the actions come before the objective.
+  - Tests: a new hunter and level 50 get the numbers in the plan. Under a pinned seed, a shot is 1
+    tick for every animal, at level 0 and at level 50. A hit brings one animal, a miss brings none
+    and leads back to tracking, and both teach.
+  - Done when: `npm test` passes. No quest asks for a hunt yet.
   - Commit: `feat(adventurers): track and shoot`
+
+- [ ] **3. The hunt objective.**
+  - The `hunt` kind with its resolver, and the adventurer turns its steps into the actions.
+  - Tests: four rabbits need four, and the steps come in the right order.
+  - Done when: `npm test` passes, and a hunt posted by hand ends with the animals delivered.
+  - Commit: `feat(quests): add the hunt objective`
 
 - [ ] **4. The lodge stands in the city.**
   - The building with two waiting workers, the plot, the path, the longhouse and its colors.
