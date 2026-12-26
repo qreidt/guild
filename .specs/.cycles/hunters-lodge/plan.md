@@ -1,7 +1,8 @@
 # Plan: the Hunter's Lodge, phase 1
 
 > Implements [`request.md`](./request.md). Tasks are in [`tasks.md`](./tasks.md).
-> **Status: approved** by the user on 2026-12-26, to be built one task at a time.
+> **Status: built** on 2026-12-26, after the user approved it the same day. What differs from
+> this plan is in [As-built deltas](#as-built-deltas).
 
 The Hunter's Lodge posts quests for animals, cuts up what comes in and sells the meat. An Archer
 joins Wren and does the hunting. In a throwaway copy of the game, a month then brings 113
@@ -157,3 +158,22 @@ Not part of these tasks. It gets its own plan, because combat needs health, weap
   the game.
 - **Ash changes nobody else's luck.** Each adventurer has their own random stream, so Wren
   finds the same herbs at the same seed. Which quests are left for Wren does change.
+
+## As-built deltas
+
+![The lodge in the finished game](./visual-plan/stills/built.jpg)
+
+The finished game gives every number in the two tables above, for all three months.
+
+- **Tasks 2 and 3** changed places. The adventurer has to handle every step a quest can ask for, or
+  the code does not compile, so the two actions came before the objective.
+- **Task 2.** `Action` got `finishNow()`. Foraging and tracking both end early, and both use it.
+- **Task 4.** The longhouse has a file of its own, `kit/lodge.ts`, and the animals have
+  `kit/animals.ts`. The plan had them in `landmarks.ts` and `items.ts`.
+- **Task 6.** `?traits=` and the console's `traits` still change Wren only.
+- **Task 7.** `_.md` stays as it is. It is the user's first list of ideas, and `roadmap.md` says what
+  is built.
+
+A hunt in the finished game. Ash shoots at a deer and misses, tracks it again and hits.
+
+![A hunt, tick by tick](./visual-plan/stills/a-hunt.gif)

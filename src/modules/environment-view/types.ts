@@ -107,8 +107,8 @@ export interface AdventurerView extends Activity {
 
 /**
  * What a quest asks and pays, wherever it is shown. The objective arrives
- * pre-summarised by its resolver, so the board renders a `hunt` quest the day one
- * exists without the panel learning a second shape.
+ * pre-summarised by its resolver, so the board shows a hunt and a gather without
+ * the panel learning a second shape.
  */
 export interface QuestSummary {
     id: QuestID;

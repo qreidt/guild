@@ -14,7 +14,7 @@ inventory, and a market economy.
 - `npm test` — runs every `src/**/*.test.ts` file with Node's built-in `node:test` through
   tsx. No test framework is installed. Tests sit only at agreed seams: pure functions
   such as the view-model mappers, and engine actions ticked directly under a pinned
-  seed (`ForageAction.test.ts`). Verify UI and the rest of the engine via the dev
+  seed (`ForageAction.test.ts`, `hunt.test.ts`). Verify UI and the rest of the engine via the dev
   server, the console harness and `vue-tsc`.
 
 ## Conventions
@@ -63,10 +63,16 @@ inventory, and a market economy.
   and `traits.ts` holds the 12 traits and their roll. Only a finished action teaches, through
   its `teaches` field (ADR 0008). Traits decide which quest someone claims, in
   `modules/quests/choice.ts`, and never what they learn from it. To try a trait, type
-  `traits Proud` in the console or open `/guild/?traits=Proud`.
+  `traits Proud` in the console or open `/guild/?traits=Proud`. Both change Wren, the first
+  adventurer.
+- **Hunting** (`src/modules/world/hunting.ts`): the chances to find and to hit each animal. A hunt
+  is `TrackAction` until the hunter is close, then `ShootAction`, which always takes 1 tick. A miss
+  leads back to tracking (ADR 0010). The Hunter's Lodge posts the hunts. Ash, an Archer, likes them,
+  and that counts as much as one trait.
 - **Production and trade**: the Blacksmith keeps a baseline of each product and sells the rest
   (ADR 0009). `src/modules/production/rounds.ts` picks what to make and what to sell.
-  `src/modules/market/exportable.ts` says what the Market keeps when it exports. Only one
+  `src/modules/market/exportable.ts` says what the Market keeps when it exports. The Hunter's
+  Lodge sells its surplus the same way, with a baseline of 0 for meat. Only one
   worker of a building may sell at a time, or the second sale throws and stops the game.
 - **Pictures** of items, people and buildings are image files in `src/assets/pictures/`, drawn
   from `city/kit/items.ts`, `portraits.ts` and `landmarks.ts`. After a change to a shape, open

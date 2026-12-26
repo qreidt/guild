@@ -87,7 +87,7 @@ A unit of production capacity inside a building. Each worker can perform one act
 
 ### Action
 
-A time-based unit of work. An action may validate inputs, reserve goods through a transaction, tick down over time, and commit results when complete. Adventurer actions (travel, forage, deliver) extend the same base.
+A time-based unit of work. An action may validate inputs, reserve goods through a transaction, tick down over time, and commit results when complete. Adventurer actions (travel, forage, track, shoot, deliver) extend the same base.
 
 ### Good
 
@@ -99,7 +99,7 @@ An equippable item with durability-related degradation, such as swords, spears, 
 
 ### Adventurer
 
-A person who belongs to no building, with class, rank, skills, attributes, traits, inventory, equipment slots and a wallet. One Scout exists today. The adventurer claims gather quests, travels, forages and delivers on their own. The player cannot recruit, equip or direct one yet.
+A person who belongs to no building, with class, rank, skills, attributes, traits, inventory, equipment slots and a wallet. Two exist today, Wren the Scout and Ash the Archer. They claim quests, travel, forage or hunt, and deliver on their own. The player cannot recruit, equip or direct one yet.
 
 ### Skill and attribute
 
@@ -111,7 +111,7 @@ A side of an adventurer's character, such as Proud or Patient. Everyone has two 
 
 ### Quest
 
-A funded request that a building posts on the board for goods it cannot make. The poster pays the reward when it posts the quest. The quest holds the money until delivery. Then the Adventurers' Guild keeps a cut, 10% today and rounded up to whole gold, and the adventurer gets the rest. Gather is the only objective kind today.
+A funded request that a building posts on the board for goods it cannot make. The poster pays the reward when it posts the quest. The quest holds the money until delivery. Then the Adventurers' Guild keeps a cut, 10% today and rounded up to whole gold, and the adventurer gets the rest. There are two kinds. A gather asks for herbs and other ingredients, and a hunt asks for animals.
 
 ### Mission / Adventure / Zone
 
@@ -126,7 +126,7 @@ Planned systems that connect the city economy to combat, loot, and exploration. 
 - building simulation
 - resource transformation
 - the Market
-- the quest board and one adventurer
+- the quest board and two adventurers
 - gear production definitions
 - in-memory state
 

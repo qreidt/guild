@@ -52,7 +52,7 @@ Every task is done only when all of these hold:
     `tick 4464` matches the table in the plan.
   - Commit: `feat(adventurers): add Ash, an Archer who hunts`
 
-- [ ] **7. Docs and the production build.**
+- [x] **7. Docs and the production build.**
   - ADR 0010 and the glossary. `CLAUDE.md`, the roadmap, the other docs these tasks touch, and the
     cycle index. As-built deltas in `plan.md`.
   - Done when: `npm run build` passes, the built page opens and plays, and the docs describe what

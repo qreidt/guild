@@ -1,6 +1,6 @@
 # Guild canonical spec
 
-Snapshot date: 2026-12-25. First snapshot: 2026-04-06.
+Snapshot date: 2026-12-26. First snapshot: 2026-04-06.
 
 This directory is the canonical product and architecture spec for the current `guild` repository state. It describes what the prototype is trying to be, what is already implemented, what is only partially implemented, and which parts are still planned.
 
@@ -9,15 +9,15 @@ This directory is the canonical product and architecture spec for the current `g
 - Product type: browser-based fantasy city management prototype
 - Frontend stack: Vue 3 + TypeScript + Vite + Tailwind CSS v4. Three.js and TresJS load in one lazy chunk, for the 3D city only
 - Playable surface: a 3D city that is always on screen, a panel over it for each building and for the adventurers, and tick controls
-- Simulation scope: city state, six buildings with workers and time-based actions, in-memory inventory accounts, a Market that buys, sells and exports at catalog prices, a quest board with rewards paid up front and a cut for the guild, and one adventurer who gets better at their work
-- Buildings: Lumber Mill, Iron Mine, Blacksmith, Apothecary, Adventurers' Guild, Market
-- Quests: the board, posting and settlement rules ship (CQR-60), and one adventurer claims, forages and delivers against it (CQR-61). Gather is the only objective kind
-- Adventurers: one Scout is seeded at startup, with a panel of their own. Finished work teaches them skills and attributes, and their traits choose their quests. Recruitment, parties, combat, rank progression, equipping and wages are all later work
+- Simulation scope: city state, seven buildings with workers and time-based actions, in-memory inventory accounts, a Market that buys, sells and exports at catalog prices, a quest board with rewards paid up front and a cut for the guild, and two adventurers who get better at their work
+- Buildings: Lumber Mill, Iron Mine, Blacksmith, Apothecary, Hunter's Lodge, Adventurers' Guild, Market
+- Quests: the board, posting and settlement rules ship (CQR-60), and adventurers claim, forage and deliver against it (CQR-61). There are two objective kinds, gather and hunt
+- Adventurers: Wren, a Scout, and Ash, an Archer, are there from the start, in one panel. Finished work teaches them skills and attributes. Their traits choose their quests, and an Archer likes to hunt. Recruitment, parties, combat, rank progression, equipping and wages are all later work
 - Randomness: one seeded stream per actor, pinned with the console `seed` command (ADR 0005)
 - Headless harness: `npm run console` drives the same simulation from a terminal
 - Implemented but not player-facing yet: equipment stats and slots, transaction-based inventory plumbing
 - Not implemented yet: persistence, recruitment, combat, expeditions, dungeon exploration, save/load
-- Build status: `npm run build` passes as of 2026-12-25. The lazy 3D chunk is 918 kB minified and trips Vite's chunk-size warning
+- Build status: `npm run build` passes as of 2026-12-26. The lazy 3D chunk is 943 kB minified and trips Vite's chunk-size warning
 
 ## Document map
 
@@ -51,7 +51,7 @@ This directory is the canonical product and architecture spec for the current `g
 - The app is one page: a top bar, a sidebar beside the 3D city, and a footer.
 - A loading screen covers the page until the city is drawn. If the city cannot load, the main area says so and the rest of the page keeps working.
 - The top bar shows the city's money and citizen count. Clicking `City` closes the open panel.
-- The sidebar lists the six buildings under "Buildings" and the adventurers under "People", each with a picture.
+- The sidebar lists the seven buildings under "Buildings" and the adventurers under "People", each with a picture.
 - The 3D city is an authored grid map with walls, roads, houses and one model per building. A click on a building or its sign opens its panel, and the camera flies there.
 - The panel of a production building shows its money, one progress row per worker and the inventory. The Adventurers' Guild shows its quest board instead.
 - The Market's panel shows the stock with unit prices, a button that exports it, and recent trades. It is the only panel with a control. The Market also exports by itself when it has less than 200g. An export always leaves 100 iron ore for the Blacksmith to buy.

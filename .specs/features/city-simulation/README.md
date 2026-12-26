@@ -26,6 +26,10 @@ At application startup, the game controller creates one city with:
   - `LumberMill`
   - `IronMine`
   - `BlackSmith`
+  - `Apothecary`
+  - `HuntersLodge`
+  - `AdventurersGuild`
+  - `Market`
 
 ## Tick rules
 

@@ -22,3 +22,11 @@ objective classes would make quests non-inspectable data — the board UI and an
 future save file would hold live objects. Keeping objectives inert means adding a
 new objective kind (`hunt`, when combat arrives) is **one registry entry**: the
 board, the claim flow, and the adventurer's loop are untouched.
+
+---
+
+## Amended by the hunters-lodge cycle, 2026-12-26
+
+`hunt` arrived before combat did, for animals that run away. The board and the claim flow
+stayed as they were. The adventurer's loop got two new steps, `track` and `shoot`, because
+nothing else follows an animal or shoots at it. See ADR 0010.

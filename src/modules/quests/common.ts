@@ -111,7 +111,7 @@ export interface QuestClaimant {
  * actions here would drag `game/` into every quest consumer and close a real
  * import cycle (`quest.service` -> `objectives` -> `DeliverAction` ->
  * `quest.service`), a failure mode this repo has already shipped once. The
- * adventurer maps a step to an action; it never learns an objective *kind*.
+ * adventurer maps a step to an action, and that needs no objective *kind*.
  * See ADR 0006.
  *
  * The verbs are shared across objective kinds by design: a hunt also travels and

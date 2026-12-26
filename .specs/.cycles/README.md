@@ -192,5 +192,5 @@ existed. To track a future cycle with the server, author that cycle under
   The Hunter's Lodge. A new building that posts quests for animals, cuts up what comes in and
   sells the meat. Ash, an Archer, joins Wren to do the hunting. Boars, wolves and bears wait for
   combat, which is phase 2.
-  **Status: in progress** since 2026-12-26. The 7 tasks of phase 1 are in
-  [tasks.md](./hunters-lodge/tasks.md).
+  **Status: phase 1 implemented** on 2026-12-26, branch `t3/hunters-lodge-brainstorm`. All 7
+  tasks complete. The as-built deltas are in [plan.md](./hunters-lodge/plan.md).
