@@ -31,6 +31,7 @@ export const PALETTE = {
     stoneBlue: "#8f92ad",
     stoneDark: "#84879c",
     quay: "#c2b8a8",
+    lightBand: "#c9553f",
     door: "#6f9a48",
     doorRed: "#c9553f",
     doorTeal: "#4f8f8a",
@@ -80,6 +81,7 @@ export const PALETTE = {
     roofHerbDark: "#73549a",
     roofMill: "#c9803f",
     roofStore: "#dba545",
+    roofStoreDark: "#b98633",
 
     // Trees. The first four are for conifers.
     leaves: ["#2fa37c", "#49b27a", "#a9c451", "#3b9a86", "#d2c04e"],

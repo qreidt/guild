@@ -3,6 +3,7 @@ import { PALETTE } from "../palette.ts";
 import { BuildingKit } from "./building-kit.ts";
 import type { Vec3 } from "./kit.ts";
 import type { MeshData } from "./mesh-data.ts";
+import { HARBOR_HOUSES } from "./harbor.ts";
 import { barrel, crate, flag, logs, posts, steps } from "./props.ts";
 
 /**
@@ -336,6 +337,7 @@ export const CHIMNEYS: Partial<Record<BuildingID, readonly Vec3[]>> = {
 export const STRUCTURE_MODELS: Record<string, MeshData> = {
     port: build(28, port),
     storage: build(49, storage),
+    ...HARBOR_HOUSES,
 };
 
 export const BOAT: MeshData = build(61, boat);

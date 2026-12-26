@@ -43,7 +43,7 @@ Every task is done only when all of these hold:
     the stone.
   - Commit: `feat(city): build a stone quay and two piers`
 
-- [ ] **4. Warehouses, harbor master and boatyard.**
+- [x] **4. Warehouses, harbor master and boatyard.**
   - Three plots in `STRUCTURE_PLOTS` and their models in `city/kit/harbor.ts`.
   - Done when: the grid accepts the plots, and no house on the lanes has moved.
   - Commit: `feat(city): add the port's warehouses, tower and boatyard`

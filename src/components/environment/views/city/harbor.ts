@@ -2,7 +2,8 @@ import type { GroundRect, Road, Vec2 } from "./town-layout.ts";
 
 /**
  * Where the parts of the harbor stand: the stone quay along the shore and two piers.
- * `kit/harbor.ts` builds the shapes. Plain data, no Vue and no `three`.
+ * Its three houses are plots in `town-layout.ts`. `kit/harbor.ts` builds the shapes.
+ * Plain data, no Vue and no `three`.
  */
 
 /** Paved ground from the lawn, over the beach, to deep water. Its long side faces the sea. */
