@@ -1,0 +1,56 @@
+# Tasks: the Hunter's Lodge, phase 1
+
+> Design in [`plan.md`](./plan.md). Markers: `[ ]` to do, `[-]` in progress, `[x]` done.
+> One task at a time, one commit per task, and then one PR. Paths are under `src/`.
+
+Every task is done only when all of these hold:
+
+- `npx vue-tsc -b --force` and `npm test` pass.
+- The check in the task gives the number it names, in `npm run console`. `tick 1488` plays a
+  month of 31 days at once.
+- When the change is on screen, the running game shows it with no console errors.
+
+---
+
+- [ ] **1. Animals and goods.**
+  - Rabbit, pheasant, fox and deer. Meat, three pelts, feather and antler. Values as in the plan.
+  - Shapes from `visual-plan/animals.ts`, and their pictures saved from the icons page.
+  - Done when: the picture tests pass, and a month still has 53 fulfilled quests.
+  - Commit: `feat(items): add game animals and what they give`
+
+- [ ] **2. The hunt objective.**
+  - `modules/world/hunting.ts` with its tests, and the `hunt` kind with its resolver.
+  - Tests: a new hunter and level 50 get the numbers in the plan, and four rabbits need four.
+  - Done when: `npm test` passes. Nobody posts a hunt yet.
+  - Commit: `feat(quests): add the hunt objective`
+
+- [ ] **3. Track and shoot.**
+  - `TrackAction` and `ShootAction` with their lessons. The adventurer turns the steps into them.
+  - Tests under a pinned seed: a shot is 1 tick for every animal, at level 0 and at level 50. A hit
+    brings one animal, a miss brings none and leads back to tracking, and both teach.
+  - Commit: `feat(adventurers): track and shoot`
+
+- [ ] **4. The lodge stands in the city.**
+  - The building with two waiting workers, the plot, the path, the longhouse and its colors.
+  - The pictures of the lodge and of Hunter 1 and Hunter 2.
+  - Done when: a click on the lodge opens its panel, and the camera shows the building beside it.
+  - Commit: `feat(city): build the Hunter's Lodge at the wood's edge`
+
+- [ ] **5. The lodge works.**
+  - It posts quests, cuts up animals and sells. One seller at a time.
+  - Done when: after `tick 1488` with Wren alone there are 54 fulfilled quests, 13 of them hunts,
+    and the lodge has about 176g and no meat older than one sale.
+  - Commit: `feat(lodge): post hunts and sell the meat`
+
+- [ ] **6. Ash, the Archer.**
+  - Ash joins the roster, with a portrait. An Archer likes hunting.
+  - Done when: after `tick 1488` there are about 113 fulfilled quests, 53 of them hunts, and
+    `tick 4464` matches the table in the plan.
+  - Commit: `feat(adventurers): add Ash, an Archer who hunts`
+
+- [ ] **7. Docs and the production build.**
+  - ADR 0010 and the glossary. `CLAUDE.md`, the roadmap, the other docs these tasks touch, and the
+    cycle index. As-built deltas in `plan.md`.
+  - Done when: `npm run build` passes, the built page opens and plays, and the docs describe what
+    the game does now.
+  - Commit: `docs(lodge): record the Hunter's Lodge`
