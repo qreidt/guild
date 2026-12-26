@@ -15,9 +15,9 @@ function lab(hex: string): [number, number, number] {
 }
 
 test("no home has the roof color of a game building or of the port", () => {
-    const { roofGuild, roofSmith, roofHerb, roofMill, roofStore } = PALETTE;
+    const { roofGuild, roofSmith, roofHerb, roofLodge, roofMill, roofStore } = PALETTE;
     for (const roof of Object.values(PALETTE.homeRoofs).flat()) {
-        for (const taken of [roofGuild, roofSmith, roofHerb, roofMill, roofStore]) {
+        for (const taken of [roofGuild, roofSmith, roofHerb, roofLodge, roofMill, roofStore]) {
             const [a, b] = [lab(roof), lab(taken)];
             assert.ok(Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) > 15, `${roof} is too close to ${taken}`);
         }

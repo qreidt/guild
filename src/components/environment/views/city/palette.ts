@@ -54,6 +54,7 @@ export const PALETTE = {
         trim: "#a86f3d",
         bark: "#94573a",
         barrel: "#a4683c",
+        log: ["#b0713f", "#9c6236", "#a56a3b"],
         dock: ["#d6a067", "#c48d58"],
         hull: ["#b56f45", "#a4603c"],
         deck: "#6d3f2b",
@@ -79,6 +80,7 @@ export const PALETTE = {
     roofSmith: "#5d6079",
     roofHerb: "#8c6bb4",
     roofHerbDark: "#73549a",
+    roofLodge: "#7a2f4a",
     roofMill: "#c9803f",
     roofStore: "#dba545",
     roofStoreDark: "#b98633",
@@ -119,6 +121,8 @@ export const PALETTE = {
         /** The fur, and the skin inside. */
         pelts: { rabbit: ["#a9825f", "#e0c6a4"], fox: ["#dd7433", "#f3cfa0"], deer: ["#b4764a", "#d9a878"] },
         meat: { red: "#c2473a", cut: "#d96a58", fat: "#f3d9c2" },
+        /** Ham and sausage. */
+        smoked: ["#a5482f", "#8c3a2a"],
         feathers: [["#b8622f", "#5b3a2c"], ["#1f7a5c", "#e2b650"], ["#fff3da", "#7a7c86"]],
     },
 

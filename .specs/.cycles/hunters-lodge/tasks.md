@@ -34,7 +34,7 @@ Every task is done only when all of these hold:
   - Done when: `npm test` passes, and a hunt posted by hand ends with the animals delivered.
   - Commit: `feat(quests): add the hunt objective`
 
-- [ ] **4. The lodge stands in the city.**
+- [x] **4. The lodge stands in the city.**
   - The building with two waiting workers, the plot, the path, the longhouse and its colors.
   - The pictures of the lodge and of Hunter 1 and Hunter 2.
   - Done when: a click on the lodge opens its panel, and the camera shows the building beside it.

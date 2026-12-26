@@ -37,6 +37,7 @@ const WORKER_LABEL_PREFIX: Partial<Record<BuildingID, string>> = {
     [BuildingID.IronMine]: 'Miner',
     [BuildingID.LumberMill]: 'Lumberjack',
     [BuildingID.Apothecary]: 'Herbalist',
+    [BuildingID.HuntersLodge]: 'Hunter',
     [BuildingID.Market]: 'Trader',
 };
 

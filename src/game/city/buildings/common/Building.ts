@@ -8,6 +8,7 @@ export enum BuildingID {
     IronMine = 'IronMine',
     LumberMill = 'LumberMill',
     Apothecary = 'Apothecary',
+    HuntersLodge = 'HuntersLodge',
     AdventurersGuild = 'AdventurersGuild',
     Market = 'market',
 }
