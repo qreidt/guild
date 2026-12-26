@@ -113,7 +113,8 @@ export interface Mountain {
 // i.e. cell column i = 5, so growing south too would pull sea into the interior.
 // Later the west wall moved out to the end of the west road, which almost doubled
 // the town. Winding lanes and their houses fill that part (`lanes.ts`). Room for new
-// buildings is in the north-east, i -8..-5 and j -6..-1, and along the east wall.
+// buildings is in the north-east, i -8..-5 and j -6..-1, around the Adventurers'
+// Guild, and along the east wall.
 // Everything downstream (walls, gates, roads) derives from these four bounds.
 // ---------------------------------------------------------------------------
 
@@ -177,16 +178,14 @@ const BUILDING_PLOTS: Partial<Record<BuildingID, BuildingPlot>> = {
     // abutting the extended j=0 road — no trail extension needed. One of the
     // plots the expansion opened up.
     [BuildingID.Apothecary]: { anchor: [-8, 1], offset: [0, 0], scale: 1.0, tone: "#4a6b46", yard: { x: 0, z: 0, w: 5.8, d: 5.2 } },
-    // Kitty-corner to the Market plot [2, 2] on the open ground between the
-    // market square and the west-band housing — where work is offered belongs
-    // beside where goods are traded. Sits on the southern band (i = 3..4) that
-    // stays clear of houses and trees, so nothing had to move to make room.
+    // In the north-east, inside the north gate. It stood beside the Market until the
+    // harbor took that ground.
     [BuildingID.AdventurersGuild]: { anchor: [-6, -2], offset: [0, 0], scale: 1.0, tone: "#c2a15a", yard: { x: 0, z: 0, w: 6.2, d: 6.2 } },
 };
 
 // ---------------------------------------------------------------------------
-// Decorative authored structures (not game buildings) — the port + its storage
-// warehouse, placed on the reserved southern band next to the sea and the farm.
+// Decorative authored structures (not game buildings) — the old port, its storage
+// house and the houses of the harbor, on the southern band next to the sea.
 // Each is a grid occupant (collision-checked, must be on grass) rendered by a
 // model-keyed mesh in CityGlobalView3D.vue.
 // ---------------------------------------------------------------------------
@@ -461,7 +460,7 @@ export interface StructureTransform {
     scale: number;
 }
 
-/** Decorative authored structures (port, storage), ready to render. */
+/** Decorative authored structures (the port, storage, the harbor's houses), ready to render. */
 export const STRUCTURES: StructureTransform[] = STRUCTURE_PLOTS.map((s) => {
     const [cx, cz] = blockCenter(s.anchor[0], s.anchor[1], s.w, s.d);
     return {
@@ -583,7 +582,7 @@ export function isOpenGrass(x: number, z: number, margin = 0, road_margin = marg
     );
 }
 
-/** Single houses (1×1). `kit/houses.ts` picks their model and roof. */
+/** Single houses (1×1). `kit/houses.ts` picks their model and colors. */
 export const DECORATIVE_HOUSES: HouseTransform[] = HOUSE_SINGLES.map(([i, j]) => ({
     id: `house-${i}-${j}`,
     position: cellCenter(i, j),

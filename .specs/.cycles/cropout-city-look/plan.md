@@ -256,3 +256,6 @@ no console errors, and a screenshot beside the prototype still. Then one commit.
   gaps and angles. They are off the grid and hold no cells, unlike the older houses. The
   lanes take most of that land, so room for new buildings is now in the north-east.
   Three walkers use each lane, so there are 51 in all.
+- **Task 5, changed later.** Homes are no longer always red. Since 2026-12-25 they have five
+  roof colors, six wall colors and seven models. See
+  [bigger-port-and-varied-houses](../bigger-port-and-varied-houses/plan.md).

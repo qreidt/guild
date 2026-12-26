@@ -184,7 +184,7 @@ existed. To track a future cycle with the server, author that cycle under
 - No Linear issue yet, folder
   [bigger-port-and-varied-houses/](./bigger-port-and-varied-houses/).
   A bigger port and houses that differ. The Adventurers' Guild moved to the north-east and left
-  the lawn south of the Market free. The plan puts a stone quay with piers, ships and a
-  lighthouse there, and gives the homes seven models and new roof and wall colors.
-  **Status: in progress** since 2026-12-25, branch `feat/bigger-port-and-varied-houses`. The user
-  approved the plan.
+  the lawn south of the Market free. A stone quay with piers, ships and a lighthouse now stands
+  there, and the homes have seven models and new roof and wall colors.
+  **Status: implemented** on 2026-12-25, branch `feat/bigger-port-and-varied-houses`. All 6 tasks
+  complete. The as-built deltas are in [plan.md](./bigger-port-and-varied-houses/plan.md).

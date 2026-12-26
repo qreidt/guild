@@ -3,8 +3,8 @@
 > Design in [`plan.md`](./plan.md). Markers: `[ ]` to do, `[-]` in progress, `[x]` done.
 > **Gate:** the user approves the plan first. Approved on 2026-12-25.
 > One task at a time, one commit per task. `city/` is
-> `src/components/environment/views/city/`. The code of the prototype is in
-> [`visual-plan/prototype.patch`](./visual-plan/prototype.patch). Take each task's part from it.
+> `src/components/environment/views/city/`. The prototype's code is a patch in commit `8096804`.
+> Each task took its part from it.
 
 Every task is done only when all of these hold:
 
@@ -55,7 +55,7 @@ Every task is done only when all of these hold:
   - Done when: the ships bob, and stand still when the system asks for less motion.
   - Commit: `feat(city): moor ships and light a lighthouse`
 
-- [ ] **6. Measure and update the docs.**
+- [x] **6. Measure and update the docs.**
   - Measure draw calls and frame rate again in the finished game, and note them in `plan.md`.
   - `CLAUDE.md`: the port, the colors of the homes, and the guild's plot in the north-east.
   - The comments in `town-layout.ts` that still describe the guild beside the Market.

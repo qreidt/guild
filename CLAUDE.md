@@ -42,7 +42,15 @@ inventory, and a market economy.
     `town-layout.ts` only marks cells nobody can build on.
   - **Shapes**: `city/kit/` builds them as arrays. A new game building needs a plot in
     `BUILDING_PLOTS` and a model in `kit/landmarks.ts`. A test fails if a plot has no model.
-  - **Colors**: all in `city/palette.ts`. Each game building has its own roof color.
+  - **Colors**: all in `city/palette.ts`. Each game building has its own roof color. Homes use
+    `homeRoofs` and `homeWalls`, and a test fails if one comes too close to a game building's
+    roof.
+  - **Homes**: `kit/houses.ts` holds seven models. Each is three meshes, frame, plaster and roof,
+    so every copy has its own colors. A home takes the look least like its neighbors, from a
+    fixed seed.
+  - **Harbor**: south of the Market, and scenery only. `city/harbor.ts` says where the quay,
+    piers, breakwater and ships are, and `kit/harbor.ts` builds them. Its three houses are plots
+    in `STRUCTURE_PLOTS`. A test fails if a ship touches a pier or a walker runs into cargo.
   - **Motion**: anything that moves by itself checks `prefersStill()` from
     `city/motion.ts`.
 - **Panels** (`src/components/panels/`): a building opens in a house-shaped panel over the
@@ -79,7 +87,7 @@ inventory, and a market economy.
   The two side walls run on across the beach and end in the shallows. The town grew inland
   because water starts at world `x = 14` — cell column `i = 5` — so symmetric growth would
   pull sea into the interior. Room for new buildings is in the north-east, `i −8…−5` and
-  `j −6…−1`, and along the east wall.
+  `j −6…−1`, around the Adventurers' Guild at `[-6, -2]`, and along the east wall.
   Everything downstream derives from the four `INTERIOR_*` bounds in `town-layout.ts`; there
   is no `TOWN_HALF_CELLS`.
 - The **west quarter** is off the grid on purpose. `city/lanes.ts` holds its winding lanes and

@@ -1,13 +1,13 @@
 # Plan: a bigger port and houses that differ
 
 > Implements [`request.md`](./request.md). Tasks are in [`tasks.md`](./tasks.md).
-> **Status: approved** by the user on 2026-12-25, with the three decisions below.
+> **Status: implemented** on 2026-12-25. The user approved the plan and the three decisions below.
+> What differs from it is in [As-built deltas](#as-built-deltas).
 
 ![The same place, as planned](./visual-plan/stills/planned.jpg)
 
 The pictures come from a working prototype, a copy of the game with this plan built in. Its
-code is in [`visual-plan/prototype.patch`](./visual-plan/prototype.patch), and the game does not
-load it. In that copy the typecheck and all 113 tests pass, 6 of them new.
+code went into `src/` task by task. The patch it came from is in commit `8096804`.
 
 ## Decisions
 
@@ -111,9 +111,25 @@ Measured in headless Chrome at 1400 × 900, shadows included.
 
 The browser caps the rate at 60. No slower computer was tested.
 
+These numbers are from the prototype. The finished game has the same cost, measured with its
+sidebar and top bar around the city: 70 to 112 draw calls and 2.01 M to 2.19 M triangles at the
+start, 98 to 147 and 2.31 M to 2.51 M at the farthest zoom, at 60 fps.
+
 ## Not in this cycle
 
 - Trade by sea, goods in the port, or ships that arrive and leave.
 - Homes that say something about who lives in them.
 - More room for buildings. The port takes the last open ground by the shore. New buildings go to
   the north-east, where the Adventurers' Guild now has one plot.
+
+## As-built deltas
+
+![The port in the finished game](./visual-plan/stills/built.jpg)
+
+- **Task 2.** The straw roof is now equally thick from ridge to eave. In the prototype it thinned
+  out to a hook at the eave, and a small hole showed the ground through it.
+- **Task 2.** Homes in the terraces shift by up to 0.22 units, not 0.2.
+- **Task 3.** Three barrels stand further from the path. People brushed past them. A test now
+  walks everyone past the cargo and the harbor's houses.
+- **Task 3.** `harbor.test.ts` came in here, not in task 5, and grew with each task. There are 9
+  new tests, not 6, and 116 in all.
