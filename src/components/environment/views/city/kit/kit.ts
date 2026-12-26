@@ -107,6 +107,8 @@ export interface BlobOptions {
     lumps?: number;
     /** Round shading for leaves and fruit. Rocks stay faceted. */
     smooth?: boolean;
+    /** Leave out the random turn, so a stretch keeps its direction. */
+    steady?: boolean;
     ao?: number;
 }
 
@@ -236,12 +238,20 @@ export class Kit {
         return this.pop();
     }
 
+    /** A round stick from one point to another: radius at the start, radius at the end. */
+    stick(from: Vec3, to: Vec3, r0: number, r1: number, hex: string, sides = 7): this {
+        const [x, y, z] = sub(to, from);
+        const length = Math.hypot(x, y, z);
+        this.push(...from, Math.atan2(z, y)).push(0, 0, 0, 0, 0, -Math.asin(x / length));
+        return this.cylinder(r0, r1, length, 0, 0, 0, hex, { sides, ao: 0.1 }).pop(2);
+    }
+
     /** A lumpy ball around its position: rocks when faceted, leaves and fruit when smooth. */
     blob(r: number, x: number, y: number, z: number, hex: string, options: BlobOptions = {}): this {
-        const { sx = 1, sy = 1, sz = 1, detail = 1, lumps = 0.12, smooth = false, ao = 0.35 } = options;
+        const { sx = 1, sy = 1, sz = 1, detail = 1, lumps = 0.12, smooth = false, steady = false, ao = 0.35 } = options;
         const color = this.tint(hex);
         const shade = (p: Vec3): number => 1 - ao + ao * clamp01((p[1] / (r * sy) + 1) / 2) * 1.15;
-        this.push(x, y, z, 0, this.rnd() * 6);
+        this.push(x, y, z, 0, steady ? 0 : this.rnd() * 6);
 
         const { points, faces } = BALLS[detail];
         const placed = points.map((p): Vec3 => {

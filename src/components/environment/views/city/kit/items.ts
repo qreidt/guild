@@ -1,8 +1,9 @@
 import { ItemID } from "../../../../../modules/items/id.ts";
 import { PALETTE } from "../palette.ts";
+import { deer, fox, pheasant, rabbit } from "./animals.ts";
 import { BuildingKit } from "./building-kit.ts";
 import type { MeshData } from "./mesh-data.ts";
-import { logs } from "./props.ts";
+import { antlers, hide, logs } from "./props.ts";
 
 /**
  * The goods a building can hold, one small shape each, plus the coin and a sack that
@@ -21,6 +22,7 @@ const FRONT = Math.PI / 4;
 const C = PALETTE.items;
 const { wood: WOOD, steel: STEEL, steelDark: STEEL_DARK, brass: BRASS } = PALETTE;
 const BRIGHT = { smooth: true, ao: 0 };
+const FLESH = { smooth: true, steady: true, lumps: 0.025, ao: 0.32 };
 
 /** Three stems in a tied bunch. Without a bloom, a leaf tops each stem. */
 function bunch(leaf: string, bloom?: string): Draw {
@@ -305,6 +307,53 @@ function bandage(k: BuildingKit): void {
     k.box(0.72, 0.04, 0.5, 0, 0, 0.4, C.linen[0], { bevel: 0.01 });
 }
 
+function meat(k: BuildingKit): void {
+    const { red, cut, fat } = PALETTE.animals.meat;
+    k.push(0, 0.36, 0, 0, FRONT, 0.35);
+    k.blob(0.34, 0.12, 0, 0, red, { ...FLESH, sx: 1.3, sz: 0.7 });
+    k.blob(0.27, 0.2, 0.03, 0.12, cut, { ...FLESH, sx: 1.25, sz: 0.6 });
+    k.blob(0.3, 0.1, -0.14, 0.02, fat, { ...FLESH, sx: 1.3, sy: 0.6, sz: 0.7 });
+    k.stick([-0.2, 0, 0], [-0.62, 0, 0], 0.085, 0.07, PALETTE.bone);
+    for (const s of [-1, 1]) k.blob(0.1, -0.66, s * 0.07, 0, PALETTE.bone, FLESH);
+    k.pop();
+}
+
+/** A hide with its skin side up. The tail is for a fox. */
+function pelt([fur, skin]: string[], tail?: string): Draw {
+    return (k) => {
+        k.push(0, 0.62, 0, -0.35, FRONT);
+        hide(k, fur, 1.15);
+        k.push(0, 0, 0.04);
+        hide(k, skin, 0.82);
+        k.pop();
+        if (tail) {
+            k.blob(0.13, 0, -0.6, 0, fur, { ...FLESH, sy: 1.9, sz: 0.5 });
+            k.blob(0.1, 0, -0.81, 0.01, tail, { ...FLESH, sy: 1.3, sz: 0.55 });
+        }
+        k.pop();
+    };
+}
+
+function feathers(k: BuildingKit): void {
+    k.push(0, 0, 0, 0, FRONT);
+    PALETTE.animals.feathers.forEach(([vane, tip], i) => {
+        k.push(0, 0, 0, 0, 0, (1 - i) * 0.45);
+        k.stick([0, 0, 0], [0, 1, 0], 0.022, 0.012, PALETTE.bone, 6);
+        k.blob(0.15, 0, 0.66, 0, vane, { ...FLESH, sy: 2.4, sz: 0.2 });
+        k.blob(0.1, 0, 0.92, 0.01, tip, { ...FLESH, sy: 1.3, sz: 0.28 });
+        k.pop();
+    });
+    k.box(0.16, 0.1, 0.14, 0, 0.06, 0, WOOD.rope, { bevel: 0.03 });
+    k.pop();
+}
+
+function antler(k: BuildingKit): void {
+    k.push(0, 0.02, 0, 0, FRONT);
+    antlers(k, 0, 0, 0, 1.3);
+    k.box(0.34, 0.12, 0.2, 0, -0.06, 0, PALETTE.timberDark, { bevel: 0.04 });
+    k.pop();
+}
+
 function sack(k: BuildingKit): void {
     k.blob(0.5, 0, 0.42, 0, C.sack[0], { sy: 0.86, smooth: true, lumps: 0.07, ao: 0.45 });
     k.cylinder(0.24, 0.17, 0.16, 0, 0.76, 0, C.sack[1], { sides: 10 });
@@ -357,6 +406,17 @@ const DRAWINGS: Partial<Record<ItemID, Draw>> = {
         [0, 0.26, 0, 0.37, C.sulfur[0]], [0.36, 0.18, 0.18, 0.25, C.sulfur[1]],
         [-0.3, 0.16, 0.26, 0.22, C.sulfur[2]], [0.1, 0.12, 0.44, 0.16, C.sulfur[1]],
     ]),
+
+    [ItemID.Rabbit]: rabbit,
+    [ItemID.Pheasant]: pheasant,
+    [ItemID.Fox]: fox,
+    [ItemID.Deer]: deer,
+    [ItemID.Meat]: meat,
+    [ItemID.RabbitPelt]: pelt(PALETTE.animals.pelts.rabbit),
+    [ItemID.FoxPelt]: pelt(PALETTE.animals.pelts.fox, PALETTE.animals.fox.belly),
+    [ItemID.DeerPelt]: pelt(PALETTE.animals.pelts.deer),
+    [ItemID.Feather]: feathers,
+    [ItemID.Antler]: antler,
 
     [ItemID.HealthPotion]: potion(C.potion.health),
     [ItemID.ManaPotion]: potion(C.potion.mana),

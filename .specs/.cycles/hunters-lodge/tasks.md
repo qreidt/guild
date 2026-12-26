@@ -12,7 +12,7 @@ Every task is done only when all of these hold:
 
 ---
 
-- [ ] **1. Animals and goods.**
+- [x] **1. Animals and goods.**
   - Rabbit, pheasant, fox and deer. Meat, three pelts, feather and antler. Values as in the plan.
   - Shapes from `visual-plan/animals.ts`, and their pictures saved from the icons page.
   - Done when: the picture tests pass, and a month still has 53 fulfilled quests.

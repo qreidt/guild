@@ -73,6 +73,20 @@ export enum ItemID {
     ValerianRoot = 'ValerianRoot',
     Sulfur = 'Sulfur',
 
+    // Prey
+    Rabbit = 'Rabbit',
+    Pheasant = 'Pheasant',
+    Fox = 'Fox',
+    Deer = 'Deer',
+
+    // What prey gives
+    Meat = 'Meat',
+    RabbitPelt = 'RabbitPelt',
+    FoxPelt = 'FoxPelt',
+    DeerPelt = 'DeerPelt',
+    Feather = 'Feather',
+    Antler = 'Antler',
+
     // Everyday goods
     KelpSoap = 'KelpSoap',
     CoughSyrup = 'CoughSyrup',
