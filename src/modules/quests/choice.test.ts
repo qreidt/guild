@@ -26,6 +26,14 @@ function open(item: ItemID, quantity: number, reward: number): Quest {
     };
 }
 
+function hunt(item: ItemID, quantity: number, reward: number): Quest {
+    return {
+        ...open(item, quantity, reward),
+        poster: BuildingID.HuntersLodge,
+        objective: { kind: 'hunt', item, quantity, location: Location.Forest },
+    };
+}
+
 function done(item: ItemID, claimant = wren.id): Quest {
     return { ...open(item, 1, 1), claimant, status: QuestStatus.Fulfilled };
 }
@@ -84,6 +92,29 @@ test("ten newer quests weigh as much as a trait, so nothing waits forever", () =
     // The hard one is the ninth quest after the easy one, then the tenth. A tie goes to the oldest.
     assert.equal(pick([easy, ...later(8), hard], Trait.Proud), ItemID.Sulfur);
     assert.equal(pick([easy, ...later(9), hard], Trait.Proud), ItemID.Kelp);
+});
+
+test("someone who likes to hunt takes a hunt, unless a herb has waited for ten quests", () => {
+    const later = (count: number) => Array.from({ length: count }, () => done(ItemID.Mint));
+    const herb = open(ItemID.Kelp, 21, 21);
+    const rabbits = hunt(ItemID.Rabbit, 4, 24);
+    const hunter = (board: Quest[]) => chooseQuest(board, wren, [], 'hunt')?.objective.item;
+
+    assert.equal(pick([herb, rabbits]), ItemID.Kelp);
+    assert.equal(hunter([herb, rabbits]), ItemID.Rabbit);
+    assert.equal(hunter([herb, ...later(8), rabbits]), ItemID.Rabbit);
+    assert.equal(hunter([herb, ...later(9), rabbits]), ItemID.Kelp);
+
+    // With no hunt on the board they still work.
+    assert.equal(hunter([herb]), ItemID.Kelp);
+});
+
+test("what someone likes weighs as much as one trait", () => {
+    const board = [hunt(ItemID.Rabbit, 4, 24), hunt(ItemID.Deer, 1, 32), open(ItemID.Mint, 5, 5)];
+
+    // Both hunts are liked, so the trait picks between them.
+    assert.equal(chooseQuest(board, wren, [Trait.Proud], 'hunt')?.objective.item, ItemID.Deer);
+    assert.equal(chooseQuest(board, wren, [Trait.Humble], 'hunt')?.objective.item, ItemID.Rabbit);
 });
 
 test("a board with nothing open gives nothing", () => {

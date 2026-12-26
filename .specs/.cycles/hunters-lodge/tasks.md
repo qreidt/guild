@@ -46,7 +46,7 @@ Every task is done only when all of these hold:
     and the lodge has about 176g and no meat older than one sale.
   - Commit: `feat(lodge): post hunts and sell the meat`
 
-- [ ] **6. Ash, the Archer.**
+- [x] **6. Ash, the Archer.**
   - Ash joins the roster, with a portrait. An Archer likes hunting.
   - Done when: after `tick 1488` there are about 113 fulfilled quests, 53 of them hunts, and
     `tick 4464` matches the table in the plan.

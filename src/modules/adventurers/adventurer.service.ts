@@ -43,15 +43,20 @@ class AdventurerService {
 }
 
 /**
- * Exactly one adventurer, and deliberately the worst case: a Scout with **zero
- * herbalism proficiency**. If the loop closes for them it closes for everyone,
- * and the additive find chance is exercised at the value that would break a
- * multiplicative one from the first tick rather than the first promotion.
+ * Wren and Ash, and both start with no skill at all. If someone who knows nothing about
+ * herbs or about hunting can finish a quest, everyone can.
  *
- * Recruitment is a later cycle. Nothing here grows the roster.
+ * Ash came with the Hunter's Lodge. With Wren alone, each hunt only takes the place of a
+ * trip for herbs.
+ *
+ * New ones go to the end. An id comes from the order here, and it seeds someone's traits and
+ * their luck. Recruitment is a later cycle. Nothing here grows the roster.
  */
 function seedRoster(): Adventurer[] {
-    return [new Adventurer('Wren', AdventurerClass.Scout)];
+    return [
+        new Adventurer('Wren', AdventurerClass.Scout),
+        new Adventurer('Ash', AdventurerClass.Archer),
+    ];
 }
 
 // Reactive singleton, matching `questService`: engine writes (a location change,
