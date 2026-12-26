@@ -48,3 +48,30 @@ export function steps(k: BuildingKit, x: number, z: number, count: number, width
 export function posts(k: BuildingKit, size: number, height: number, x: number, reach: number, z: number): void {
     for (const s of [-1, 1]) k.box(size, height, size, x + s * reach, 0, z, PALETTE.timber, { bevel: 0.04, skew: 0.02 });
 }
+
+export function sack(k: BuildingKit, x: number, y: number, z: number, s = 1): void {
+    const tone = PALETTE.items.sack[k.rnd() < 0.5 ? 0 : 1];
+    k.blob(0.26 * s, x, y + 0.2 * s, z, tone, { sy: 0.85, lumps: 0.08, smooth: true });
+    k.cylinder(0.07 * s, 0.11 * s, 0.14 * s, x, y + 0.38 * s, z, tone, { sides: 7 });
+}
+
+/** Rope in a flat ring. */
+export function coil(k: BuildingKit, x: number, y: number, z: number): void {
+    for (let i = 0; i < 3; i++) k.cylinder(0.32 - i * 0.03, 0.32 - i * 0.03, 0.09, x, y + i * 0.08, z, i % 2 ? PALETTE.wood.rope : PALETTE.items.sack[1], { sides: 11 });
+    k.cylinder(0.13, 0.13, 0.02, x, y + 0.25, z, PALETTE.timberDark, { sides: 9 });
+}
+
+/** An iron post that ships tie up to. */
+export function bollard(k: BuildingKit, x: number, y: number, z: number): void {
+    k.cylinder(0.17, 0.13, 0.34, x, y, z, PALETTE.iron, { sides: 9 });
+    k.cylinder(0.2, 0.17, 0.12, x, y + 0.32, z, PALETTE.iron, { sides: 9 });
+}
+
+export function lantern(k: BuildingKit, x: number, y: number, z: number, s = 1): void {
+    k.push(x, y, z, 0, 0, 0, s);
+    k.box(0.26, 0.16, 0.26, 0, 0, 0, PALETTE.stoneDark, { bevel: 0.04 });
+    k.box(0.12, 1.5, 0.12, 0, 0.1, 0, PALETTE.timberDark, { bevel: 0.03 });
+    k.box(0.26, 0.3, 0.26, 0, 1.6, 0, PALETTE.brass, { bevel: 0.04, ao: 0 });
+    k.box(0.36, 0.1, 0.36, 0, 1.9, 0, PALETTE.iron, { bevel: 0.03, taper: 0.6 });
+    k.pop();
+}

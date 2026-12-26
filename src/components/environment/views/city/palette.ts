@@ -1,4 +1,4 @@
-/** Every color in the 3D city. Roof color tells the player what a building is, and homes are always red. */
+/** Every color in the 3D city. Each game building has a roof color that no home has. */
 export const PALETTE = {
     // Light
     sun: "#ffe9c4",
@@ -30,6 +30,8 @@ export const PALETTE = {
     stone: "#a9abbb",
     stoneBlue: "#8f92ad",
     stoneDark: "#84879c",
+    quay: "#c2b8a8",
+    lightBand: "#c9553f",
     door: "#6f9a48",
     doorRed: "#c9553f",
     doorTeal: "#4f8f8a",
@@ -64,7 +66,14 @@ export const PALETTE = {
     herbs: ["#8fce5e", "#5dbb8c", "#c98be0"],
 
     // Roofs
-    roofs: ["#c4696c", "#b85d64", "#cd7a72", "#b9605c"],
+    homeRoofs: {
+        red: ["#c4696c", "#b85d64", "#cd7a72", "#b9605c"],
+        brown: ["#96654c", "#85573f"],
+        moss: ["#8a9a5b", "#7b8b52"],
+        clay: ["#b9a48c", "#a99580"],
+        straw: ["#cda36a", "#bb8f5c"],
+    },
+    homeWalls: ["#f0e2c4", "#fdf8ee", "#f0bf5c", "#e59a7c", "#a9c386", "#93bccb"],
     roofGuild: "#4b86b4",
     roofGuildDark: "#3f739c",
     roofSmith: "#5d6079",
@@ -72,6 +81,7 @@ export const PALETTE = {
     roofHerbDark: "#73549a",
     roofMill: "#c9803f",
     roofStore: "#dba545",
+    roofStoreDark: "#b98633",
 
     // Trees. The first four are for conifers.
     leaves: ["#2fa37c", "#49b27a", "#a9c451", "#3b9a86", "#d2c04e"],

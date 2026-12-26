@@ -11,7 +11,8 @@ import { linearRgb, type MeshData } from "./kit/mesh-data.ts";
  */
 const SHORE: readonly (readonly [x: number, z: number])[] = [
     [34, -250], [24, -170], [29, -120], [18, -88], [25, -66], [17.6, -47], [19.6, -36],
-    // In front of the town. The bay at z = -7 to -2 is the harbor.
+    // In front of the town. The old port is in the bay at z = -7 to -2, and the
+    // harbor's quay covers the beach from z = 1.8 to 19.4.
     [17, -29], [17.4, -23], [16, -17], [15.4, -12.5], [14, -8.8], [11.7, -7], [11.2, -4.4],
     [12.1, -2], [14.8, -0.4], [15.8, 5], [15.4, 12], [17.4, 18], [18.4, 25],
     [15.4, 33], [17.6, 44], [26, 57], [20, 76], [27, 104], [19, 150], [30, 250],

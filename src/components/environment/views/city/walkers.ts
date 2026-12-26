@@ -1,4 +1,5 @@
 import { mulberry32 } from "../../../../modules/random/random.ts";
+import { QUAY_WALK } from "./harbor.ts";
 import { LANES } from "./lanes.ts";
 import type { Vec2 } from "./town-layout.ts";
 import type { Instance } from "./kit/mesh-data.ts";
@@ -19,6 +20,7 @@ const ROUTES: Vec2[][] = [
     [[10, -23.4], [0, -23.4], [0, -1]],
     [[0, 59], [0, 4]],
     ...LANES.map((lane) => lane.points),
+    [...QUAY_WALK],
 ];
 
 /** Three to a route. */
