@@ -1,0 +1,1394 @@
+diff --git a/src/components/environment/views/CityGlobalView3D.vue b/src/components/environment/views/CityGlobalView3D.vue
+index 1416cb9..a636da7 100644
+--- a/src/components/environment/views/CityGlobalView3D.vue
++++ b/src/components/environment/views/CityGlobalView3D.vue
+@@ -18,12 +18,14 @@ import Townsfolk from "./city/Townsfolk.vue";
+ import NatureMesh from "./city/NatureMesh.vue";
+ import KitMesh from "./city/kit/KitMesh.vue";
+ import { CROPS_MESH } from "./city/kit/crops.ts";
++import { HARBOR_MESH, LAMP } from "./city/kit/harbor.ts";
+ import { SMOKING_CHIMNEYS } from "./city/kit/houses.ts";
+ import { CHIMNEYS, FORGE, LANDMARKS, STRUCTURE_MODELS } from "./city/kit/landmarks.ts";
+ import type { Vec3 } from "./city/kit/kit.ts";
+ import type { MeshData } from "./city/kit/mesh-data.ts";
+ import { WALLS_MESH } from "./city/kit/walls.ts";
+ import { PALETTE } from "./city/palette.ts";
++import { BERTHS } from "./city/harbor.ts";
+ import { createRig, screenAt } from "./city/camera-rig.ts";
+ import { plotUnder } from "./city/cursor.ts";
+ import { SHOTS } from "./city/shots.ts";
+@@ -177,7 +179,12 @@ function placeSigns(width: number, height: number) {
+       >
+         <KitMesh :data="STRUCTURE_MODELS[s.model]" />
+       </TresGroup>
+-      <BoatMesh />
++      <KitMesh :data="HARBOR_MESH" />
++      <TresMesh :position="LAMP">
++        <TresCylinderGeometry :args="[0.4, 0.4, 0.7, 10]" />
++        <TresMeshStandardMaterial :color="PALETTE.forge" :emissive="PALETTE.sun" :emissive-intensity="1.6" />
++      </TresMesh>
++      <BoatMesh v-for="(berth, i) in BERTHS" :key="i" :berth="berth" :phase="i * 1.7" />
+ 
+       <HousesMesh />
+       <ChimneySmoke :tops="SMOKING_CHIMNEYS" />
+diff --git a/src/components/environment/views/city/BoatMesh.vue b/src/components/environment/views/city/BoatMesh.vue
+index 16a8430..55650cd 100644
+--- a/src/components/environment/views/city/BoatMesh.vue
++++ b/src/components/environment/views/city/BoatMesh.vue
+@@ -3,22 +3,28 @@ import { shallowRef } from "vue";
+ import { useLoop } from "@tresjs/core";
+ import type { Group } from "three";
+ import KitMesh from "./kit/KitMesh.vue";
++import type { Berth } from "./harbor.ts";
++import { SHIPS } from "./kit/harbor.ts";
+ import { BOAT } from "./kit/landmarks.ts";
+ import { prefersStill } from "./motion.ts";
+ 
+-/** The boat moored at the dock. It bobs and rolls a little. */
++/** A boat at its berth. It bobs and rolls a little, each in its own time. */
++const props = defineProps<{ berth: Berth; phase: number }>();
++
+ const WATERLINE = -0.42;
++const model = { ...SHIPS, boat: BOAT }[props.berth.model];
+ const boat = shallowRef<Group | null>(null);
+ 
+ useLoop().onBeforeRender(({ elapsed }) => {
+   if (!boat.value || prefersStill()) return;
+-  boat.value.position.y = WATERLINE + Math.sin(elapsed * 1.3) * 0.05;
+-  boat.value.rotation.x = Math.sin(elapsed * 0.9) * 0.04;
++  const { sway } = props.berth;
++  boat.value.position.y = WATERLINE + Math.sin(elapsed * 1.3 + props.phase) * 0.05 * sway;
++  boat.value.rotation.x = Math.sin(elapsed * 0.9 + props.phase) * 0.04 * sway;
+ });
+ </script>
+ 
+ <template>
+-  <TresGroup ref="boat" :position="[16.2, WATERLINE, -7.1]" :rotation="[0, -0.25, 0]">
+-    <KitMesh :data="BOAT" />
++  <TresGroup ref="boat" :position="[berth.x, WATERLINE, berth.z]" :rotation="[0, berth.turn, 0]">
++    <KitMesh :data="model" />
+   </TresGroup>
+ </template>
+diff --git a/src/components/environment/views/city/HousesMesh.vue b/src/components/environment/views/city/HousesMesh.vue
+index 5c2aeec..836f3a4 100644
+--- a/src/components/environment/views/city/HousesMesh.vue
++++ b/src/components/environment/views/city/HousesMesh.vue
+@@ -3,16 +3,18 @@ import KitInstances from "./kit/KitInstances.vue";
+ import { HOUSE_MODELS, HOUSES } from "./kit/houses.ts";
+ import type { Instance } from "./kit/mesh-data.ts";
+ 
+-/** Every home in the town: two draw calls per model, one for walls and one for roofs. */
++/** Every home in the town: three draw calls per model, for frames, plaster and roofs. */
+ const homes = HOUSE_MODELS.map((model, i) => {
+-  const roofs: Instance[] = HOUSES.filter((h) => h.model === i);
+-  return { model, roofs, walls: roofs.map((h) => ({ ...h, color: undefined })) };
++  const copies = HOUSES.filter((h) => h.model === i);
++  const tinted = (color: (h: (typeof copies)[number]) => string): Instance[] => copies.map((h) => ({ ...h, color: color(h) }));
++  return { model, frames: copies as Instance[], walls: tinted((h) => h.wall), roofs: tinted((h) => h.roof) };
+ });
+ </script>
+ 
+ <template>
+   <template v-for="(home, i) in homes" :key="i">
+-    <KitInstances :data="home.model.walls" :instances="home.walls" />
++    <KitInstances :data="home.model.frame" :instances="home.frames" />
++    <KitInstances :data="home.model.plaster" :instances="home.walls" />
+     <KitInstances :data="home.model.roof" :instances="home.roofs" />
+   </template>
+ </template>
+diff --git a/src/components/environment/views/city/harbor.test.ts b/src/components/environment/views/city/harbor.test.ts
+new file mode 100644
+index 0000000..414ed13
+--- /dev/null
++++ b/src/components/environment/views/city/harbor.test.ts
+@@ -0,0 +1,49 @@
++import { test } from "node:test";
++import assert from "node:assert/strict";
++import { insideCoast } from "./coast.ts";
++import { BERTHS, LIGHTHOUSE, PIERS, QUAY, QUAY_EDGE, type Berth } from "./harbor.ts";
++import { HARBOR_HOUSES, SHIPS } from "./kit/harbor.ts";
++import { BOAT } from "./kit/landmarks.ts";
++import { overlaps, type Footprint } from "./lanes.ts";
++import { LANE_HOUSES, STRUCTURES } from "./town-layout.ts";
++
++const flat = (r: { x: number; z: number; w: number; d: number }): Footprint => ({ ...r, turn: 0 });
++
++/** The water a ship covers, from its own shape. Masts and the bowsprit may reach over a pier. */
++function hullOf({ model, x, z, turn }: Berth): Footprint {
++    const { position } = { ...SHIPS, boat: BOAT }[model];
++    let [bow, stern, side] = [0, 0, 0];
++    for (let i = 0; i < position.length; i += 3) {
++        if (position[i + 1] > 0.5) continue;
++        bow = Math.max(bow, position[i]);
++        stern = Math.min(stern, position[i]);
++        side = Math.max(side, Math.abs(position[i + 2]));
++    }
++    const middle = (bow + stern) / 2;
++    return { x: x + middle * Math.cos(turn), z: z - middle * Math.sin(turn), w: bow - stern, d: 2 * side, turn };
++}
++
++test("every ship floats clear of the quay, the piers and the other ships", () => {
++    const hulls = BERTHS.map(hullOf);
++    const built = [QUAY, ...PIERS].map(flat);
++    for (const [i, hull] of hulls.entries()) {
++        const name = `${BERTHS[i].model} ${i}`;
++        assert.ok(!insideCoast(hull.x, hull.z), `${name} is on land`);
++        assert.ok(!built.some((b) => overlaps(hull, b)), `${name} is inside a pier`);
++        assert.ok(!hulls.slice(i + 1).some((other) => overlaps(hull, other)), `${name} touches another ship`);
++    }
++});
++
++test("the piers start at the quay, and the quay reaches from land to open water", () => {
++    assert.ok(insideCoast(QUAY.x - QUAY.w / 2, QUAY.z));
++    assert.ok(!insideCoast(QUAY_EDGE, QUAY.z, 2));
++    assert.ok(PIERS.some((p) => p.x - p.w / 2 <= QUAY_EDGE));
++    assert.ok(!insideCoast(...LIGHTHOUSE));
++});
++
++test("the harbor's houses stand on the quay's land side, clear of the houses on the lanes", () => {
++    const own = STRUCTURES.filter((s) => s.model in HARBOR_HOUSES);
++    assert.equal(own.length, Object.keys(HARBOR_HOUSES).length);
++    assert.ok(!LANE_HOUSES.some((h) => overlaps(h, flat(QUAY))));
++    for (const { position: [x, z] } of own) assert.ok(insideCoast(x, z, 2));
++});
+diff --git a/src/components/environment/views/city/harbor.ts b/src/components/environment/views/city/harbor.ts
+new file mode 100644
+index 0000000..6b14d1b
+--- /dev/null
++++ b/src/components/environment/views/city/harbor.ts
+@@ -0,0 +1,46 @@
++import type { GroundRect, Road, Vec2 } from "./town-layout.ts";
++
++/**
++ * Where the parts of the harbor stand: the stone quay along the shore, two piers, and
++ * the breakwater with the lighthouse. Its three houses are plots in `town-layout.ts`.
++ * `kit/harbor.ts` builds the shapes. Plain data, no Vue and no `three`.
++ */
++
++/** Paved ground from the lawn, over the beach, to deep water. Its long side faces the sea. */
++export const QUAY: GroundRect = { x: 15.75, z: 10.6, w: 6.1, d: 17.6 };
++export const QUAY_EDGE = QUAY.x + QUAY.w / 2;
++
++/** Timber piers, straight out from the quay. */
++export const PIERS: readonly GroundRect[] = [
++    { x: 21.9, z: 4.4, w: 6.4, d: 2.3 },
++    { x: 21.7, z: 14.2, w: 6, d: 2 },
++    // The cross end of the second pier
++    { x: 25.4, z: 14.2, w: 2, d: 4.4 },
++];
++
++/** Rough stones from the west end of the quay to the lighthouse. */
++export const BREAKWATER: readonly Vec2[] = [[18, 19.4], [20.4, 20.6], [22.8, 21], [24.8, 20.4]];
++export const LIGHTHOUSE: Vec2 = [26, 19.6];
++
++/** A boat at its berth. The bow points along +x before the turn. */
++export interface Berth {
++    model: "merchant" | "cog" | "boat" | "rowboat";
++    x: number;
++    z: number;
++    turn: number;
++    /** How far it rises and rolls. Small boats move more. */
++    sway: number;
++}
++
++export const BERTHS: readonly Berth[] = [
++    { model: "boat", x: 16.2, z: -7.1, turn: -0.25, sway: 1 },
++    { model: "merchant", x: 23.7, z: 7.4, turn: 0.02, sway: 0.4 },
++    { model: "cog", x: 21.45, z: 12, turn: 0.03, sway: 0.7 },
++    { model: "rowboat", x: 19.5, z: 9.8, turn: 1.4, sway: 1.2 },
++    { model: "rowboat", x: 20.6, z: 16.3, turn: 0.25, sway: 1.2 },
++    { model: "rowboat", x: 20.6, z: 2, turn: 0.2, sway: 1.2 },
++];
++
++/** The walk from the end of the main road, along the quay, to the lane that ends on the west beach. */
++export const QUAY_WALK: readonly Vec2[] = [[14.4, 0], [14.6, 3.5], [14.6, 17.6], [16.4, 20.4], [17.6, 22.6]];
++export const QUAY_ROADS: readonly Road[] = QUAY_WALK.slice(1).map((to, i) => ({ from: QUAY_WALK[i], to, width: 1.7 }));
+diff --git a/src/components/environment/views/city/kit/building-kit.ts b/src/components/environment/views/city/kit/building-kit.ts
+index 9bbd715..1a6927d 100644
+--- a/src/components/environment/views/city/kit/building-kit.ts
++++ b/src/components/environment/views/city/kit/building-kit.ts
+@@ -8,11 +8,19 @@ export interface RoofOptions {
+     columns?: number;
+     /** Put the tiles in another kit, so instances can tint them apart from the walls. */
+     tiles?: BuildingKit;
++    /** Color of the two gable ends. */
++    plaster?: string;
++    /** Put the plaster in another kit, for the same reason as the tiles. */
++    fill?: BuildingKit;
+ }
+ 
+ export interface WallOptions {
+     plaster?: string;
+     brace?: boolean;
++    /** Put the plaster in another kit, so instances can tint it apart from the frame. */
++    fill?: BuildingKit;
++    /** Leave out the stone foot, for an upper floor. */
++    foot?: boolean;
+ }
+ 
+ /** Kit parts for timber-framed buildings. The front faces +z and the ridge runs along x. */
+@@ -38,7 +46,7 @@ export class BuildingKit extends Kit {
+ 
+     /** A gable roof of overlapping tiles for `w×d` walls. `h` is its height and `y` the top of the walls. */
+     roof(w: number, d: number, h: number, y: number, hex: string, options: RoofOptions = {}): this {
+-        const { overhang = 0.22, rows = 3, columns = 5, tiles = this } = options;
++        const { overhang = 0.22, rows = 3, columns = 5, tiles = this, fill = this, plaster: gable = PALETTE.plaster } = options;
+         const kits: BuildingKit[] = tiles === this ? [this] : [this, tiles];
+         const slope = Math.atan2(h, d / 2);
+         const length = Math.hypot(h, d / 2) + overhang;
+@@ -70,19 +78,67 @@ export class BuildingKit extends Kit {
+             tiles.pop();
+         }
+ 
+-        const plaster = this.tint(PALETTE.plaster);
++        const plaster = fill.tint(gable);
+         for (const end of [-1, 1]) {
+             const x = (end * w) / 2;
+-            this.face([[x, y, -d / 2], [x, y, d / 2], [x, y + h, 0]], plaster, [0, y, 0], { shade: () => 0.9 });
++            fill.face([[x, y, -d / 2], [x, y, d / 2], [x, y + h, 0]], plaster, [0, y, 0], { shade: () => 0.9 });
++        }
++        return this;
++    }
++
++    /** A thick, rounded straw roof for `w×d` walls. Same measures as `roof`. */
++    thatch(w: number, d: number, h: number, y: number, hex: string, overhang = 0.3): this {
++        const width = w + overhang * 1.5;
++        const half = d / 2 + overhang;
++        const [courses, strands, thick] = [3, 22, 0.26];
++        const color = this.tint(hex);
++        /** A point on the roof: `t` runs from the ridge to the eave and `s` along the ridge. */
++        const at = (side: number, t: number, s: number, lift = 0): Vec3 => {
++            const bulge = Math.sin(t * Math.PI * 0.85) * 0.17;
++            return [(s - 0.5) * width, y + h + 0.08 - t * (h + 0.36) + bulge + lift + (s - 0.5) ** 2 * 0.3 * (1 - t), side * (half * t + bulge * 0.5)];
++        };
++        const under: Vec3 = [0, y - 0.6, 0];
++        for (const side of [-1, 1]) {
++            for (let i = 0; i < courses; i++) {
++                // Each course lies on the next one, and its strands end unevenly.
++                const [top, end] = [i / courses, (i + 1) / courses];
++                let last = end + this.rnd() * 0.03;
++                for (let j = 0; j < strands; j++) {
++                    const [s, e] = [j / strands, (j + 1) / strands];
++                    const next = end + (this.rnd() - 0.3) * 0.06;
++                    const tone = scaleRgb(color, 0.86 + this.rnd() * 0.22);
++                    const [low, high] = [at(side, last, s, 0.07), at(side, next, e, 0.07)];
++                    this.face([at(side, top, s), at(side, top, e), high, low], tone, under, { shade: (q) => (q === low || q === high ? 1.06 : 0.84) });
++                    this.face([low, high, at(side, next, e, -0.05), at(side, last, s, -0.05)], scaleRgb(tone, 0.62), under);
++                    last = next;
++                }
++            }
++            for (const [s, e] of [[0, 0.5], [0.5, 1]]) {
++                this.face([at(side, 0.98, s), at(side, 0.98, e), at(side, 0.96, e, -thick), at(side, 0.96, s, -thick)], scaleRgb(color, 0.66), under);
++                this.face([at(side, 0.96, s, -thick), at(side, 0.96, e, -thick), at(side, 0.1, e, -thick), at(side, 0.1, s, -thick)], scaleRgb(color, 0.45), [0, y + 9, 0]);
++            }
++            for (const s of [0, 1]) {
++                for (let i = 0; i < 6; i++) {
++                    const [a, b] = [i / 6, (i + 1) / 6];
++                    this.face([at(side, a, s, 0.03), at(side, b, s, 0.03), at(side, b, s, -thick), at(side, a, s, -thick)], scaleRgb(color, 0.8), [0, y, 0]);
++                }
++            }
++        }
++        // A second layer binds the ridge.
++        for (let j = 0; j < 7; j++) {
++            const x = ((j + 0.5) / 7 - 0.5) * width;
++            for (const side of [-1, 1]) {
++                this.box(width / 7 + 0.01, 0.12, 0.5 + (j % 2) * 0.06, x, y + h + 0.13 + (x / width) ** 2 * 0.3, side * 0.17, hex, { bevel: 0.04, rx: side * 0.75, centered: true, skew: 0.02, ao: 0.25 });
++            }
+         }
+         return this;
+     }
+ 
+     /** Stone foot, plaster walls and a timber frame. */
+-    walls(w: number, d: number, h: number, { plaster = PALETTE.plaster, brace = true }: WallOptions = {}): this {
++    walls(w: number, d: number, h: number, { plaster = PALETTE.plaster, brace = true, fill = this, foot = true }: WallOptions = {}): this {
+         const wood = PALETTE.timber;
+-        this.box(w + 0.2, 0.26, d + 0.2, 0, 0, 0, PALETTE.stoneDark, { bevel: 0.06, skew: 0.025 });
+-        this.box(w, h - 0.1, d, 0, 0.1, 0, plaster, { bevel: 0.03 });
++        if (foot) this.box(w + 0.2, 0.26, d + 0.2, 0, 0, 0, PALETTE.stoneDark, { bevel: 0.06, skew: 0.025 });
++        fill.box(w, h - 0.1, d, 0, 0.1, 0, plaster, { bevel: 0.03 });
+         for (const a of [-1, 1]) {
+             for (const b of [-1, 1]) this.box(0.2, h, 0.2, (a * w) / 2, 0.06, (b * d) / 2, wood, { bevel: 0.04, skew: 0.02 });
+         }
+@@ -101,6 +157,13 @@ export class BuildingKit extends Kit {
+         return this.pop();
+     }
+ 
++    /** A pair of open shutters beside a window at the same place. */
++    shutters(x: number, y: number, z: number, ry: number, s: number, hex: string): this {
++        this.push(x, y, z, 0, ry, 0, s);
++        for (const side of [-1, 1]) this.box(0.19, 0.5, 0.06, side * 0.33, 0.01, 0.02, hex, { bevel: 0.02, skew: 0.01 });
++        return this.pop();
++    }
++
+     door(x: number, z: number, ry: number, s = 1, hex: string = PALETTE.door): this {
+         this.push(x, 0, z, 0, ry, 0, s);
+         this.box(0.62, 0.98, 0.12, 0, 0.1, 0, PALETTE.timberDark, { bevel: 0.03, skew: 0.015 });
+diff --git a/src/components/environment/views/city/kit/harbor.ts b/src/components/environment/views/city/kit/harbor.ts
+new file mode 100644
+index 0000000..0668dbf
+--- /dev/null
++++ b/src/components/environment/views/city/kit/harbor.ts
+@@ -0,0 +1,495 @@
++import { BREAKWATER, LIGHTHOUSE, PIERS, QUAY, QUAY_EDGE } from "../harbor.ts";
++import { PALETTE } from "../palette.ts";
++import { BuildingKit } from "./building-kit.ts";
++import { scaleRgb, type Vec3 } from "./kit.ts";
++import type { MeshData } from "./mesh-data.ts";
++import { barrel, bollard, coil, crate, flag, lantern, sack } from "./props.ts";
++
++/**
++ * The harbor: quay, piers, crane, breakwater and lighthouse in town coordinates, its
++ * three houses around their plot centre, and the ships around their own middle.
++ */
++
++const QUARTER = Math.PI / 2;
++const { wood: WOOD } = PALETTE;
++/** Top of the paving. Low enough that people on it need no height of their own. */
++const DECK = 0.1;
++const SEABED = -2.6;
++
++function quay(k: BuildingKit): void {
++    const [x0, z0] = [QUAY.x - QUAY.w / 2, QUAY.z - QUAY.d / 2];
++    // Fill, so nothing shows between the stones
++    k.box(QUAY.w - 0.3, DECK - SEABED - 0.08, QUAY.d - 0.3, QUAY.x, SEABED, QUAY.z, PALETTE.stoneDark, { bevel: 0.02 });
++
++    const [columns, rows] = [6, 17];
++    const [w, d] = [(QUAY.w - 0.7) / columns, QUAY.d / rows];
++    for (let i = 0; i < columns; i++) {
++        for (let j = 0; j < rows; j++) {
++            const tone = [PALETTE.stone, PALETTE.stoneLight, PALETTE.quay][Math.floor(k.rnd() * 3)];
++            const shift = i % 2 ? d / 2 : 0;
++            const z = Math.min(z0 + (j + 0.5) * d + shift, z0 + QUAY.d - d / 2);
++            k.box(w - 0.05, 0.2, d - 0.05, x0 + (i + 0.5) * w, DECK - 0.2 + k.rnd() * 0.025, z, tone, { bevel: 0.05, skew: 0.02, ao: 0.1 });
++        }
++    }
++
++    // Big blocks along the three open sides, in two courses
++    const block = (x: number, z: number, bw: number, bd: number): void => {
++        k.box(bw - 0.04, 0.42, bd - 0.04, x, DECK - 0.36, z, PALETTE.stoneLight, { bevel: 0.08, skew: 0.03, ao: 0.1 });
++        k.box(bw + 0.02, 2.4, bd - 0.02, x, SEABED, z, PALETTE.stoneBlue, { bevel: 0.08, skew: 0.04, ao: 0.5 });
++    };
++    const along = 13;
++    for (let j = 0; j < along; j++) block(QUAY_EDGE - 0.3, z0 + ((j + 0.5) * QUAY.d) / along, 0.74, QUAY.d / along);
++    for (const z of [z0 + 0.25, z0 + QUAY.d - 0.25]) {
++        for (let i = 0; i < 4; i++) block(x0 + 1 + (i + 0.5) * 1.15, z, 1.15, 0.6);
++    }
++
++    for (let j = 0; j < 8; j++) {
++        const z = z0 + 1.1 + j * 2.2;
++        if (PIERS.some((p) => Math.abs(p.z - z) < p.d / 2 + 0.2 && p.x < 24)) continue;
++        bollard(k, QUAY_EDGE - 0.45, DECK, z);
++    }
++    for (const z of [2.6, 7.4, 11.6, 15.6]) lantern(k, QUAY_EDGE - 1.1, DECK, z);
++
++    // Steps down to the rowing boats
++    for (let i = 0; i < 4; i++) k.box(0.42, 0.24, 1.2, QUAY_EDGE + 0.2 + i * 0.12, DECK - 0.24 - i * 0.2, 10.2 - i * 0.02, PALETTE.stone, { bevel: 0.05, skew: 0.02 });
++}
++
++function piers(k: BuildingKit): void {
++    for (const p of PIERS) {
++        const crossed = p.d > p.w;
++        const [length, width] = crossed ? [p.d, p.w] : [p.w, p.d];
++        const at = (a: number, b: number): [number, number] => (crossed ? [p.x + b, p.z + a] : [p.x + a, p.z + b]);
++        const boards = Math.round(length / 0.36);
++        for (let i = 0; i < boards; i++) {
++            const [x, z] = at(-length / 2 + ((i + 0.5) * length) / boards, 0);
++            const long = width + (k.rnd() - 0.5) * 0.16;
++            k.box(crossed ? long : 0.34, 0.12, crossed ? 0.34 : long, x, DECK - 0.08, z, WOOD.dock[i % 2], { bevel: 0.03, skew: 0.02 });
++        }
++        for (const s of [-1, 1]) {
++            const [x, z] = at(0, s * width * 0.36);
++            k.box(crossed ? 0.16 : length, 0.18, crossed ? length : 0.16, x, DECK - 0.26, z, PALETTE.timberDark, { bevel: 0.03 });
++        }
++        const pairs = Math.max(2, Math.round(length / 1.9));
++        for (let i = 0; i <= pairs; i++) {
++            for (const s of [-1, 1]) {
++                const [x, z] = at(-length / 2 + 0.15 + (i * (length - 0.3)) / pairs, s * (width / 2));
++                const top = DECK + 0.3 + k.rnd() * 0.18;
++                k.cylinder(0.16, 0.15, top - SEABED, x, SEABED, z, PALETTE.timberDark, { sides: 8 });
++                k.cylinder(0.18, 0.15, 0.1, x, top, z, PALETTE.canvas, { sides: 8 });
++            }
++        }
++    }
++    const top = DECK + 0.04;
++    crate(k, 20.4, top, 3.8, 0.55, 0.2);
++    crate(k, 20.9, top, 4.2, 0.42, 0.7);
++    barrel(k, 22.7, top, 3.6, 1.1);
++    barrel(k, 23.2, top, 3.75, 1.1);
++    coil(k, 24.4, top, 4.9);
++    lantern(k, 24.7, top, 3.6);
++    crate(k, 25.5, top, 13, 0.6, 0.15);
++    barrel(k, 25.9, top, 15.7, 1.1);
++    coil(k, 23, top, 13.7);
++    lantern(k, 26.1, top, 14.2);
++}
++
++/** A crane with a walking wheel. It lifts cargo over the big ship. */
++function crane(k: BuildingKit): void {
++    k.push(16.9, DECK, 8.3);
++    k.box(1.7, 0.24, 1.7, 0, 0, 0, PALETTE.stoneDark, { bevel: 0.07, skew: 0.03 });
++    for (const a of [-1, 1]) for (const b of [-1, 1]) k.box(0.2, 1.9, 0.2, a * 0.6, 0.2, b * 0.6, PALETTE.timber, { bevel: 0.04, skew: 0.02 });
++    k.box(1.6, 0.2, 1.6, 0, 2.05, 0, PALETTE.timberDark, { bevel: 0.05, skew: 0.02 });
++    k.box(0.36, 2.3, 0.36, 0, 2.2, 0, PALETTE.timber, { bevel: 0.06, taper: 0.9, skew: 0.02 });
++    k.box(4.6, 0.3, 0.3, 1.35, 4.3, 0, PALETTE.timber, { rz: 0.32, centered: true, bevel: 0.06 });
++    k.box(1.9, 0.18, 0.18, 0.75, 3.45, 0, PALETTE.timberDark, { rz: 0.95, centered: true, bevel: 0.04 });
++    // The wheel, with room for one person
++    for (const side of [-1, 1]) {
++        for (let i = 0; i < 12; i++) {
++            const a = (i / 12) * Math.PI * 2;
++            k.box(0.46, 0.13, 0.1, Math.cos(a) * 0.86, 1.15 + Math.sin(a) * 0.86, side * 0.34 + 1, WOOD.cut, { rz: a + QUARTER, centered: true, bevel: 0.02 });
++        }
++        for (let i = 0; i < 3; i++) k.box(1.7, 0.08, 0.07, 0, 1.15, side * 0.34 + 1, WOOD.trim, { rz: (i * Math.PI) / 3, centered: true, bevel: 0.02 });
++    }
++    for (let i = 0; i < 16; i++) {
++        const a = (i / 16) * Math.PI * 2;
++        k.box(0.3, 0.05, 0.62, Math.cos(a) * 0.86, 1.15 + Math.sin(a) * 0.86, 1, WOOD.board, { rz: a + QUARTER, centered: true, bevel: 0.01 });
++    }
++    const hook = 3.45;
++    k.cylinder(0.03, 0.03, 1.95, hook, 3, 0, WOOD.rope, { sides: 5 });
++    crate(k, hook, 2.4, 0, 0.66, 0.5);
++    k.pop();
++}
++
++/** Goods and a fish stall on the paving. */
++function cargo(k: BuildingKit): void {
++    const y = DECK + 0.02;
++    k.push(16.6, y, 5.4, 0, 0.1);
++    for (const [x, z] of [[0, 0], [0.7, 0.05], [0.05, 0.72]]) crate(k, x, 0, z, 0.64, 0.05);
++    crate(k, 0.35, 0.64, 0.2, 0.56, 0.4);
++    k.pop();
++    for (const [x, z] of [[13.1, 6.2], [13.4, 6.75], [12.95, 6.85]]) barrel(k, x, y, z, 1.25);
++    for (const [x, z, h] of [[16.8, 12.2, 0], [17.1, 12.7, 0], [16.6, 12.8, 0], [16.85, 12.55, 0.26]]) sack(k, x, y + h, z);
++    crate(k, 16.4, y, 14.2, 0.7, -0.2);
++    crate(k, 16.9, y, 14.75, 0.5, 0.5);
++    coil(k, 17.7, y, 13.6);
++    coil(k, 17.9, y, 4.4);
++
++    // Fish stall
++    k.push(16.4, y, 17, 0, QUARTER + 0.08);
++    k.box(1.7, 0.6, 0.85, 0, 0, 0, WOOD.counter, { bevel: 0.05, skew: 0.02 });
++    k.box(1.84, 0.1, 1, 0, 0.58, 0, WOOD.cut, { bevel: 0.03 });
++    for (const a of [-1, 1]) {
++        k.box(0.11, 1.75, 0.11, a * 0.82, 0, -0.45, PALETTE.timber, { bevel: 0.02 });
++        k.box(0.11, 1.42, 0.11, a * 0.82, 0, 0.5, PALETTE.timber, { bevel: 0.02 });
++    }
++    for (let i = 0; i < 6; i++) k.box(0.33, 0.13, 1.4, (i - 2.5) * 0.33, 1.55, 0.03, i % 2 ? PALETTE.canvas : PALETTE.roofStore, { bevel: 0.04, rx: 0.3, centered: true });
++    for (let i = 0; i < 6; i++) k.blob(0.13, -0.65 + i * 0.26, 0.74, 0.12 + (i % 2) * 0.16, [PALETTE.steel, PALETTE.stoneBlue, PALETTE.copper][i % 3], { sx: 0.55, sy: 0.5, sz: 1.5, lumps: 0.05, smooth: true });
++    k.pop();
++}
++
++function breakwater(k: BuildingKit): void {
++    for (let s = 1; s < BREAKWATER.length; s++) {
++        const [ax, az] = BREAKWATER[s - 1];
++        const [bx, bz] = BREAKWATER[s];
++        const length = Math.hypot(bx - ax, bz - az);
++        const turn = Math.atan2(-(bz - az), bx - ax);
++        const count = Math.ceil(length / 0.95);
++        for (let i = 0; i < count; i++) {
++            const t = (i + 0.5) / count;
++            const [x, z] = [ax + (bx - ax) * t, az + (bz - az) * t];
++            const lay = turn + (k.rnd() - 0.5) * 0.16;
++            k.box(1.06, 2.9, 1.9, x, SEABED - 0.2, z, PALETTE.stoneBlue, { ry: lay, bevel: 0.12, skew: 0.07, ao: 0.45 });
++            k.box(0.98, 0.26, 1.6, x, 0.04 + k.rnd() * 0.05, z, [PALETTE.stone, PALETTE.stoneLight][i % 2], { ry: lay, bevel: 0.08, skew: 0.05, ao: 0.1 });
++        }
++    }
++    // Loose rocks against the open sea, on the outer side and around the light
++    const rocks: Vec3[] = [];
++    for (const [x, z] of BREAKWATER.slice(1)) for (let i = 0; i < 3; i++) rocks.push([x - 1.1 + i * 0.7 + k.rnd() * 0.3, -0.55, z + 1.05 + k.rnd() * 0.45]);
++    for (let i = 0; i < 11; i++) {
++        const a = -0.9 + (i / 10) * 3.6;
++        rocks.push([LIGHTHOUSE[0] + Math.cos(a) * 1.95, -0.6, LIGHTHOUSE[1] + Math.sin(a) * 1.95]);
++    }
++    for (const [x, y, z] of rocks) k.blob(0.42 + k.rnd() * 0.26, x, y, z, k.rnd() < 0.5 ? PALETTE.stoneDark : PALETTE.stone, { sy: 0.75, lumps: 0.2 });
++}
++
++/** Lamp room of the lighthouse, in town coordinates. The view puts a glowing lamp there. */
++export const LAMP: Vec3 = [LIGHTHOUSE[0], 6.15, LIGHTHOUSE[1]];
++
++function lighthouse(k: BuildingKit): void {
++    k.push(LIGHTHOUSE[0], 0, LIGHTHOUSE[1]);
++    k.cylinder(2, 1.75, 2.85, 0, SEABED, 0, PALETTE.stoneBlue, { sides: 10, ao: 0.5 });
++    k.cylinder(1.8, 1.7, 0.3, 0, 0.22, 0, PALETTE.stoneLight, { sides: 10 });
++
++    const bands = 5;
++    const radius = (t: number): number => 1.12 - t * 0.38;
++    for (let i = 0; i < bands; i++) {
++        k.cylinder(radius(i / bands), radius((i + 1) / bands), 1, 0, 0.5 + i, 0, i % 2 ? PALETTE.lightBand : PALETTE.canvas, { sides: 14, ao: i ? 0.05 : 0.25 });
++        k.cylinder(radius(i / bands) + 0.02, radius(i / bands) + 0.02, 0.07, 0, 0.47 + i, 0, PALETTE.stoneDark, { sides: 14 });
++    }
++    const turn = -0.5;
++    k.push(0, 0, 0, 0, turn + QUARTER);
++    k.push(0, 0.5, 0);
++    k.door(0, 1.08, 0, 1.05, PALETTE.doorTeal);
++    k.pop();
++    k.window(0, 2.35, 0.98, 0, 0.8);
++    k.window(0, 4.1, 0.86, 0, 0.7);
++    k.pop();
++    k.push(0, 0, 0, 0, turn + Math.PI);
++    k.window(0, 3.2, 0.92, 0, 0.8);
++    k.pop();
++
++    // Gallery and lamp room
++    k.cylinder(1.12, 1.18, 0.2, 0, 5.5, 0, PALETTE.timberDark, { sides: 14, cap: WOOD.board });
++    for (let i = 0; i < 12; i++) {
++        const a = (i / 12) * Math.PI * 2;
++        k.box(0.07, 0.42, 0.07, Math.cos(a) * 1.08, 5.7, Math.sin(a) * 1.08, PALETTE.timber, { bevel: 0.015 });
++        k.box(0.58, 0.07, 0.07, Math.cos(a + 0.26) * 1.05, 6.12, Math.sin(a + 0.26) * 1.05, PALETTE.timber, { ry: -(a + 0.26) + QUARTER, bevel: 0.015 });
++    }
++    for (let i = 0; i < 6; i++) {
++        const a = (i / 6) * Math.PI * 2 + 0.3;
++        k.box(0.12, 0.95, 0.12, Math.cos(a) * 0.55, 5.7, Math.sin(a) * 0.55, PALETTE.iron, { bevel: 0.02 });
++    }
++    k.cylinder(0.92, 0.88, 0.12, 0, 6.62, 0, PALETTE.timberDark, { sides: 14 });
++    for (let row = 0; row < 3; row++) {
++        const count = 12 - row * 3;
++        for (let i = 0; i < count; i++) {
++            k.push(0, 7.68, 0, 0, (i / count) * Math.PI * 2).push(0, 0, 0, 0.86).push(0, 0, 0.88 - row * 0.36, 0.05);
++            k.tile(0.5 - row * 0.05, 0.5, 0.11, PALETTE.roofStore);
++            k.pop(3);
++        }
++    }
++    k.cylinder(0.86, 0.02, 0.9, 0, 6.72, 0, PALETTE.timberDark, { sides: 12 });
++    k.blob(0.13, 0, 7.72, 0, PALETTE.brass, { smooth: true, lumps: 0 });
++    k.pop();
++}
++
++/** Two warehouses side by side with their gables and hoists to the sea. Front toward +z. */
++function warehouses(k: BuildingKit): void {
++    for (const side of [-1, 1]) {
++        const tall = side < 0 ? 2.35 : 2.1;
++        k.push(side * 1.36, 0, -0.1, 0, QUARTER);
++        k.walls(3.7, 2.5, tall, { plaster: side < 0 ? PALETTE.plaster : WOOD.siding });
++        k.roof(3.7, 2.5, 1.5, tall, PALETTE.roofStore, { rows: 4, columns: 9, overhang: 0.2, plaster: side < 0 ? PALETTE.plaster : WOOD.siding });
++        for (let i = -1; i < 2; i++) k.window(i * 1.1, 0.75, 1.29, 0, 1);
++        k.pop();
++
++        k.push(side * 1.36, 0, 1.8);
++        // Barn doors, a loading hatch above them and the hoist
++        k.box(1.4, 1.5, 0.12, 0, 0.05, 0, PALETTE.timberDark);
++        for (const s of [-1, 1]) {
++            k.box(0.6, 1.34, 0.1, s * 0.32, 0.1, 0.06, WOOD.cut, { bevel: 0.03 });
++            k.box(0.1, 1.4, 0.07, s * 0.32, 0.1, 0.13, PALETTE.timber, { rz: s * 0.42 });
++        }
++        k.box(0.86, 0.9, 0.1, 0, tall + 0.05, -0.02, PALETTE.timberDark, { bevel: 0.03 });
++        k.box(0.66, 0.74, 0.08, 0, tall + 0.12, 0.05, side < 0 ? PALETTE.roofGuild : PALETTE.doorRed, { bevel: 0.02 });
++        k.box(0.2, 0.2, 1.3, 0, tall + 1.12, 0.35, PALETTE.timber, { bevel: 0.04 });
++        k.cylinder(0.025, 0.025, 1.2, 0, tall + 0.05, 0.86, WOOD.rope, { sides: 5 });
++        k.pop();
++    }
++    sack(k, -1.1, 2.15, 2.68);
++    crate(k, 2.75, 0, 1.9, 0.62, 0.2);
++    crate(k, 2.7, 0, 1.15, 0.5, -0.2);
++    barrel(k, -2.85, 0, 1.7, 1.15);
++    barrel(k, -2.8, 0, 1.05, 1.15);
++}
++
++/** The harbor master's tower: stone below, a wide room on top that looks out to sea. */
++function harborMaster(k: BuildingKit): void {
++    const roof = PALETTE.roofStore;
++    k.box(2, 0.3, 2, 0, 0, 0, PALETTE.stoneDark, { bevel: 0.08, skew: 0.03 });
++    k.box(1.75, 2.1, 1.75, 0, 0.15, 0, PALETTE.stoneLight, { bevel: 0.08, taper: 0.94, skew: 0.03 });
++    for (let row = 0; row < 3; row++) {
++        for (const s of [-1, 1]) k.box(0.42, 0.3, 0.42, s * 0.72, 0.3 + row * 0.6, 0.72, PALETTE.stone, { bevel: 0.06, skew: 0.03 });
++    }
++    k.door(0, 0.86, 0, 1.1, PALETTE.roofGuild);
++    k.window(0.88, 0.9, 0, QUARTER, 0.95);
++
++    k.box(2.5, 0.2, 2.5, 0, 2.2, 0, PALETTE.timber, { bevel: 0.05, skew: 0.02 });
++    k.push(0, 2.38, 0);
++    k.walls(2, 2, 1.15, { foot: false, brace: false });
++    for (const s of [-0.5, 0.5]) {
++        k.window(s, 0.35, 1.03, 0, 1.05);
++        k.window(1.03, 0.35, s, QUARTER, 1.05);
++        k.window(-1.03, 0.35, s, -QUARTER, 1.05);
++    }
++    k.pop();
++    // Four sides of tiles that meet in a point
++    for (let side = 0; side < 4; side++) {
++        for (let row = 0; row < 4; row++) {
++            const count = 5 - row;
++            for (let c = 0; c < count; c++) {
++                k.push(0, 5.05, 0, 0, side * QUARTER).push(0, 0, 0, 0.82).push((c - (count - 1) / 2) * 0.5, 0, 1.52 - row * 0.45, 0.06);
++                k.tile(0.5, 0.56, 0.13, roof);
++                k.pop(3);
++            }
++        }
++    }
++    k.cylinder(1.72, 0.02, 1.42, 0, 3.5, 0, PALETTE.roofStoreDark, { sides: 4, ry: Math.PI / 4 });
++    flag(k, 0, 4.85, 0, PALETTE.lightBand, 1.5);
++    lantern(k, 1.15, 0, 1.15);
++}
++
++/** Half a boat on its blocks, with planks and a sawhorse. The keel runs along x. */
++function boatyard(k: BuildingKit): void {
++    k.push(0.2, 0.34, 0);
++    for (let i = 0; i < 4; i++) k.box(0.36, 0.36, 0.7, -1.9 + i * 1.25, -0.34, 0, PALETTE.timberDark, { bevel: 0.05, skew: 0.03 });
++    hull(k, { length: 4.4, beam: 1.5, depth: 0.95, sheer: 0.4, planked: 0.55, colors: WOOD.dock });
++    // Bare ribs above the planks
++    for (let i = 0; i < 8; i++) {
++        const x = -1.7 + i * 0.48;
++        const half = halfBreadth(x / 2.2) * 0.75;
++        for (const s of [-1, 1]) k.box(0.1, 0.72, 0.12, x, 0.42, s * half * 0.93, WOOD.cut, { rx: s * 0.14, bevel: 0.02 });
++    }
++    k.pop();
++    for (let i = 0; i < 5; i++) k.box(2.3, 0.09, 0.3, -0.7 + (i % 2) * 0.12, 0.03 + Math.floor(i / 2) * 0.1, -1.18 + (i % 2) * 0.33, WOOD.cut, { bevel: 0.02, ry: 0.03 * i });
++    k.push(1.6, 0, -1.05, 0, 0.4);
++    k.box(1.1, 0.12, 0.16, 0, 0.5, 0, WOOD.trim, { bevel: 0.03 });
++    for (const a of [-1, 1]) for (const b of [-1, 1]) k.box(0.09, 0.56, 0.09, a * 0.4, 0, b * 0.16, WOOD.trim, { rx: -b * 0.3, bevel: 0.02 });
++    k.pop();
++    barrel(k, 2.4, 0, 0.95);
++}
++
++interface HullShape {
++    length: number;
++    beam: number;
++    /** Keel to deck. */
++    depth: number;
++    /** How much higher the ends are. */
++    sheer: number;
++    /** Share of the side that has planks. */
++    planked?: number;
++    colors: readonly string[];
++}
++
++/** Half the width at `t` from the stern at -1 to the bow at 1, as a share of the widest place. */
++const halfBreadth = (t: number): number => (t > 0 ? Math.sqrt(Math.max(0, 1 - t ** 2.4)) : 0.72 + 0.28 * Math.sqrt(Math.max(0, 1 - Math.abs(t) ** 2.2)));
++
++/** Planked sides, keel at y = 0, bow toward +x. */
++function hull(k: BuildingKit, { length, beam, depth, sheer, planked = 1, colors }: HullShape): void {
++    const stations = 14;
++    const strakes = 5;
++    const lift = (t: number): number => sheer * (t > 0 ? t ** 2.2 : Math.abs(t) ** 2.6);
++    const at = (t: number, v: number, side: number): Vec3 => [
++        (t * length) / 2 + (t > 0.7 ? (t - 0.7) * v * 0.9 : 0),
++        v * (depth + lift(t)),
++        side * (beam / 2) * halfBreadth(t) * v ** 0.42,
++    ];
++    for (const side of [-1, 1]) {
++        for (let s = 0; s < strakes; s++) {
++            const [low, high] = [(s / strakes) * planked, ((s + 1) / strakes) * planked];
++            const color = k.tint(colors[s % colors.length], 0.06);
++            for (let i = 0; i < stations; i++) {
++                const [a, b] = [(i / stations) * 2 - 1, ((i + 1) / stations) * 2 - 1];
++                const quad = [at(a, low, side), at(b, low, side), at(b, high, side), at(a, high, side)];
++                k.face(quad, scaleRgb(color, 0.9 + 0.2 * (s / strakes)), [((a + b) * length) / 4, depth * 0.7, 0]);
++                k.face(quad, scaleRgb(color, 0.62), [((a + b) * length) / 4, depth * 0.7, side * 99]);
++            }
++        }
++        // Rail along the top plank
++        for (let i = 0; i < stations; i++) {
++            const [p, q] = [at((i / stations) * 2 - 1, planked, side), at(((i + 1) / stations) * 2 - 1, planked, side)];
++            const run = Math.hypot(q[0] - p[0], q[2] - p[2]);
++            k.box(run + 0.06, 0.13, 0.14, (p[0] + q[0]) / 2, (p[1] + q[1]) / 2 - 0.05, (p[2] + q[2]) / 2, PALETTE.timber, {
++                ry: -Math.atan2(q[2] - p[2], q[0] - p[0]), rz: Math.atan2(q[1] - p[1], run), bevel: 0.03,
++            });
++        }
++    }
++    // Flat stern
++    const stern: Vec3[] = [];
++    for (let s = 0; s <= strakes; s++) stern.push(at(-1, (s / strakes) * planked, 1));
++    for (let s = strakes; s > 0; s--) stern.push(at(-1, (s / strakes) * planked, -1));
++    k.face(stern, k.tint(colors[0]), [0, depth / 2, 0]);
++    k.box(length * 0.96, 0.18, 0.16, 0, -0.12, 0, PALETTE.timberDark, { bevel: 0.04 });
++}
++
++function deck(k: BuildingKit, length: number, beam: number, y: number): void {
++    const boards = Math.round(length / 0.34);
++    for (let i = 0; i < boards; i++) {
++        const t = ((i + 0.5) / boards) * 1.9 - 0.95;
++        k.box(length * 0.95 / boards - 0.01, 0.08, beam * halfBreadth(t) * 0.86, (t * length) / 2, y, 0, i % 2 ? WOOD.board : WOOD.dock[1], { bevel: 0.01 });
++    }
++}
++
++/** A square sail with upright stripes. It bellies toward the bow under its yard. */
++function sail(k: BuildingKit, x: number, y: number, w: number, h: number, colors: readonly string[]): void {
++    k.box(0.13, 0.13, w + 0.5, x, y + h, 0, PALETTE.timberDark, { bevel: 0.03 });
++    const [columns, rows] = [7, 6];
++    const at = (u: number, v: number): Vec3 => [
++        x + 0.1 + Math.sin(v * Math.PI * 0.86) * (0.3 + 0.28 * Math.sin(u * Math.PI)),
++        y + h * (1 - v) + (1 - Math.abs(u * 2 - 1)) * 0.16 * v,
++        (u - 0.5) * w * (0.9 + 0.1 * v),
++    ];
++    for (let c = 0; c < columns; c++) {
++        const color = k.tint(colors[c % colors.length], 0.03);
++        for (let r = 0; r < rows; r++) {
++            const [u, uu, v, vv] = [c / columns, (c + 1) / columns, r / rows, (r + 1) / rows];
++            const quad = [at(u, v), at(uu, v), at(uu, vv), at(u, vv)];
++            const tone = scaleRgb(color, 0.94 + 0.08 * Math.sin(v * Math.PI));
++            k.face(quad, tone, [x - 9, y + h / 2, 0]);
++            k.face(quad, scaleRgb(tone, 0.9), [x + 9, y + h / 2, 0]);
++        }
++    }
++}
++
++function ropes(k: BuildingKit, from: Vec3, to: Vec3[]): void {
++    for (const p of to) {
++        const [dx, dy, dz] = [p[0] - from[0], p[1] - from[1], p[2] - from[2]];
++        const flat = Math.hypot(dx, dz);
++        k.push(from[0], from[1], from[2], 0, Math.atan2(dx, dz)).push(0, 0, 0, Math.atan2(flat, dy));
++        k.cylinder(0.022, 0.022, Math.hypot(flat, dy), 0, 0, 0, WOOD.rope, { sides: 4 });
++        k.pop(2);
++    }
++}
++
++/** The big trader: two masts, a raised stern with a cabin, and cargo on deck. Waterline at y = 0. */
++function merchant(k: BuildingKit): void {
++    k.push(0, -0.75, 0);
++    hull(k, { length: 7, beam: 2.3, depth: 1.75, sheer: 0.75, colors: [...WOOD.hull, WOOD.hull[1], PALETTE.roofGuild, WOOD.hull[0]] });
++    deck(k, 6.7, 2.2, 1.38);
++    // Stern cabin
++    k.push(-2.55, 1.45, 0);
++    k.box(1.55, 0.95, 1.85, 0, 0, 0, WOOD.board, { bevel: 0.05, skew: 0.02 });
++    k.box(1.7, 0.14, 2, 0, 0.93, 0, PALETTE.timber, { bevel: 0.04 });
++    for (const z of [-0.5, 0.5]) k.window(-0.79, 0.25, z, -QUARTER, 0.9);
++    k.window(0, 0.25, 0.94, 0, 0.9);
++    k.door(0.8, 0, QUARTER, 0.72, PALETTE.doorRed);
++    for (const s of [-1, 1]) {
++        for (let i = 0; i < 4; i++) k.box(0.08, 0.4, 0.08, -0.7 + i * 0.47, 1.05, s * 0.9, PALETTE.timber, { bevel: 0.02 });
++        k.box(1.6, 0.08, 0.1, 0, 1.42, s * 0.9, PALETTE.timber, { bevel: 0.02 });
++    }
++    k.box(0.1, 0.08, 1.85, -0.75, 1.42, 0, PALETTE.timber, { bevel: 0.02 });
++    lantern(k, -0.75, 1.05, 0, 0.7);
++    k.pop();
++
++    k.cylinder(0.15, 0.09, 6, 0.65, 1.3, 0, PALETTE.timberDark, { sides: 8 });
++    k.cylinder(0.12, 0.08, 4.8, -1.3, 1.3, 0, PALETTE.timberDark, { sides: 8 });
++    sail(k, 0.7, 3.1, 3, 2.3, [PALETTE.canvas, PALETTE.roofGuild]);
++    sail(k, 0.7, 5.75, 2, 1, [PALETTE.canvas]);
++    sail(k, -1.25, 3.6, 2.2, 1.7, [PALETTE.canvas, PALETTE.roofGuild]);
++    k.cylinder(0.3, 0.26, 0.4, 0.65, 5.55, 0, WOOD.counter, { sides: 9 });
++    k.cylinder(0.09, 0.05, 2.1, 3.2, 2.15, 0, PALETTE.timberDark, { sides: 7, rz: -1.1 });
++    ropes(k, [0.65, 6.9, 0], [[4.85, 3.05, 0], [0.3, 1.9, 1.05], [0.3, 1.9, -1.05], [1.1, 1.9, 1.02], [1.1, 1.9, -1.02]]);
++    ropes(k, [-1.3, 5.8, 0], [[-3.4, 2.8, 0], [-1.6, 1.9, 1.05], [-1.6, 1.9, -1.05], [0.65, 5.4, 0]]);
++    flag(k, 0.65, 7.2, 0, PALETTE.lightBand, 0.9);
++
++    crate(k, 1.9, 1.46, 0.3, 0.52, 0.2);
++    crate(k, 1.75, 1.46, -0.4, 0.42, 0.6);
++    barrel(k, -0.4, 1.46, 0.6);
++    barrel(k, -0.75, 1.46, 0.72);
++    k.pop();
++}
++
++/** A round one-mast coaster. Its sail is rolled up. */
++function cog(k: BuildingKit): void {
++    k.push(0, -0.55, 0);
++    hull(k, { length: 4.7, beam: 1.75, depth: 1.25, sheer: 0.6, colors: WOOD.dock });
++    deck(k, 4.5, 1.65, 0.95);
++    k.push(-1.6, 1, 0);
++    k.box(1.1, 0.5, 1.4, 0, 0, 0, WOOD.board, { bevel: 0.05, skew: 0.02 });
++    for (const s of [-1, 1]) k.box(1.1, 0.3, 0.1, 0, 0.48, s * 0.66, PALETTE.timber, { bevel: 0.03 });
++    k.pop();
++    k.cylinder(0.12, 0.08, 4.4, 0.2, 0.9, 0, PALETTE.timberDark, { sides: 8 });
++    k.cylinder(0.06, 0.06, 2.8, 0.32, 4.4, -1.4, PALETTE.timberDark, { sides: 7, rx: QUARTER });
++    for (let i = 0; i < 6; i++) k.blob(0.2, 0.32, 4.24, -1.05 + i * 0.42, PALETTE.doorRed, { sx: 0.8, sy: 0.75, sz: 1.25, lumps: 0.08, smooth: true });
++    ropes(k, [0.2, 5.1, 0], [[2.45, 1.85, 0], [-2.2, 1.95, 0], [0, 1.4, 0.8], [0, 1.4, -0.8]]);
++    barrel(k, 1.2, 1.03, 0.2);
++    sack(k, 0.85, 1.03, -0.3);
++    k.pop();
++}
++
++function rowboat(k: BuildingKit): void {
++    k.push(0, -0.22, 0);
++    hull(k, { length: 1.9, beam: 0.85, depth: 0.42, sheer: 0.18, colors: WOOD.hull });
++    deck(k, 1.7, 0.7, 0.1);
++    for (const x of [-0.4, 0.25]) k.box(0.2, 0.06, 0.72, x, 0.28, 0, WOOD.cut, { bevel: 0.02 });
++    for (const s of [-1, 1]) k.cylinder(0.025, 0.025, 1.3, -0.65, 0.4, s * 0.16, WOOD.cut, { sides: 5, rz: -QUARTER });
++    k.pop();
++}
++
++function build(seed: number, draw: (k: BuildingKit) => void): MeshData {
++    const k = new BuildingKit(seed);
++    draw(k);
++    return k.build();
++}
++
++/** Everything that stands on the shore and in the water, one mesh in town coordinates. */
++export const HARBOR_MESH: MeshData = build(301, (k) => {
++    quay(k);
++    piers(k);
++    crane(k);
++    cargo(k);
++    breakwater(k);
++    lighthouse(k);
++});
++
++/** The harbor's houses, keyed by the `model` of their plot in `town-layout.ts`. */
++export const HARBOR_HOUSES: Record<string, MeshData> = {
++    warehouses: build(302, warehouses),
++    harbormaster: build(303, harborMaster),
++    boatyard: build(304, boatyard),
++};
++
++export const SHIPS = {
++    merchant: build(305, merchant),
++    cog: build(306, cog),
++    rowboat: build(307, rowboat),
++};
+diff --git a/src/components/environment/views/city/kit/houses.test.ts b/src/components/environment/views/city/kit/houses.test.ts
+new file mode 100644
+index 0000000..c0cccb2
+--- /dev/null
++++ b/src/components/environment/views/city/kit/houses.test.ts
+@@ -0,0 +1,40 @@
++import { test } from "node:test";
++import assert from "node:assert/strict";
++import { PALETTE } from "../palette.ts";
++import { HOUSE_MODELS, HOUSES, NEAR } from "./houses.ts";
++import { linearRgb } from "./mesh-data.ts";
++
++/** CIE L*a*b*, where equal distances look about equally different. */
++function lab(hex: string): [number, number, number] {
++    const [r, g, b] = linearRgb(hex);
++    const f = (t: number): number => (t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116);
++    const x = f((0.4124 * r + 0.3576 * g + 0.1805 * b) / 0.95047);
++    const y = f(0.2126 * r + 0.7152 * g + 0.0722 * b);
++    const z = f((0.0193 * r + 0.1192 * g + 0.9505 * b) / 1.08883);
++    return [116 * y - 16, 500 * (x - y), 200 * (y - z)];
++}
++
++test("no home has the roof color of a game building or of the port", () => {
++    const { roofGuild, roofSmith, roofHerb, roofMill, roofStore } = PALETTE;
++    for (const roof of Object.values(PALETTE.homeRoofs).flat()) {
++        for (const taken of [roofGuild, roofSmith, roofHerb, roofMill, roofStore]) {
++            const [a, b] = [lab(roof), lab(taken)];
++            assert.ok(Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) > 15, `${roof} is too close to ${taken}`);
++        }
++    }
++});
++
++test("the town uses every model, roof and wall, and red roofs stay the most common", () => {
++    assert.equal(new Set(HOUSES.map((h) => h.model)).size, HOUSE_MODELS.length);
++    assert.equal(new Set(HOUSES.map((h) => h.wall)).size, PALETTE.homeWalls.length);
++    const share = (colors: readonly string[]): number => HOUSES.filter((h) => colors.includes(h.roof)).length;
++    const { red, ...others } = PALETTE.homeRoofs;
++    for (const colors of Object.values(others)) assert.ok(share(colors) > 0 && share(colors) < share(red));
++});
++
++test("no house looks the same as one beside it", () => {
++    for (const [i, a] of HOUSES.entries()) {
++        const twin = HOUSES.slice(i + 1).find((b) => Math.hypot(a.x - b.x, a.z - b.z) < NEAR && a.model === b.model && a.roof === b.roof && a.wall === b.wall);
++        assert.ok(!twin, `the houses at ${a.x.toFixed(1)}, ${a.z.toFixed(1)} and beside it are twins`);
++    }
++});
+diff --git a/src/components/environment/views/city/kit/houses.ts b/src/components/environment/views/city/kit/houses.ts
+index 613d14b..33bc429 100644
+--- a/src/components/environment/views/city/kit/houses.ts
++++ b/src/components/environment/views/city/kit/houses.ts
+@@ -1,4 +1,4 @@
+-import { mulberry32 } from "../../../../../modules/random/random.ts";
++import { mulberry32, type RandomFn } from "../../../../../modules/random/random.ts";
+ import { PALETTE } from "../palette.ts";
+ import { DECORATIVE_HOUSES, DENSE_HOUSES, LANE_HOUSES } from "../town-layout.ts";
+ import { BuildingKit } from "./building-kit.ts";
+@@ -6,14 +6,17 @@ import type { Vec3 } from "./kit.ts";
+ import type { Instance, MeshData } from "./mesh-data.ts";
+ 
+ /**
+- * The homes. Three models, each split into walls and roof so every copy can have
+- * its own roof color. A single cell gets one house and a dense 2×2 block gets a
+- * terrace of six. The houses along the lanes bring their own place and angle.
++ * The homes. Seven models, each split into frame, plaster and roof so every copy can
++ * have its own wall and roof color. A single cell gets one house and a dense 2×2 block
++ * gets a terrace of six. The houses along the lanes bring their own place and angle.
+  */
+ 
+ export interface HouseModel {
+-    walls: MeshData;
+-    /** White tiles. The copy's color tints them. */
++    /** Timber, stone, door and windows. No copy changes these colors. */
++    frame: MeshData;
++    /** White plaster. The copy's wall color tints it. */
++    plaster: MeshData;
++    /** White tiles or straw. The copy's roof color tints it. */
+     roof: MeshData;
+     /** Where smoke leaves the chimney. */
+     chimney: Vec3;
+@@ -23,33 +26,53 @@ export interface HousePlacement extends Instance {
+     model: number;
+     rotationY: number;
+     scale: number;
+-    color: string;
++    roof: string;
++    wall: string;
+ }
+ 
+-interface Shape {
+-    w: number;
+-    d: number;
+-    walls: number;
+-    roof: number;
+-    /** A tiled porch at the door. The house without one has a crate at its side. */
+-    porch: boolean;
+-}
+-
+-const SHAPES: readonly Shape[] = [
+-    { w: 1.75, d: 1.55, walls: 1.2, roof: 1.0, porch: true },
+-    { w: 1.6, d: 1.7, walls: 1.55, roof: 1.05, porch: false },
+-    { w: 1.9, d: 1.5, walls: 1.1, roof: 0.95, porch: true },
+-];
+-
+ const WHITE = "#ffffff";
+ const QUARTER = Math.PI / 2;
+ 
+-function buildHouse({ w, d, walls, roof, porch }: Shape, i: number): HouseModel {
+-    const k = new BuildingKit(10 + i);
+-    const tiles = new BuildingKit(20 + i);
++/** The three kits of one house. They always share a frame. */
++class HouseKit {
++    readonly k: BuildingKit;
++    readonly tiles: BuildingKit;
++    readonly fill: BuildingKit;
++
++    constructor(seed: number) {
++        this.k = new BuildingKit(10 + seed);
++        this.tiles = new BuildingKit(20 + seed);
++        this.fill = new BuildingKit(30 + seed);
++    }
++
++    /** Draw inside a moved and turned frame. */
++    at(x: number, y: number, z: number, ry: number, draw: () => void): void {
++        const kits = [this.k, this.tiles, this.fill];
++        for (const kit of kits) kit.push(x, y, z, 0, ry);
++        draw();
++        for (const kit of kits) kit.pop();
++    }
++
++    walls(w: number, d: number, h: number, foot = true): void {
++        this.k.walls(w, d, h, { plaster: WHITE, fill: this.fill, foot });
++    }
++
++    roof(w: number, d: number, h: number, y: number, rows = 3, columns = 5, overhang = 0.22): void {
++        this.k.roof(w, d, h, y, WHITE, { tiles: this.tiles, fill: this.fill, plaster: WHITE, rows, columns, overhang });
++    }
++
++    build(chimney: Vec3): HouseModel {
++        return { frame: this.k.build(), plaster: this.fill.build(), roof: this.tiles.build(), chimney };
++    }
++}
++
++/** A plain house: a door in front, a chimney behind, and a porch or a crate. */
++function cottage(seed: number, w: number, d: number, walls: number, roof: number, porch: boolean): HouseModel {
++    const h = new HouseKit(seed);
++    const { k } = h;
+     const front = d / 2 + 0.04;
+-    k.walls(w, d, walls);
+-    k.roof(w, d, roof, walls, WHITE, { tiles });
++    h.walls(w, d, walls);
++    h.roof(w, d, roof, walls);
+ 
+     k.door(porch ? 0 : 0.3, d / 2 + 0.05, 0);
+     k.window(-w * 0.3, 0.55, front, 0, 0.8);
+@@ -60,32 +83,173 @@ function buildHouse({ w, d, walls, roof, porch }: Shape, i: number): HouseModel
+     k.chimney(w * 0.26, walls + 0.25, -d * 0.22, roof + 0.05);
+ 
+     if (porch) {
+-        for (const part of [k, tiles]) part.push(0, 0, d / 2 + 0.22, 0, QUARTER);
+-        k.roof(0.5, 0.95, 0.42, 1, WHITE, { overhang: 0.12, rows: 2, columns: 2, tiles });
+-        for (const part of [k, tiles]) part.pop();
++        h.at(0, 0, d / 2 + 0.22, QUARTER, () => h.roof(0.5, 0.95, 0.42, 1, 2, 2, 0.12));
+         for (const s of [-1, 1]) k.box(0.13, 1, 0.13, s * 0.42, 0.05, d / 2 + 0.42, PALETTE.timber, { bevel: 0.03, skew: 0.015 });
+     } else {
+         k.box(0.5, 0.42, 0.45, -w / 2 - 0.35, 0, 0.35, PALETTE.wood.counter, { bevel: 0.05, skew: 0.02 });
+     }
+-    return { walls: k.build(), roof: tiles.build(), chimney: [w * 0.26, walls + roof + 0.45, -d * 0.22] };
++    return h.build([w * 0.26, walls + roof + 0.45, -d * 0.22]);
++}
++
++/** Two floors, the upper one wider, with its gable to the street. */
++function townhouse(seed: number): HouseModel {
++    const h = new HouseKit(seed);
++    const { k } = h;
++    const [low, high] = [1.1, 1.05];
++    k.box(1.5, low, 1.4, 0, 0, 0, PALETTE.stone, { bevel: 0.05, skew: 0.02 });
++    k.box(1.66, 0.24, 1.56, 0, 0, 0, PALETTE.stoneDark, { bevel: 0.06, skew: 0.025 });
++    h.at(0, low, 0, 0, () => h.walls(1.72, 1.66, high, false));
++    k.box(1.9, 0.16, 1.84, 0, low - 0.08, 0, PALETTE.timber, { bevel: 0.05, skew: 0.015 });
++    h.at(0, 0, 0, QUARTER, () => h.roof(1.66, 1.72, 1.2, low + high, 3, 5, 0.2));
++
++    k.door(-0.3, 0.75, 0, 1, PALETTE.doorTeal);
++    k.window(0.38, 0.48, 0.74, 0, 0.85);
++    for (const x of [-0.42, 0.42]) k.window(x, low + 0.34, 0.87, 0, 0.85);
++    k.window(0, low + high + 0.2, 0.86, 0, 0.75);
++    for (const s of [-1, 1]) k.window(s * 0.9, low + 0.34, 0.1, s * QUARTER, 0.95);
++    k.window(0.79, 0.45, -0.1, QUARTER, 0.8);
++    k.chimney(0.5, low + high + 0.2, -0.42, 1.1);
++    return h.build([0.5, low + high + 1.5, -0.42]);
++}
++
++/** A long house with a wing that comes forward under its own gable. */
++function gabled(seed: number): HouseModel {
++    const h = new HouseKit(seed);
++    const { k } = h;
++    h.at(0, 0, -0.3, 0, () => {
++        h.walls(2, 1.2, 1.15);
++        h.roof(2, 1.2, 0.85, 1.15, 3, 6, 0.18);
++    });
++    h.at(-0.45, 0, 0.32, QUARTER, () => {
++        h.walls(1.15, 1, 1.35);
++        h.roof(1.15, 1, 0.8, 1.35, 3, 3, 0.16);
++    });
++    k.window(-0.45, 0.5, 0.93, 0, 1);
++    k.shutters(-0.45, 0.5, 0.92, 0, 1, PALETTE.door);
++    k.window(-0.45, 1.42, 0.92, 0, 0.6);
++    k.door(0.42, 0.36, 0, 0.95, PALETTE.doorRed);
++    k.window(1.04, 0.5, -0.3, QUARTER, 0.95);
++    k.window(-1.04, 0.5, 0.1, -QUARTER, 0.95);
++    k.box(0.55, 0.3, 0.3, 0.78, 0, 0.62, PALETTE.wood.counter, { bevel: 0.04, skew: 0.02 });
++    for (let i = 0; i < 3; i++) k.blob(0.12, 0.62 + i * 0.16, 0.36, 0.62, PALETTE.herbs[i], { lumps: 0.15 });
++    k.chimney(0.7, 1.35, -0.55, 0.95);
++    return h.build([0.7, 2.5, -0.55]);
++}
++
++/** Low and round, under thick straw. */
++function thatched(seed: number): HouseModel {
++    const h = new HouseKit(seed);
++    const { k } = h;
++    h.walls(1.8, 1.5, 0.98);
++    h.tiles.thatch(1.8, 1.5, 0.98, 0.98, WHITE);
++    for (const end of [-1, 1]) {
++        const x = end * 0.9;
++        h.fill.face([[x, 0.98, -0.75], [x, 0.98, 0.75], [x, 1.86, 0]], h.fill.tint(WHITE), [0, 0.98, 0], { shade: () => 0.9 });
++    }
++    k.door(0.1, 0.79, 0, 0.95);
++    k.window(-0.55, 0.42, 0.78, 0, 0.8);
++    k.window(0.72, 0.42, 0.78, 0, 0.7);
++    k.window(0.94, 0.42, -0.1, QUARTER, 0.9);
++    k.window(-0.94, 0.42, 0, -QUARTER, 0.9);
++    k.chimney(-0.5, 1.45, -0.22, 0.95, 1.05);
++    k.blob(0.2, -0.95, 0.12, 0.95, PALETTE.leaves[1], { smooth: true });
++    k.blob(0.15, -0.7, 0.1, 1.02, PALETTE.leaves[2], { smooth: true });
++    return h.build([-0.5, 2.55, -0.22]);
+ }
+ 
+-export const HOUSE_MODELS: readonly HouseModel[] = SHAPES.map(buildHouse);
++/** A steep roof with a dormer window, and a shed for firewood at its side. */
++function dormer(seed: number): HouseModel {
++    const h = new HouseKit(seed);
++    const { k, fill } = h;
++    h.at(0.25, 0, 0, 0, () => {
++        h.walls(1.55, 1.6, 1.1);
++        h.roof(1.55, 1.6, 1.5, 1.1, 4, 4, 0.2);
++        // The dormer looks out of the front slope.
++        fill.box(0.62, 0.72, 0.6, 0, 1.4, 0.38, WHITE, { bevel: 0.03 });
++        for (const s of [-1, 1]) k.box(0.1, 0.74, 0.1, s * 0.31, 1.4, 0.67, PALETTE.timber, { bevel: 0.02 });
++        k.window(0, 1.52, 0.69, 0, 0.8);
++        h.at(0, 0, 0.32, QUARTER, () => h.roof(0.72, 0.66, 0.36, 2.1, 2, 2, 0.12));
++        k.door(0.2, 0.85, 0, 1, PALETTE.timberDark);
++        k.window(-0.42, 0.5, 0.84, 0, 0.8);
++        k.window(0.81, 0.5, 0, QUARTER, 0.95);
++        k.shutters(0.8, 0.5, 0, QUARTER, 0.95, PALETTE.doorTeal);
++        k.window(0.8, 1.3, 0, QUARTER, 0.7);
++        k.chimney(0.42, 1.7, -0.42, 1.25);
++    });
++    // Firewood under a slanted board roof
++    for (const z of [-0.5, 0.45]) k.box(0.1, 0.72, 0.1, -1.05, 0, z, PALETTE.timber, { bevel: 0.02 });
++    k.box(0.72, 0.09, 1.3, -0.82, 0.84, 0, PALETTE.wood.trim, { bevel: 0.02, rz: 0.38, centered: true });
++    for (let row = 0; row < 3; row++) {
++        for (let i = 0; i < 5 - row; i++) {
++            k.cylinder(0.09, 0.09, 0.4, -1.02, 0.1 + row * 0.15, -0.36 + row * 0.09 + i * 0.18, PALETTE.wood.bark, { sides: 7, rz: -QUARTER, cap: PALETTE.wood.cut });
++        }
++    }
++    return h.build([0.67, 3.15, -0.42]);
++}
++
++const { homeRoofs: ROOFS, homeWalls: WALLS } = PALETTE;
++
++export const HOUSE_MODELS: readonly HouseModel[] = [
++    cottage(0, 1.75, 1.55, 1.2, 1, true),
++    cottage(1, 1.6, 1.7, 1.55, 1.05, false),
++    cottage(2, 1.9, 1.5, 1.1, 0.95, true),
++    townhouse(3),
++    gabled(4),
++    thatched(5),
++    dormer(6),
++];
++const THATCHED = 5;
++
++type Look = Pick<HousePlacement, "model" | "roof" | "wall">;
++
++/** Tiled roofs by how often they come up. Red stays the most common, so the town keeps its character. */
++const TILED: readonly (readonly [colors: readonly string[], share: number])[] = [
++    [ROOFS.red, 0.46], [ROOFS.brown, 0.2], [ROOFS.moss, 0.17], [ROOFS.clay, 0.17],
++];
++/** Cream comes up as often as any two others. */
++const PLASTERS = [WALLS[0], ...WALLS];
++
++const pick = <T>(rnd: RandomFn, from: readonly T[]): T => from[Math.floor(rnd() * from.length)];
++
++function randomLook(rnd: RandomFn): Look {
++    const model = Math.floor(rnd() * HOUSE_MODELS.length);
++    const wall = pick(rnd, PLASTERS);
++    if (model === THATCHED) return { model, wall, roof: pick(rnd, ROOFS.straw) };
++    let at = rnd();
++    const colors = TILED.find(([, share]) => (at -= share) < 0)?.[0] ?? ROOFS.red;
++    return { model, wall, roof: pick(rnd, colors) };
++}
++
++const familyOf = (roof: string): number => Object.values(ROOFS).findIndex((colors) => colors.includes(roof));
++
++/** Houses closer than this count as neighbors. */
++export const NEAR = 3.4;
++
++/** How much two looks have in common. */
++function alike(a: Look, b: Look): number {
++    return (a.model === b.model ? 2 : 0) + (familyOf(a.roof) === familyOf(b.roof) ? 1.5 : 0) + (a.wall === b.wall ? 1 : 0);
++}
++
++/** A few tries, and the one that looks least like the houses beside it wins. */
++function chooseLook(rnd: RandomFn, x: number, z: number, placed: readonly HousePlacement[]): Look {
++    const near = placed.filter((h) => Math.hypot(h.x - x, h.z - z) < NEAR);
++    const tries = Array.from({ length: 5 }, () => randomLook(rnd));
++    const cost = (look: Look): number => near.reduce((sum, h) => sum + alike(look, h), 0);
++    return tries.reduce((best, look) => (cost(look) < cost(best) ? look : best));
++}
+ 
+ /** Every house in the town. Same layout, same result. */
+ export function placeHouses(): HousePlacement[] {
+     const out: HousePlacement[] = [];
++    // Looks have their own random stream, so a new color never moves a house.
++    const looks = mulberry32(4021);
++    const put = (at: { x: number; z: number; rotationY: number; scale: number }): void => {
++        out.push({ ...at, ...chooseLook(looks, at.x, at.z, out) });
++    };
+ 
+     for (const { position: [x, z], rotationY } of DECORATIVE_HOUSES) {
+         const rnd = mulberry32(Math.round(x * 31 + z * 17 + 900));
+-        out.push({
+-            model: Math.floor(rnd() * SHAPES.length),
+-            x,
+-            z,
+-            rotationY: rotationY + (rnd() - 0.5) * 0.2,
+-            scale: 1.12 + rnd() * 0.12,
+-            color: PALETTE.roofs[Math.floor(rnd() * PALETTE.roofs.length)],
+-        });
++        put({ x, z, rotationY: rotationY + (rnd() - 0.5) * 0.2, scale: 1.12 + rnd() * 0.12 });
+     }
+ 
+     for (const { position: [x, z], seed } of DENSE_HOUSES) {
+@@ -93,16 +257,13 @@ export function placeHouses(): HousePlacement[] {
+         const sideways = rnd() < 0.5;
+         for (const row of [-1.42, 1.42]) {
+             for (const slot of [-2, 0, 2]) {
+-                const model = Math.floor(rnd() * SHAPES.length);
+                 const [dx, dz] = sideways ? [row, slot] : [slot, row];
+                 const at = { x: x + dx + (rnd() - 0.5) * 0.2, z: z + dz + (rnd() - 0.5) * 0.2 };
+                 const faces_back = rnd() < 0.45 && row < 0;
+-                out.push({
+-                    model,
++                put({
+                     ...at,
+                     rotationY: (sideways ? QUARTER : 0) + (faces_back ? Math.PI : 0) + (rnd() - 0.5) * 0.14,
+                     scale: 0.95 + rnd() * 0.14,
+-                    color: PALETTE.roofs[Math.floor(rnd() * PALETTE.roofs.length)],
+                 });
+             }
+         }
+@@ -110,14 +271,7 @@ export function placeHouses(): HousePlacement[] {
+ 
+     for (const { x, z, turn } of LANE_HOUSES) {
+         const rnd = mulberry32(Math.round(x * 310 + z * 170 + 9000));
+-        out.push({
+-            model: Math.floor(rnd() * SHAPES.length),
+-            x,
+-            z,
+-            rotationY: turn,
+-            scale: 0.94 + rnd() * 0.14,
+-            color: PALETTE.roofs[Math.floor(rnd() * PALETTE.roofs.length)],
+-        });
++        put({ x, z, rotationY: turn, scale: 0.94 + rnd() * 0.14 });
+     }
+     return out;
+ }
+diff --git a/src/components/environment/views/city/kit/kit.test.ts b/src/components/environment/views/city/kit/kit.test.ts
+index f5fff43..eda33fb 100644
+--- a/src/components/environment/views/city/kit/kit.test.ts
++++ b/src/components/environment/views/city/kit/kit.test.ts
+@@ -103,7 +103,8 @@ test("the same seed builds the same shape", () => {
+ 
+ test("house models are sound and the town places them the same way each time", () => {
+     HOUSE_MODELS.forEach((m, i) => {
+-        checkMesh(`house ${i} walls`, m.walls);
++        checkMesh(`house ${i} frame`, m.frame);
++        checkMesh(`house ${i} plaster`, m.plaster);
+         checkMesh(`house ${i} roof`, m.roof);
+     });
+     assert.deepEqual(placeHouses(), HOUSES);
+diff --git a/src/components/environment/views/city/kit/landmarks.ts b/src/components/environment/views/city/kit/landmarks.ts
+index bebfa25..c113a86 100644
+--- a/src/components/environment/views/city/kit/landmarks.ts
++++ b/src/components/environment/views/city/kit/landmarks.ts
+@@ -3,6 +3,7 @@ import { PALETTE } from "../palette.ts";
+ import { BuildingKit } from "./building-kit.ts";
+ import type { Vec3 } from "./kit.ts";
+ import type { MeshData } from "./mesh-data.ts";
++import { HARBOR_HOUSES } from "./harbor.ts";
+ import { barrel, crate, flag, logs, posts, steps } from "./props.ts";
+ 
+ /**
+@@ -336,6 +337,7 @@ export const CHIMNEYS: Partial<Record<BuildingID, readonly Vec3[]>> = {
+ export const STRUCTURE_MODELS: Record<string, MeshData> = {
+     port: build(28, port),
+     storage: build(49, storage),
++    ...HARBOR_HOUSES,
+ };
+ 
+ export const BOAT: MeshData = build(61, boat);
+diff --git a/src/components/environment/views/city/kit/props.ts b/src/components/environment/views/city/kit/props.ts
+index d59a8ca..caf5fe3 100644
+--- a/src/components/environment/views/city/kit/props.ts
++++ b/src/components/environment/views/city/kit/props.ts
+@@ -48,3 +48,30 @@ export function steps(k: BuildingKit, x: number, z: number, count: number, width
+ export function posts(k: BuildingKit, size: number, height: number, x: number, reach: number, z: number): void {
+     for (const s of [-1, 1]) k.box(size, height, size, x + s * reach, 0, z, PALETTE.timber, { bevel: 0.04, skew: 0.02 });
+ }
++
++export function sack(k: BuildingKit, x: number, y: number, z: number, s = 1): void {
++    const tone = PALETTE.items.sack[k.rnd() < 0.5 ? 0 : 1];
++    k.blob(0.26 * s, x, y + 0.2 * s, z, tone, { sy: 0.85, lumps: 0.08, smooth: true });
++    k.cylinder(0.07 * s, 0.11 * s, 0.14 * s, x, y + 0.38 * s, z, tone, { sides: 7 });
++}
++
++/** Rope in a flat ring. */
++export function coil(k: BuildingKit, x: number, y: number, z: number): void {
++    for (let i = 0; i < 3; i++) k.cylinder(0.32 - i * 0.03, 0.32 - i * 0.03, 0.09, x, y + i * 0.08, z, i % 2 ? PALETTE.wood.rope : PALETTE.items.sack[1], { sides: 11 });
++    k.cylinder(0.13, 0.13, 0.02, x, y + 0.25, z, PALETTE.timberDark, { sides: 9 });
++}
++
++/** An iron post that ships tie up to. */
++export function bollard(k: BuildingKit, x: number, y: number, z: number): void {
++    k.cylinder(0.17, 0.13, 0.34, x, y, z, PALETTE.iron, { sides: 9 });
++    k.cylinder(0.2, 0.17, 0.12, x, y + 0.32, z, PALETTE.iron, { sides: 9 });
++}
++
++export function lantern(k: BuildingKit, x: number, y: number, z: number, s = 1): void {
++    k.push(x, y, z, 0, 0, 0, s);
++    k.box(0.26, 0.16, 0.26, 0, 0, 0, PALETTE.stoneDark, { bevel: 0.04 });
++    k.box(0.12, 1.5, 0.12, 0, 0.1, 0, PALETTE.timberDark, { bevel: 0.03 });
++    k.box(0.26, 0.3, 0.26, 0, 1.6, 0, PALETTE.brass, { bevel: 0.04, ao: 0 });
++    k.box(0.36, 0.1, 0.36, 0, 1.9, 0, PALETTE.iron, { bevel: 0.03, taper: 0.6 });
++    k.pop();
++}
+diff --git a/src/components/environment/views/city/palette.ts b/src/components/environment/views/city/palette.ts
+index 1db7623..a5b6527 100644
+--- a/src/components/environment/views/city/palette.ts
++++ b/src/components/environment/views/city/palette.ts
+@@ -1,4 +1,4 @@
+-/** Every color in the 3D city. Roof color tells the player what a building is, and homes are always red. */
++/** Every color in the 3D city. Each game building has a roof color that no home has. */
+ export const PALETTE = {
+     // Light
+     sun: "#ffe9c4",
+@@ -30,6 +30,8 @@ export const PALETTE = {
+     stone: "#a9abbb",
+     stoneBlue: "#8f92ad",
+     stoneDark: "#84879c",
++    quay: "#c2b8a8",
++    lightBand: "#c9553f",
+     door: "#6f9a48",
+     doorRed: "#c9553f",
+     doorTeal: "#4f8f8a",
+@@ -64,7 +66,14 @@ export const PALETTE = {
+     herbs: ["#8fce5e", "#5dbb8c", "#c98be0"],
+ 
+     // Roofs
+-    roofs: ["#c4696c", "#b85d64", "#cd7a72", "#b9605c"],
++    homeRoofs: {
++        red: ["#c4696c", "#b85d64", "#cd7a72", "#b9605c"],
++        brown: ["#96654c", "#85573f"],
++        moss: ["#8a9a5b", "#7b8b52"],
++        clay: ["#b9a48c", "#a99580"],
++        straw: ["#cda36a", "#bb8f5c"],
++    },
++    homeWalls: ["#f0e2c4", "#fdf8ee", "#f0bf5c", "#e59a7c", "#a9c386", "#93bccb"],
+     roofGuild: "#4b86b4",
+     roofGuildDark: "#3f739c",
+     roofSmith: "#5d6079",
+@@ -72,6 +81,7 @@ export const PALETTE = {
+     roofHerbDark: "#73549a",
+     roofMill: "#c9803f",
+     roofStore: "#dba545",
++    roofStoreDark: "#b98633",
+ 
+     // Trees. The first four are for conifers.
+     leaves: ["#2fa37c", "#49b27a", "#a9c451", "#3b9a86", "#d2c04e"],
+diff --git a/src/components/environment/views/city/town-layout.ts b/src/components/environment/views/city/town-layout.ts
+index 7e88417..dad5c8b 100644
+--- a/src/components/environment/views/city/town-layout.ts
++++ b/src/components/environment/views/city/town-layout.ts
+@@ -13,6 +13,7 @@ import {
+     type PlacedOccupant,
+     type Terrain,
+ } from "./grid.ts";
++import { QUAY, QUAY_ROADS } from "./harbor.ts";
+ import { cornersOf, LANES, lineWithHouses, overlaps, type Footprint } from "./lanes.ts";
+ 
+ /**
+@@ -176,10 +177,8 @@ const BUILDING_PLOTS: Partial<Record<BuildingID, BuildingPlot>> = {
+     // abutting the extended j=0 road — no trail extension needed. One of the
+     // plots the expansion opened up.
+     [BuildingID.Apothecary]: { anchor: [-8, 1], offset: [0, 0], scale: 1.0, tone: "#4a6b46", yard: { x: 0, z: 0, w: 5.8, d: 5.2 } },
+-    // Kitty-corner to the Market plot [2, 2] on the open ground between the
+-    // market square and the west-band housing — where work is offered belongs
+-    // beside where goods are traded. Sits on the southern band (i = 3..4) that
+-    // stays clear of houses and trees, so nothing had to move to make room.
++    // In the north-east, inside the north gate. It stood beside the Market until the
++    // harbor took that ground.
+     [BuildingID.AdventurersGuild]: { anchor: [-6, -2], offset: [0, 0], scale: 1.0, tone: "#c2a15a", yard: { x: 0, z: 0, w: 6.2, d: 6.2 } },
+ };
+ 
+@@ -216,6 +215,19 @@ const STRUCTURE_PLOTS: StructurePlot[] = [
+         anchor: [3, -4], w: 2, d: 2, model: "storage", offset: [0, 0], scale: 1.0, rotationY: 0,
+         yard: { x: -0.3, z: 0, w: 6.2, d: 5.8 },
+     },
++    // The harbor, south of the Market. The quay, piers and lighthouse are in `harbor.ts`.
++    {
++        anchor: [3, 4], w: 2, d: 2, model: "warehouses", offset: [0.1, 0], scale: 1.0, rotationY: Math.PI / 2,
++        yard: { x: 0.4, z: 0, w: 6.6, d: 6.4 },
++    },
++    {
++        anchor: [4, 1], w: 1, d: 1, model: "harbormaster", offset: [-0.4, 0.2], scale: 1.0, rotationY: Math.PI / 2,
++        yard: { x: 0.4, z: 0.4, w: 3.4, d: 3.4 },
++    },
++    {
++        anchor: [3, 6], w: 2, d: 1, model: "boatyard", offset: [-0.2, 0.2], scale: 1.0, rotationY: 0,
++        yard: { x: 0.2, z: 0.2, w: 6.4, d: 3.6 },
++    },
+ ];
+ 
+ // ---------------------------------------------------------------------------
+@@ -497,6 +509,7 @@ export const ROADS: Road[] = [
+     // Along the fields.
+     { from: [-15, FARM_TRACK_Z - 0.2], to: [0, FARM_TRACK_Z], width: 1.4 },
+     { from: [0, FARM_TRACK_Z], to: [14, FARM_TRACK_Z], width: 1.4 },
++    ...QUAY_ROADS,
+     ...LANE_ROADS,
+ ];
+ 
+@@ -507,6 +520,9 @@ const GRID_DIRT: GroundRect[] = [
+     ...Object.values(BUILDING_PLOTS).map((p) => rectAt(blockCenter(p.anchor[0], p.anchor[1], 2, 2), p.yard)),
+     ...STRUCTURE_PLOTS.map((s) => rectAt(blockCenter(s.anchor[0], s.anchor[1], s.w, s.d), s.yard)),
+     ...FIELDS.map((f) => ({ ...f, w: f.w + 1.2, d: f.d + 0.8 })),
++    // Under the quay, and a strip of bare ground in front of the Market
++    { ...QUAY, x: QUAY.x - 0.5, w: QUAY.w + 1, d: QUAY.d + 0.6 },
++    { x: 11.8, z: 7.6, w: 3.4, d: 7 },
+ ];
+ 
+ function rectAt([x, z]: Vec2, r: GroundRect): GroundRect {
+diff --git a/src/components/environment/views/city/walkers.ts b/src/components/environment/views/city/walkers.ts
+index 8e4d2be..2e7f536 100644
+--- a/src/components/environment/views/city/walkers.ts
++++ b/src/components/environment/views/city/walkers.ts
+@@ -1,4 +1,5 @@
+ import { mulberry32 } from "../../../../modules/random/random.ts";
++import { QUAY_WALK } from "./harbor.ts";
+ import { LANES } from "./lanes.ts";
+ import type { Vec2 } from "./town-layout.ts";
+ import type { Instance } from "./kit/mesh-data.ts";
+@@ -19,6 +20,7 @@ const ROUTES: Vec2[][] = [
+     [[10, -23.4], [0, -23.4], [0, -1]],
+     [[0, 59], [0, 4]],
+     ...LANES.map((lane) => lane.points),
++    [...QUAY_WALK],
+ ];
+ 
+ /** Three to a route. */

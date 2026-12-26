@@ -181,3 +181,10 @@ existed. To track a future cycle with the server, author that cycle under
   adventurers around a campfire, and the browser tab shows the fire.
   **Status: implemented** on 2026-12-25, branch `feat/charcoal-and-campfire`. All 4 tasks
   complete. The colors before and after are in [plan.md](./charcoal-and-campfire/plan.md).
+- No Linear issue yet, folder
+  [bigger-port-and-varied-houses/](./bigger-port-and-varied-houses/).
+  A bigger port and houses that differ. The Adventurers' Guild moved to the north-east and left
+  the lawn south of the Market free. The plan puts a stone quay with piers, ships and a
+  lighthouse there, and gives the homes seven models and new roof and wall colors.
+  **Status: in progress** since 2026-12-25, branch `feat/bigger-port-and-varied-houses`. The user
+  approved the plan.
