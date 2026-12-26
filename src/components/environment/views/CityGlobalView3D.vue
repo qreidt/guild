@@ -18,13 +18,14 @@ import Townsfolk from "./city/Townsfolk.vue";
 import NatureMesh from "./city/NatureMesh.vue";
 import KitMesh from "./city/kit/KitMesh.vue";
 import { CROPS_MESH } from "./city/kit/crops.ts";
-import { HARBOR_MESH } from "./city/kit/harbor.ts";
+import { HARBOR_MESH, LAMP } from "./city/kit/harbor.ts";
 import { SMOKING_CHIMNEYS } from "./city/kit/houses.ts";
 import { CHIMNEYS, FORGE, LANDMARKS, STRUCTURE_MODELS } from "./city/kit/landmarks.ts";
 import type { Vec3 } from "./city/kit/kit.ts";
 import type { MeshData } from "./city/kit/mesh-data.ts";
 import { WALLS_MESH } from "./city/kit/walls.ts";
 import { PALETTE } from "./city/palette.ts";
+import { BERTHS } from "./city/harbor.ts";
 import { createRig, screenAt } from "./city/camera-rig.ts";
 import { plotUnder } from "./city/cursor.ts";
 import { SHOTS } from "./city/shots.ts";
@@ -179,7 +180,11 @@ function placeSigns(width: number, height: number) {
         <KitMesh :data="STRUCTURE_MODELS[s.model]" />
       </TresGroup>
       <KitMesh :data="HARBOR_MESH" />
-      <BoatMesh />
+      <TresMesh :position="LAMP">
+        <TresCylinderGeometry :args="[0.4, 0.4, 0.7, 10]" />
+        <TresMeshStandardMaterial :color="PALETTE.forge" :emissive="PALETTE.sun" :emissive-intensity="1.6" />
+      </TresMesh>
+      <BoatMesh v-for="(berth, i) in BERTHS" :key="i" :berth="berth" :phase="i * 1.7" />
 
       <HousesMesh />
       <ChimneySmoke :tops="SMOKING_CHIMNEYS" />

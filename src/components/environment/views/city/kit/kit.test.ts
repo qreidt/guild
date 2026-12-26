@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { BuildingKit } from "./building-kit.ts";
-import { HARBOR_MESH } from "./harbor.ts";
+import { HARBOR_MESH, SHIPS } from "./harbor.ts";
 import { HOUSE_MODELS, HOUSES, placeHouses } from "./houses.ts";
 import { cross, dot, Kit, sub, type Vec3 } from "./kit.ts";
 import { BOAT, LANDMARKS, STRUCTURE_MODELS } from "./landmarks.ts";
@@ -118,8 +118,9 @@ test("every plot in the layout has a sound model", () => {
     for (const [name, mesh] of Object.entries({ ...LANDMARKS, ...STRUCTURE_MODELS, boat: BOAT })) checkMesh(name, mesh);
 });
 
-test("the harbor is sound", () => {
+test("the harbor and its ships are sound", () => {
     checkMesh("harbor", HARBOR_MESH);
+    for (const [name, mesh] of Object.entries(SHIPS)) checkMesh(name, mesh);
 });
 
 test("walls, mountains and plants are sound, and nothing grows in the sea", () => {

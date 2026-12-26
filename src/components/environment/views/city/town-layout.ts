@@ -217,7 +217,7 @@ const STRUCTURE_PLOTS: StructurePlot[] = [
         anchor: [3, -4], w: 2, d: 2, model: "storage", offset: [0, 0], scale: 1.0, rotationY: 0,
         yard: { x: -0.3, z: 0, w: 6.2, d: 5.8 },
     },
-    // The harbor, south of the Market. The quay and piers are in `harbor.ts`.
+    // The harbor, south of the Market. The quay, piers and lighthouse are in `harbor.ts`.
     {
         anchor: [3, 4], w: 2, d: 2, model: "warehouses", offset: [0.1, 0], scale: 1.0, rotationY: Math.PI / 2,
         yard: { x: 0.4, z: 0, w: 6.6, d: 6.4 },

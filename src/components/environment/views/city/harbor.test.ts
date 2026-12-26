@@ -1,8 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { insideCoast } from "./coast.ts";
-import { PIERS, QUAY, QUAY_EDGE } from "./harbor.ts";
-import { HARBOR_HOUSES, HARBOR_MESH } from "./kit/harbor.ts";
+import { BERTHS, LIGHTHOUSE, PIERS, QUAY, QUAY_EDGE, type Berth } from "./harbor.ts";
+import { HARBOR_HOUSES, HARBOR_MESH, SHIPS } from "./kit/harbor.ts";
+import { BOAT } from "./kit/landmarks.ts";
 import type { MeshData } from "./kit/mesh-data.ts";
 import { PLANTINGS } from "./kit/nature.ts";
 import { overlaps, type Footprint } from "./lanes.ts";
@@ -16,6 +17,32 @@ test("the piers start at the quay, and the quay reaches from land to open water"
     assert.ok(insideCoast(QUAY.x - QUAY.w / 2, QUAY.z));
     assert.ok(!insideCoast(QUAY_EDGE, QUAY.z, 2));
     assert.ok(PIERS.some((p) => p.x - p.w / 2 <= QUAY_EDGE));
+    assert.ok(!insideCoast(...LIGHTHOUSE));
+});
+
+/** The water a ship covers, from its own shape. Masts and the bowsprit may reach over a pier. */
+function hullOf({ model, x, z, turn }: Berth): Footprint {
+    const { position } = { ...SHIPS, boat: BOAT }[model];
+    let [bow, stern, side] = [0, 0, 0];
+    for (let i = 0; i < position.length; i += 3) {
+        if (position[i + 1] > 0.5) continue;
+        bow = Math.max(bow, position[i]);
+        stern = Math.min(stern, position[i]);
+        side = Math.max(side, Math.abs(position[i + 2]));
+    }
+    const middle = (bow + stern) / 2;
+    return { x: x + middle * Math.cos(turn), z: z - middle * Math.sin(turn), w: bow - stern, d: 2 * side, turn };
+}
+
+test("every ship floats clear of the quay, the piers and the other ships", () => {
+    const hulls = BERTHS.map(hullOf);
+    const built = [QUAY, ...PIERS].map(flat);
+    for (const [i, hull] of hulls.entries()) {
+        const name = `${BERTHS[i].model} ${i}`;
+        assert.ok(!insideCoast(hull.x, hull.z), `${name} is on land`);
+        assert.ok(!built.some((b) => overlaps(hull, b)), `${name} is inside a pier`);
+        assert.ok(!hulls.slice(i + 1).some((other) => overlaps(hull, other)), `${name} touches another ship`);
+    }
 });
 
 test("no house and no plant stands on the quay", () => {

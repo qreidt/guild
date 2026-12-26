@@ -48,7 +48,7 @@ Every task is done only when all of these hold:
   - Done when: the grid accepts the plots, and no house on the lanes has moved.
   - Commit: `feat(city): add the port's warehouses, tower and boatyard`
 
-- [ ] **5. Ships, breakwater and lighthouse.**
+- [x] **5. Ships, breakwater and lighthouse.**
   - `BERTHS` in `city/harbor.ts`, the ships and the lighthouse in `city/kit/harbor.ts`.
     `BoatMesh.vue` takes a berth. The lamp glows, as the forge does.
   - Add `city/harbor.test.ts`: every ship floats clear of the quay, the piers and the others.
