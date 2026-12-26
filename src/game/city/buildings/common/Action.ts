@@ -142,6 +142,11 @@ export abstract class Action {
         //
     }
 
+    /** Call this from `afterTick()` to make the tick that just ran the last one. */
+    protected finishNow(): void {
+        this.ticks_remaining = 0;
+    }
+
     protected commitTransaction(): void {
         if (this.transaction_id) {
             transactionService.commitTransaction(this.transaction_id);

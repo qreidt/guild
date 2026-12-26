@@ -54,6 +54,7 @@ export const PALETTE = {
         trim: "#a86f3d",
         bark: "#94573a",
         barrel: "#a4683c",
+        log: ["#b0713f", "#9c6236", "#a56a3b"],
         dock: ["#d6a067", "#c48d58"],
         hull: ["#b56f45", "#a4603c"],
         deck: "#6d3f2b",
@@ -79,6 +80,7 @@ export const PALETTE = {
     roofSmith: "#5d6079",
     roofHerb: "#8c6bb4",
     roofHerbDark: "#73549a",
+    roofLodge: "#7a2f4a",
     roofMill: "#c9803f",
     roofStore: "#dba545",
     roofStoreDark: "#b98633",
@@ -104,6 +106,24 @@ export const PALETTE = {
         wheatYoung: "#cfd15a",
         wheat: "#f0c04c",
         ear: "#ffe08a",
+    },
+
+    bone: "#f3e6c8",
+    // The animals people hunt, and what is made from them
+    animals: {
+        rabbit: { coat: "#b08a66", belly: "#f6e8d0", tail: "#fffaf0", ear: "#e9b7a8", nose: "#d98a86" },
+        pheasant: {
+            body: "#b8622f", breast: "#9c4a2a", belly: "#e2b45e", neck: "#1f7a5c", collar: "#fff6e0", face: "#d9423a",
+            wing: "#8f4526", dots: "#f0d58a", legs: "#c9a06a", beak: "#f0c94b", tail: ["#d9a25a", "#b07a42"], bars: "#5b3a2c",
+        },
+        fox: { coat: "#dd7433", belly: "#fff3da", leg: "#5a3427", hoof: "#3d2620" },
+        deer: { coat: "#b97a45", belly: "#ecd2a6", leg: "#a4683a", hoof: "#3d2b24", face: "#c98d58", tail: "#fff6e0", dots: "#f6e4c0" },
+        /** The fur, and the skin inside. */
+        pelts: { rabbit: ["#a9825f", "#e0c6a4"], fox: ["#dd7433", "#f3cfa0"], deer: ["#b4764a", "#d9a878"] },
+        meat: { red: "#c2473a", cut: "#d96a58", fat: "#f3d9c2" },
+        /** Ham and sausage. */
+        smoked: ["#a5482f", "#8c3a2a"],
+        feathers: [["#b8622f", "#5b3a2c"], ["#1f7a5c", "#e2b650"], ["#fff3da", "#7a7c86"]],
     },
 
     // Things a building holds, drawn for the panels by `kit/items.ts`

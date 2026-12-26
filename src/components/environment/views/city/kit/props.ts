@@ -1,5 +1,6 @@
 import { PALETTE } from "../palette.ts";
 import type { BuildingKit } from "./building-kit.ts";
+import type { Vec3 } from "./kit.ts";
 
 /** Small things that stand around the buildings. Each draws into the caller's kit. */
 
@@ -53,6 +54,31 @@ export function sack(k: BuildingKit, x: number, y: number, z: number, s = 1): vo
     const tone = PALETTE.items.sack[k.rnd() < 0.5 ? 0 : 1];
     k.blob(0.26 * s, x, y + 0.2 * s, z, tone, { sy: 0.85, lumps: 0.08, smooth: true });
     k.cylinder(0.07 * s, 0.11 * s, 0.14 * s, x, y + 0.38 * s, z, tone, { sides: 7 });
+}
+
+/** A pair of antlers that grow up from its position, about 1.4 wide. */
+export function antlers(k: BuildingKit, x: number, y: number, z: number, s = 1): void {
+    k.push(x, y, z, 0, 0, 0, s);
+    for (const m of [-1, 1]) {
+        const beam: Vec3[] = [[0.05 * m, 0, 0], [0.3 * m, 0.16, 0.06], [0.48 * m, 0.42, 0.1], [0.46 * m, 0.74, 0.06]];
+        for (let i = 0; i < 3; i++) k.stick(beam[i], beam[i + 1], 0.05 - i * 0.011, 0.04 - i * 0.011, PALETTE.bone, 6);
+        k.stick(beam[1], [0.26 * m, 0.46, 0.14], 0.035, 0.012, PALETTE.bone, 6);
+        k.stick(beam[2], [0.28 * m, 0.7, 0.14], 0.03, 0.01, PALETTE.bone, 6);
+        k.stick(beam[2], [0.68 * m, 0.62, 0.12], 0.03, 0.01, PALETTE.bone, 6);
+    }
+    k.pop();
+}
+
+/** A stretched hide that faces +z, about 1 wide, with its middle on the current position. */
+export function hide(k: BuildingKit, hex: string, s = 1): void {
+    k.push(0, 0, 0, 0, 0, 0, s);
+    k.box(0.52, 0.8, 0.05, 0, 0, 0, hex, { bevel: 0.02, centered: true, taper: 0.86, ao: 0.08 });
+    for (const m of [-1, 1]) {
+        k.box(0.36, 0.17, 0.045, m * 0.33, 0.3, 0, hex, { bevel: 0.02, rz: m * 0.5, centered: true, ao: 0.05 });
+        k.box(0.4, 0.17, 0.045, m * 0.35, -0.31, 0, hex, { bevel: 0.02, rz: m * -0.5, centered: true, ao: 0.05 });
+    }
+    k.box(0.2, 0.24, 0.045, 0, 0.47, 0, hex, { bevel: 0.03, centered: true, ao: 0.05 });
+    k.pop();
 }
 
 /** Rope in a flat ring. */

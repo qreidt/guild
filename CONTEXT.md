@@ -60,6 +60,20 @@ One forage action: a span of searching with a fixed maximum length. It ends when
 time is up, or earlier when the gather objective it serves is satisfied.
 _Avoid_: Session, attempt, run, cycle
 
+**Hunt**:
+An objective satisfied by holding a number of one kind of animal. Unlike a gather, it says
+how: the hunter tracks the animal and shoots it.
+_Avoid_: Chase, kill quest, bounty
+
+**Try**:
+Tracking an animal until the hunter is close, and then one shot. A miss leads to another
+try, and a hunt goes on until one works.
+_Avoid_: Attempt, encounter, round
+
+**Prey**:
+An animal that a hunt asks for. A hunter brings it back whole.
+_Avoid_: Game, target, monster, beast
+
 **Deliver**:
 To hand a satisfied objective's goods to the poster. Inseparable from fulfilling:
 the goods and the reward change hands in the same event, so neither happens
@@ -154,7 +168,13 @@ _Avoid_: Facility, site, plot
 **Adventurers' Guild**:
 The building where quests are posted and adventurers are registered. Owns neither
 the quests nor the adventurers — it is where they meet. It earns a cut of every reward.
-_Avoid_: Guild (ambiguous with the game itself), guild hall, lodge
+_Avoid_: Guild (ambiguous with the game itself), guild hall, lodge (that is the Hunter's Lodge)
+
+**Hunter's Lodge**:
+The building that posts hunts, cuts up the prey and sells the meat. Its workers are called
+hunters and never hunt. Adventurers do. "Lodge" alone means this building, never the
+Adventurers' Guild.
+_Avoid_: Butcher, hunting guild, camp
 
 **Location**:
 A named place someone can be, and travel between. Says nothing about danger or

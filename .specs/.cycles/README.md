@@ -188,3 +188,9 @@ existed. To track a future cycle with the server, author that cycle under
   there, and the homes have seven models and new roof and wall colors.
   **Status: implemented** on 2026-12-25, branch `feat/bigger-port-and-varied-houses`. All 6 tasks
   complete. The as-built deltas are in [plan.md](./bigger-port-and-varied-houses/plan.md).
+- No Linear issue yet, folder [hunters-lodge/](./hunters-lodge/).
+  The Hunter's Lodge. A new building that posts quests for animals, cuts up what comes in and
+  sells the meat. Ash, an Archer, joins Wren to do the hunting. Boars, wolves and bears wait for
+  combat, which is phase 2.
+  **Status: phase 1 implemented** on 2026-12-26, branch `t3/hunters-lodge-brainstorm`. All 7
+  tasks complete. The as-built deltas are in [plan.md](./hunters-lodge/plan.md).

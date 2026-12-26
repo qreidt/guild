@@ -4,7 +4,7 @@ This roadmap combines explicit goals from `README.md` with the additional design
 
 ## Current maturity
 
-The project is at prototype stage. The city produces goods, trades them through a Market, and posts quests that one adventurer fulfils. Most player-facing progression systems are still planned.
+The project is at prototype stage. The city produces goods, trades them through a Market, and posts quests that two adventurers fulfil. Most player-facing progression systems are still planned.
 
 ## Near-term roadmap
 
@@ -19,6 +19,7 @@ The project is at prototype stage. The city produces goods, trades them through 
 - the Market exports by itself when its gold runs low, so quests no longer stop after two weeks (adventurer-progression)
 - the Blacksmith sells what it makes above its baseline, so its smiths no longer stop after ten days (blacksmith-sells-surplus)
 - the Adventurers' Guild keeps a cut of every reward, its first income (guild-cut)
+- the Hunter's Lodge posts hunts and sells the meat, and Ash, an Archer, joined Wren (hunters-lodge)
 
 ### 1. Stabilize the prototype
 
@@ -60,12 +61,12 @@ Built:
 - Lumber Mill
 - Black Smith
 - Apothecary
+- Hunter's Lodge
 
 Not yet built:
 
-- Tannery
-- Fletcher
-- Hunter's Lodge
+- Tannery, which can use the pelts the Hunter's Lodge keeps
+- Fletcher, which can use its feathers and antlers
 
 ## Planned world content from design notes
 
@@ -73,11 +74,8 @@ Not yet built:
 
 Expected creatures and gathering targets:
 
-- boars
-- wolves
-- bears
-- deer
-- rabbits
+- deer, rabbits, pheasants and foxes. Adventurers hunt them today
+- boars, wolves and bears. They fight back, so they wait for combat, phase 2 of the Hunter's Lodge
 - goblins
 - slimes
 - mushroom spawn

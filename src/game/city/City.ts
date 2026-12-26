@@ -3,6 +3,7 @@ import {IronMine} from "./buildings/IronMine.ts";
 import {BlackSmith} from "./buildings/BlackSmith.ts";
 import {LumberMill} from "./buildings/LumberMill.ts";
 import {Apothecary} from "./buildings/Apothecary.ts";
+import {HuntersLodge} from "./buildings/HuntersLodge.ts";
 import {AdventurersGuild} from "./buildings/AdventurersGuild.ts";
 import {Market} from "./buildings/Market.ts";
 import {InventoryAccountService} from "../../modules/inventory/inventory.service.ts";
@@ -31,6 +32,7 @@ export class City {
             [BuildingID.IronMine, new IronMine()],
             [BuildingID.BlackSmith, new BlackSmith()],
             [BuildingID.Apothecary, new Apothecary()],
+            [BuildingID.HuntersLodge, new HuntersLodge()],
             [BuildingID.AdventurersGuild, guild],
             [BuildingID.Market, this.market],
         ]);

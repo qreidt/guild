@@ -1,5 +1,5 @@
 import { Trait } from "../progression/traits.ts";
-import { QuestStatus, type Quest, type QuestClaimant } from "./common.ts";
+import { QuestStatus, type Objective, type Quest, type QuestClaimant } from "./common.ts";
 import { objectiveDifficulty, objectiveDuration } from "./objectives.ts";
 
 /** What somebody looks for in a quest: the higher the number, the better. */
@@ -25,19 +25,24 @@ const NEWER_QUESTS_PER_TRAIT = 10;
 /**
  * The open quest that suits someone best, or null when none is open.
  *
- * Every trait gives each open quest between 0 and 1. A quest also gains a little with each
- * quest posted after it. The highest sum wins, and the oldest quest wins a tie. So someone
- * whose traits have no say takes the oldest one.
+ * Every trait gives each open quest between 0 and 1. The kind of quest they like gets 1, as
+ * much as one trait can give. A quest also gains a little with each quest posted after it.
+ * The highest sum wins, and the oldest quest wins a tie. So someone whose traits have no say,
+ * and who likes nothing in particular, takes the oldest one.
  */
 export function chooseQuest(
     board: readonly Quest[],
     claimant: QuestClaimant,
     traits: readonly Trait[],
+    likes: null | Objective['kind'] = null,
 ): Quest | null {
     const open = board.filter((quest) => quest.status === QuestStatus.Open);
     if (open.length === 0) return null;
 
-    const scores = open.map((quest) => (board.length - 1 - board.indexOf(quest)) / NEWER_QUESTS_PER_TRAIT);
+    const scores = open.map((quest) => {
+        const newer = board.length - 1 - board.indexOf(quest);
+        return newer / NEWER_QUESTS_PER_TRAIT + (quest.objective.kind === likes ? 1 : 0);
+    });
 
     for (const trait of traits) {
         const wish = WISHES[trait];

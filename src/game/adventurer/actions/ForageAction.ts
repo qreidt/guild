@@ -81,12 +81,8 @@ export class ForageAction extends Action {
         if (this.adventurer.random.chance(chance)) {
             this.found++;
 
-            // The base class finishes an action on `ticks_remaining <= 0`, right
-            // after this hook.
-            // ponytail: sets the base counter directly; add Action.finishNow() when a
-            // second action needs an early finish.
             const held = this.adventurer.inventory.getCount(this.item) + this.found;
-            if (this.until !== undefined && held >= this.until) this.ticks_remaining = 0;
+            if (this.until !== undefined && held >= this.until) this.finishNow();
         }
     }
 

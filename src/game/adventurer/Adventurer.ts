@@ -8,7 +8,7 @@ import {Action, WaitAction} from "../city/buildings/common/Action.ts";
 import questService from "../../modules/quests/quest.service.ts";
 import {chooseQuest} from "../../modules/quests/choice.ts";
 import {planObjective} from "../../modules/quests/objectives.ts";
-import type {ClaimantID, Quest, QuestClaimant, QuestID, Wallet} from "../../modules/quests/common.ts";
+import type {ClaimantID, Objective, Quest, QuestClaimant, QuestID, Wallet} from "../../modules/quests/common.ts";
 import {levelFor} from "../../modules/progression/experience.ts";
 import type {Stat} from "../../modules/progression/stats.ts";
 import {rollTraits, type Trait} from "../../modules/progression/traits.ts";
@@ -16,6 +16,8 @@ import {RandomStream} from "../../modules/random/random.ts";
 import {Location} from "../../modules/world/location.ts";
 import {TravelAction} from "./actions/TravelAction.ts";
 import {ForageAction} from "./actions/ForageAction.ts";
+import {TrackAction} from "./actions/TrackAction.ts";
+import {ShootAction} from "./actions/ShootAction.ts";
 import {DeliverAction} from "./actions/DeliverAction.ts";
 
 let global_id = 1;
@@ -39,6 +41,11 @@ export enum AdventurerClass {
     Spearman,
 }
 
+/** The kind of quest a class likes. One that is missing likes them all the same. */
+const LIKES: Partial<Record<AdventurerClass, Objective['kind']>> = {
+    [AdventurerClass.Archer]: 'hunt',
+};
+
 export enum AdventurerEquipmentSlot {
     Head,
     Chest,
@@ -56,10 +63,11 @@ type AdventurerEquipment = Map<AdventurerEquipmentSlot, EquippableItem>;
  * own work — the subject the game is named for.
  *
  * The loop is small and complete: look at the board, claim the open quest that
- * suits their traits, do what its objective asks, get paid, look again. Every
- * action they finish on the way teaches them something. Everything specific to
- * *what* a quest asks lives in the objective resolvers; this class knows
- * travelling, foraging and delivering as verbs and no objective kind by name.
+ * suits their traits and class, do what its objective asks, get paid, look again.
+ * Every action they finish on the way teaches them something. Everything specific to
+ * *what* a quest asks lives in the objective resolvers. This class knows travelling,
+ * foraging, tracking, shooting and delivering as verbs. The one objective kind it names
+ * is the one a class likes.
  *
  * They are not the property of the Adventurers' Guild, and not owned by the city:
  * the roster is ticked as a sibling to the city, not from inside it.
@@ -84,6 +92,9 @@ export class Adventurer {
      * quest at a time, so the loop stays legible before parties exist.
      */
     public claimed_quest_id: null | QuestID = null;
+
+    /** The animal they are close enough to shoot at. Tracking sets it and a shot clears it. */
+    public tracked: null | ItemID = null;
 
     /**
      * Their own luck. Private per adventurer so an unrelated system's roll can
@@ -175,6 +186,7 @@ export class Adventurer {
             id: this.gid,
             inventory: this.inventory,
             location: this.location,
+            tracked: this.tracked,
             level: (stat) => this.level(stat),
         };
     }
@@ -193,8 +205,8 @@ export class Adventurer {
      *
      * The switch is the only place an `ObjectiveStep` becomes an `Action`, and
      * therefore the index of everything an adventurer can do (ADR 0006). It maps
-     * step kinds, not objective kinds — adding `hunt` touches the resolver
-     * registry, and touches this only if it needs a verb that does not exist yet.
+     * step kinds, not objective kinds — a new kind touches the resolver registry,
+     * and touches this only if it needs a verb that does not exist yet.
      */
     private chooseNextAction(): Action {
         const quest = this.currentQuest() ?? this.claimNextQuest();
@@ -210,6 +222,12 @@ export class Adventurer {
 
             case 'forage':
                 return new ForageAction(this, next.item, next.at, next.until);
+
+            case 'track':
+                return new TrackAction(this, next.prey, next.at);
+
+            case 'shoot':
+                return new ShootAction(this, next.prey, next.at);
 
             case 'deliver':
                 return new DeliverAction(this, quest.id);
@@ -228,11 +246,11 @@ export class Adventurer {
     }
 
     /**
-     * Their traits decide, and nothing in it is random. Rank and skill do not limit what
+     * Their traits and their class decide, and nothing in it is random. Rank and skill do not limit what
      * they claim yet. That comes with quests meant for experienced adventurers.
      */
     private claimNextQuest(): Quest | null {
-        const next = chooseQuest(questService.getAll(), this.claimant, this.traits);
+        const next = chooseQuest(questService.getAll(), this.claimant, this.traits, LIKES[this.class]);
         if (!next) return null;
 
         const quest = questService.claim(next.id, this.gid);

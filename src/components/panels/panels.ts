@@ -20,6 +20,7 @@ export const PANEL_COLORS: Readonly<Record<PanelID, PanelColors>> = {
     [BuildingID.IronMine]: { roof: "#6f728d", bar: "#8a8dab" },
     [BuildingID.BlackSmith]: { roof: "#4f526b", bar: "#5d6079" },
     [BuildingID.Apothecary]: { roof: "#7a59a3", bar: "#8c6bb4" },
+    [BuildingID.HuntersLodge]: { roof: "#7a2f4a", bar: "#a04a6a" },
     [BuildingID.AdventurersGuild]: { roof: "#3a719e", bar: "#4b86b4" },
     [BuildingID.Market]: { roof: "#b8433f", trim: "#fff3da", bar: "#d9534f" },
     [ROSTER]: { roof: "#a94f57", bar: "#3a8f72" },

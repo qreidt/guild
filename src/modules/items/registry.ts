@@ -82,6 +82,20 @@ export const ItemRegistry: Record<ItemID, IItem> = {
     [ItemID.ValerianRoot]: Goods.ValerianRoot,
     [ItemID.Sulfur]: Goods.Sulfur,
 
+    // Prey
+    [ItemID.Rabbit]: Goods.Rabbit,
+    [ItemID.Pheasant]: Goods.Pheasant,
+    [ItemID.Fox]: Goods.Fox,
+    [ItemID.Deer]: Goods.Deer,
+
+    // What prey gives
+    [ItemID.Meat]: Goods.Meat,
+    [ItemID.RabbitPelt]: Goods.RabbitPelt,
+    [ItemID.FoxPelt]: Goods.FoxPelt,
+    [ItemID.DeerPelt]: Goods.DeerPelt,
+    [ItemID.Feather]: Goods.Feather,
+    [ItemID.Antler]: Goods.Antler,
+
     // Everyday goods
     [ItemID.KelpSoap]: Goods.KelpSoap,
     [ItemID.CoughSyrup]: Goods.CoughSyrup,

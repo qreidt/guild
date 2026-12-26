@@ -40,15 +40,15 @@ The application is a client-only SPA.
 - `game/controllers/GameController.ts`: global simulation clock and pause/resume behavior
 - `game/city/City.ts`: root city aggregate
 - `game/city/buildings/**`: concrete building implementations, workers, and actions
-- `game/adventurer/Adventurer.ts`: the adventurer, with rank, class, experience, traits, equipment, wallet, inventory, and the claim → travel → forage → deliver loop. Adds up what each finished action teaches (ADR 0008). Maps an `ObjectiveStep` to an `Action` and knows no objective kind by name
-- `game/adventurer/actions/**`: `TravelAction` (table cost), `ForageAction` (per-tick roll, deferred settlement, night stall, finishes early at the quest quantity), `DeliverAction` (settles the quest). All extend the building `Action` base, and each says in `teaches` what a tick of it is worth
+- `game/adventurer/Adventurer.ts`: the adventurer, with rank, class, experience, traits, equipment, wallet, inventory, and the loop from claiming a quest to delivering it. Adds up what each finished action teaches (ADR 0008). Maps an `ObjectiveStep` to an `Action`. The only objective kind it names is the one an Archer likes
+- `game/adventurer/actions/**`: `TravelAction` (table cost), `ForageAction` (per-tick roll, deferred settlement, night stall, finishes early at the quest quantity), `TrackAction` (per-tick roll, ends when the hunter is close), `ShootAction` (1 tick, hit or miss), `DeliverAction` (settles the quest). All extend the building `Action` base, and each says in `teaches` what a tick of it is worth
 
 ### Items module
 
 - `modules/items/id.ts`: `ItemID` enum covering all goods, weapons, and armor
 - `modules/items/item.ts`: abstract base classes — `Item`, `ItemInstance`, `EquippableItem`
 - `modules/items/registry.ts`: `ItemRegistry` mapping every `ItemID` to its class constructor
-- `modules/items/values/goods.ts`: stackable goods, in four authored sections — raw and worked materials (Lumber, WoodPlank, IronOre, IronIngot), the Apothecary's herb catalog, its everyday ingredients and everyday goods, and potions
+- `modules/items/values/goods.ts`: stackable goods, in authored sections: raw and worked materials (Lumber, WoodPlank, IronOre, IronIngot), the Apothecary's herb catalog, its everyday ingredients and everyday goods, potions, and the animals with what they give
 - `modules/items/values/weapons.ts`: weapon classes, `WeaponType`, `WeaponID`, `WeaponRegistry`
 - `modules/items/values/armor.ts`: armor classes, `ArmorType`, `ArmorID`, `ArmorRegistry`
 
@@ -56,10 +56,10 @@ The application is a client-only SPA.
 
 - `modules/quests/common.ts`: `QuestStatus`, the `Objective` union, `Quest`, `QuestClaimant`, the `ObjectiveStep` union, and the board's errors — all plain, serializable shapes
 - `modules/quests/objectives.ts`: the resolver registry keyed by objective `kind`, mirroring `ItemRegistry`. It answers whether an objective is done, what to do next, and how hard and how long it is for this claimant
-- `modules/quests/choice.ts`: which open quest suits someone's traits. Each trait scores the open quests, and a quest gains weight with every quest posted after it, so nothing waits forever
+- `modules/quests/choice.ts`: which open quest suits someone's traits and class. Each trait scores the open quests, and a quest gains weight with every quest posted after it, so nothing waits forever
 - `modules/quests/quest.service.ts`: the public quest board — post (escrowing the reward), claim, fulfil (which moves the goods *and* pays the adventurer and the guild), and the board queries. A reactive singleton, like `marketService`. `City` tells it which guild keeps the cut
 - `modules/quests/cut.ts`: how much of a reward the guild keeps, a percentage rounded up to whole gold. Pure policy over numbers
-- `modules/quests/sizing.ts`: how big a gather quest should be — a minimum value per quest, and the quantity derived from it as a whole number of recipe batches. Pure policy over numbers. It sits here rather than on the posting building because a building module cannot be imported on its own: `common/Action.ts`, `common/Building.ts` and `City.ts` form an import cycle
+- `modules/quests/sizing.ts`: how big a gather or a hunt quest should be — a minimum value per quest, and the quantity derived from it as a whole number of recipe batches. Pure policy over numbers. It sits here rather than on the posting building because a building module cannot be imported on its own: `common/Action.ts`, `common/Building.ts` and `City.ts` form an import cycle
 
 ### Adventurers module
 
@@ -80,6 +80,7 @@ The application is a client-only SPA.
 
 - `modules/world/location.ts`: the `Location` enum, travel costs (`TRAVEL_COST` authors one-way legs *from the town*; `travelCost` derives the rest), `buildingLocation`, and the forage table (difficulty per location/item pair), which now feeds the Apothecary's everyday production as well as its potions. Only `Town` and `Forest` exist, so everything forages from the Forest; the authored spot for each item — Beach, Shore rocks, Mountain springs — is a comment on its forage row, waiting for a world that has those places. `Zone` is reserved and unmodelled
 - `modules/world/forage.ts`: the chance to find an item in one tick, from its base chance in the forage table and the forager's Herbalism and Perception. The forage action rolls against it, and the choice of a quest reads it
+- `modules/world/hunting.ts`: which animals live where, and the chances to get close to one and to hit it, from the hunter's Tracking and Bow. The track and shoot actions roll against them, and the choice of a quest reads them (ADR 0010)
 
 ### Inventory/accounting layer
 
@@ -179,7 +180,7 @@ This keeps the prototype simple, but it tightly couples the UI to mutable single
 - Equipment stats (damage, armor value, weight) are uniform placeholders across all item classes, and so is the value of most; differentiation by tier is needed before combat or crafting comparisons are meaningful.
 - `damage_value` and `armor_value` are computed once in the constructor and never updated; they should be getters so they reflect wear changes over time.
 - `common/Action.ts`, `common/Building.ts` and `City.ts` form an import cycle. The app's own entry order resolves it, but entering the graph at a building module throws `ReferenceError: Cannot access 'Action' before initialization` from `IronMine.ts`. **No test can import a building directly**, so building logic worth testing has to be lifted into `modules/` first — as CQR-118 did with `quests/sizing.ts`.
-- `TransportAction` does not debit its goods at `start()`, so two concurrent sellers from one building snapshot the same stock and the second throws `InsufficientGoodsError` out of `takeGoods` — uncaught, killing the tick loop. The Apothecary and the Blacksmith guard against this; the LumberMill is only safe because its second worker is commented out. A building that gains a second worker and a sales line inherits the bug.
+- `TransportAction` does not debit its goods at `start()`, so two concurrent sellers from one building snapshot the same stock and the second throws `InsufficientGoodsError` out of `takeGoods` — uncaught, killing the tick loop. The Apothecary, the Blacksmith and the Hunter's Lodge guard against this; the LumberMill is only safe because its second worker is commented out. A building that gains a second worker and a sales line inherits the bug.
 
 ## Intended evolution
 

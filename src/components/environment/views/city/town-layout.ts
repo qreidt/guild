@@ -178,6 +178,9 @@ const BUILDING_PLOTS: Partial<Record<BuildingID, BuildingPlot>> = {
     // abutting the extended j=0 road — no trail extension needed. One of the
     // plots the expansion opened up.
     [BuildingID.Apothecary]: { anchor: [-8, 1], offset: [0, 0], scale: 1.0, tone: "#4a6b46", yard: { x: 0, z: 0, w: 5.8, d: 5.2 } },
+    // At the wood's edge, outside the north gate. The hunters come out of the forest behind
+    // it, and a short path joins it to the road to the mine.
+    [BuildingID.HuntersLodge]: { anchor: [-18, 5], offset: [0, 0], scale: 1.0, tone: "#7a2f4a", yard: { x: 0, z: 0, w: 7, d: 6.8 } },
     // In the north-east, inside the north gate. It stood beside the Market until the
     // harbor took that ground.
     [BuildingID.AdventurersGuild]: { anchor: [-6, -2], offset: [0, 0], scale: 1.0, tone: "#c2a15a", yard: { x: 0, z: 0, w: 6.2, d: 6.2 } },
@@ -505,6 +508,9 @@ export const ROADS: Road[] = [
     { from: [-39, -0.5], to: [GATE_N - 2, 0], width: 1.5 },
     { from: [-39, -0.5], to: [-53, 4], width: 1.4 },
     { from: [-53, 4], to: [-61, 1.6], width: 1.4 },
+    // To the Hunter's Lodge.
+    { from: [-52, 3.8], to: [-51.2, 9], width: 1.4 },
+    { from: [-51.2, 9], to: [-52, 14], width: 1.4 },
     // Out of the west gate and into the forest, where the painted ground fades out.
     { from: [0, GATE_W + 3], to: [4, GATE_W + 27], width: 2 },
     // Along the fields.

@@ -39,3 +39,12 @@ index than a registry spread across resolvers.
 Planning stays testable without the engine — `planObjective` can be asked for the
 next step from a plain claimant shape, with no `Action`, no tick loop and no
 `GameController`.
+
+---
+
+## Amended by the hunters-lodge cycle, 2026-12-26
+
+The first new kind, `hunt`, added the steps `track` and `shoot`, each with an `Action` class.
+
+`Adventurer.ts` now names one kind. An Archer likes `hunt`, and that counts when they choose a
+quest. Turning a step into an action still needs no kind.

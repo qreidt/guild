@@ -1,5 +1,5 @@
 /**
- * How big a gather quest should be.
+ * How big a gather or a hunt quest should be.
  *
  * Pure policy over numbers — no engine, no building, no item lookup. It lives
  * here rather than on the Apothecary for two reasons: sizing an errand is a
@@ -11,7 +11,7 @@
  */
 
 /**
- * The least a gather quest may be worth, in gold.
+ * The least a gather or a hunt quest may be worth, in gold.
  *
  * One floor instead of a quantity authored per ingredient. It exists because a
  * reward is the ingredient's own value per unit: a quest for 3 kelp would pay

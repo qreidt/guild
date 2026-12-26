@@ -12,6 +12,9 @@ const { skin: SKIN, hair: HAIR, straw: STRAW } = PALETTE.folk;
 const EYES = PALETTE.soot;
 const WREN_GREEN = "#3a8f72";
 const RED_HAIR = "#8a4a2a";
+const HUNTER_HOOD = "#5b2438";
+const ASH_YELLOW = "#c9952f";
+const ASH_HAIR = "#a9a39a";
 
 type Hat = (k: BuildingKit) => void;
 
@@ -48,6 +51,37 @@ function pointedHat(k: BuildingKit): void {
     k.pop();
 }
 
+/** A hat of brown fur with its flaps down. */
+function furHat(k: BuildingKit): void {
+    const [fur, light] = PALETTE.animals.pelts.rabbit;
+    k.cylinder(0.27, 0.25, 0.26, 0, 0.74, -0.02, fur, { sides: 12 });
+    k.box(0.36, 0.15, 0.1, 0, 0.73, 0.21, light, { bevel: 0.04, rx: -0.12 });
+    for (const s of [-1, 1]) k.box(0.09, 0.32, 0.22, s * 0.265, 0.5, -0.02, light, { bevel: 0.04 });
+}
+
+/** A hood that hangs open around the face. */
+function hood(k: BuildingKit): void {
+    k.blob(0.31, 0, 0.67, -0.07, HUNTER_HOOD, { sy: 1.05, sz: 0.88, smooth: true, steady: true, lumps: 0.02, ao: 0.25 });
+    k.cylinder(0.33, 0.24, 0.13, 0, 0.36, -0.01, HUNTER_HOOD, { sides: 12 });
+}
+
+/** A quiver over the shoulder, and a band that keeps the hair out of the eyes. */
+function quiver(k: BuildingKit): void {
+    k.cylinder(0.258, 0.258, 0.055, 0, 0.69, 0, PALETTE.timberDark, { sides: 14 });
+    k.push(-0.02, 0.12, -0.24, -0.06, 0, -0.5);
+    k.cylinder(0.11, 0.12, 0.5, 0, 0, 0, PALETTE.doorRed, { sides: 10 });
+    k.cylinder(0.13, 0.13, 0.06, 0, 0.45, 0, PALETTE.brass, { sides: 10 });
+    for (const [x, z, up] of [[-0.05, 0.03, 0.2], [0.05, 0.04, 0.26], [0, -0.05, 0.3]]) {
+        k.cylinder(0.014, 0.014, up, x, 0.5, z, PALETTE.wood.log[0], { sides: 5 });
+        k.box(0.09, 0.15, 0.02, x, 0.42 + up, z, PALETTE.snow, { bevel: 0.006, taper: 0.55 });
+    }
+    k.pop();
+    // Its strap.
+    k.push(0.02, 0.29, 0.155, -0.14, 0, -0.65);
+    k.box(0.06, 0.3, 0.045, 0, -0.15, 0, PALETTE.timberDark, { bevel: 0.012 });
+    k.pop();
+}
+
 function portrait(shirt: string, skin: string, hair: string, hat?: Hat): MeshData {
     const k = new BuildingKit(9);
     k.box(0.5, 0.42, 0.36, 0, 0, 0, shirt, { bevel: 0.1, taper: 0.8 });
@@ -67,7 +101,10 @@ export const PORTRAITS: Readonly<Record<string, MeshData>> = {
     "Miner-1": portrait(PALETTE.stoneBlue, SKIN[2], HAIR[1], lampHelmet),
     "Herbalist-1": portrait(PALETTE.roofHerb, SKIN[1], RED_HAIR, pointedHat),
     "Herbalist-2": portrait(PALETTE.roofHerb, SKIN[2], HAIR[1]),
+    "Hunter-1": portrait(PALETTE.roofLodge, SKIN[0], HAIR[0], furHat),
+    "Hunter-2": portrait(PALETTE.roofLodge, SKIN[3], RED_HAIR, hood),
     Wren: portrait(WREN_GREEN, SKIN[3], HAIR[0], featherCap),
+    Ash: portrait(ASH_YELLOW, SKIN[0], ASH_HAIR, quiver),
     /** Anyone without a portrait of their own, and the citizens in the top bar. */
     Villager: portrait(PALETTE.folk.shirts[1], SKIN[1], HAIR[0], strawHat),
 };

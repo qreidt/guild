@@ -337,6 +337,87 @@ export class Sulfur extends Item {
 }
 
 // ---------------------------------------------------------------------------
+// Prey. A hunter brings the whole animal back, and the Hunter's Lodge cuts it up.
+// `value` is what a quest pays for each one, so four rabbits pay 24g. Nobody sells a
+// whole animal.
+// ---------------------------------------------------------------------------
+
+export class Rabbit extends Item {
+    static id = ItemID.Rabbit;
+    static name = 'Rabbit';
+    static value = 6;
+    static weight = 1;
+}
+
+export class Pheasant extends Item {
+    static id = ItemID.Pheasant;
+    static name = 'Pheasant';
+    static value = 8;
+    static weight = 1;
+}
+
+export class Fox extends Item {
+    static id = ItemID.Fox;
+    static name = 'Fox';
+    static value = 24;
+    static weight = 1;
+}
+
+export class Deer extends Item {
+    static id = ItemID.Deer;
+    static name = 'Deer';
+    static value = 32;
+    static weight = 1;
+}
+
+// ---------------------------------------------------------------------------
+// What prey gives once it is cut up. The three pelts are separate items, because a
+// fox pelt is worth more than a whole deer.
+// ---------------------------------------------------------------------------
+
+export class Meat extends Item {
+    static id = ItemID.Meat;
+    static name = 'Meat';
+    static value = 4;
+    static weight = 1;
+}
+
+export class RabbitPelt extends Item {
+    static id = ItemID.RabbitPelt;
+    static name = 'Rabbit Pelt';
+    static value = 4;
+    static weight = 1;
+}
+
+export class FoxPelt extends Item {
+    static id = ItemID.FoxPelt;
+    static name = 'Fox Pelt';
+    static value = 38;
+    static weight = 1;
+}
+
+export class DeerPelt extends Item {
+    static id = ItemID.DeerPelt;
+    static name = 'Deer Pelt';
+    static value = 14;
+    static weight = 1;
+}
+
+export class Feather extends Item {
+    static id = ItemID.Feather;
+    static name = 'Feather';
+    static value = 2;
+    static weight = 1;
+}
+
+export class Antler extends Item {
+    static id = ItemID.Antler;
+    static name = 'Antler';
+    static value = 6;
+    static weight = 1;
+}
+
+// ---------------------------------------------------------------------------
 // Everyday goods — the Apothecary's townsfolk line, taken to market the moment
 // they are made. `value` IS the sale price; the market prices every trade at
 // `ItemRegistry[item].value`, so there is no second field to set.
@@ -426,6 +507,10 @@ export default {
     // Everyday ingredients
     Kelp, Mint, CarrageenMoss, WillowBark, SphagnumMoss, PineResin,
     ValerianRoot, Sulfur,
+    // Prey
+    Rabbit, Pheasant, Fox, Deer,
+    // What prey gives
+    Meat, RabbitPelt, FoxPelt, DeerPelt, Feather, Antler,
     // Everyday goods
     KelpSoap, CoughSyrup, WillowBarkTea, MossBandage, PineBalm,
     SleepingDraught, SulfurOintment,

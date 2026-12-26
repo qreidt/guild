@@ -134,6 +134,39 @@ The baseline itself is never sold. The choice of a product and the surplus are p
 
 With one miner the smiths run out of ore and wait for part of the time, 39% in the second month and 35% in the third. The Blacksmith has 1,420g after three months.
 
+### Hunter's Lodge
+
+Current role:
+
+- post hunts, for adventurers to claim
+- cut up the animals they bring
+- sell the meat at once, and keep a few pelts, feathers and antlers for the Tannery and the Fletcher
+
+Current worker count:
+
+- 2. They are called hunters, and they never hunt
+
+It starts with 200g and an empty shelf.
+
+| Animal   | Quest     | Gives                         | Sells for |
+|----------|-----------|-------------------------------|----------:|
+| Rabbit   | 4 for 24g | 2 meat, 1 rabbit pelt         |       12g |
+| Pheasant | 3 for 24g | 2 meat, 3 feathers            |       14g |
+| Fox      | 1 for 24g | 1 fox pelt                    |       38g |
+| Deer     | 1 for 32g | 8 meat, 1 deer pelt, 1 antler |       52g |
+
+It keeps 4 rabbit pelts, 2 fox pelts, 4 deer pelts, 10 feathers and 4 antlers, and no meat.
+
+Current action selection logic. The first line that applies wins:
+
+1. Sell what is above those numbers, in 4 ticks, when the other hunter is not already selling.
+2. Cut up one animal, in 4 ticks.
+3. Wait.
+
+It posts a quest for an animal once it has none of it left and no quest out for it. So at most four of its quests are on the board.
+
+Its hunters wait 70% of the time. After three months it has 3,044g.
+
 ## Goods catalog in active economy
 
 Items are defined in `src/modules/items/` and identified by `ItemID`. Stackable goods have `stackable = true` and are tracked by count in a `GoodLedger`. Equipment instances are tracked individually in the `instances` array. The gear the Blacksmith makes is not: it is counted in the `GoodLedger` too, and that is why the Market can trade it.
@@ -146,6 +179,23 @@ Items are defined in `src/modules/items/` and identified by `ItemID`. Stackable 
 | WoodPlank | Wood Plank |     1 |      1 |
 | IronOre   | Iron Ore   |     2 |      1 |
 | IronIngot | Iron Ingot |     5 |      1 |
+
+### Animals and what they give (`modules/items/values/goods.ts`)
+
+Everything weighs 1.
+
+| ItemID     | Name        | Value |
+|------------|-------------|------:|
+| Rabbit     | Rabbit      |     6 |
+| Pheasant   | Pheasant    |     8 |
+| Fox        | Fox         |    24 |
+| Deer       | Deer        |    32 |
+| Meat       | Meat        |     4 |
+| RabbitPelt | Rabbit Pelt |     4 |
+| FoxPelt    | Fox Pelt    |    38 |
+| DeerPelt   | Deer Pelt   |    14 |
+| Feather    | Feather     |     2 |
+| Antler     | Antler      |     6 |
 
 ### Produced equipment (`modules/items/values/weapons.ts`, `armor.ts`)
 
@@ -177,5 +227,6 @@ The active economy uses an in-memory account system.
 - Sales currently increase `building.money`, while the visible header shows `city.money`. The visible treasury therefore does not yet reflect production output.
 - Some actions do not fully configure `input_origin` and `output_destination`, so transaction behavior is not yet a reliable source of truth for all recipes.
 - The Blacksmith's gold only grows, by about 440g a month. Nothing in the city takes it yet.
-- The Adventurers' Guild's gold only grows too, by about 119g a month from its cut of the rewards. It has nothing to spend it on yet.
+- The Hunter's Lodge's gold only grows, by about 950g a month. The user wants that for now, because the plenty helps with testing.
+- The Adventurers' Guild's gold only grows too, by about 330g a month from its cut of the rewards. It has nothing to spend it on yet.
 - Transactions of single equipment pieces, the `instances`, are explicitly marked as not implemented.
