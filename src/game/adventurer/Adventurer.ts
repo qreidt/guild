@@ -16,6 +16,8 @@ import {RandomStream} from "../../modules/random/random.ts";
 import {Location} from "../../modules/world/location.ts";
 import {TravelAction} from "./actions/TravelAction.ts";
 import {ForageAction} from "./actions/ForageAction.ts";
+import {TrackAction} from "./actions/TrackAction.ts";
+import {ShootAction} from "./actions/ShootAction.ts";
 import {DeliverAction} from "./actions/DeliverAction.ts";
 
 let global_id = 1;
@@ -59,7 +61,8 @@ type AdventurerEquipment = Map<AdventurerEquipmentSlot, EquippableItem>;
  * suits their traits, do what its objective asks, get paid, look again. Every
  * action they finish on the way teaches them something. Everything specific to
  * *what* a quest asks lives in the objective resolvers; this class knows
- * travelling, foraging and delivering as verbs and no objective kind by name.
+ * travelling, foraging, tracking, shooting and delivering as verbs and no objective
+ * kind by name.
  *
  * They are not the property of the Adventurers' Guild, and not owned by the city:
  * the roster is ticked as a sibling to the city, not from inside it.
@@ -178,6 +181,7 @@ export class Adventurer {
             id: this.gid,
             inventory: this.inventory,
             location: this.location,
+            tracked: this.tracked,
             level: (stat) => this.level(stat),
         };
     }
@@ -196,8 +200,8 @@ export class Adventurer {
      *
      * The switch is the only place an `ObjectiveStep` becomes an `Action`, and
      * therefore the index of everything an adventurer can do (ADR 0006). It maps
-     * step kinds, not objective kinds — adding `hunt` touches the resolver
-     * registry, and touches this only if it needs a verb that does not exist yet.
+     * step kinds, not objective kinds — a new kind touches the resolver registry,
+     * and touches this only if it needs a verb that does not exist yet.
      */
     private chooseNextAction(): Action {
         const quest = this.currentQuest() ?? this.claimNextQuest();
@@ -213,6 +217,12 @@ export class Adventurer {
 
             case 'forage':
                 return new ForageAction(this, next.item, next.at, next.until);
+
+            case 'track':
+                return new TrackAction(this, next.prey, next.at);
+
+            case 'shoot':
+                return new ShootAction(this, next.prey, next.at);
 
             case 'deliver':
                 return new DeliverAction(this, quest.id);

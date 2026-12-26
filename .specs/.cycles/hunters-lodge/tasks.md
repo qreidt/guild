@@ -28,7 +28,7 @@ Every task is done only when all of these hold:
   - Done when: `npm test` passes. No quest asks for a hunt yet.
   - Commit: `feat(adventurers): track and shoot`
 
-- [ ] **3. The hunt objective.**
+- [x] **3. The hunt objective.**
   - The `hunt` kind with its resolver, and the adventurer turns its steps into the actions.
   - Tests: four rabbits need four, and the steps come in the right order.
   - Done when: `npm test` passes, and a hunt posted by hand ends with the animals delivered.

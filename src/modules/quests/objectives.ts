@@ -2,10 +2,12 @@ import type { ItemID } from "../items/id.ts";
 import type { GoodLedger } from "../inventory/common.ts";
 import { ItemRegistry } from "../items/registry.ts";
 import { forageFindChance } from "../world/forage.ts";
+import { findPreyChance, hitChance, HUNT_TABLE } from "../world/hunting.ts";
 import { buildingLocation, findChance, travelCost } from "../world/location.ts";
 import {
     QuestStatus,
     type GatherObjective,
+    type HuntObjective,
     type Objective,
     type ObjectiveKind,
     type ObjectiveStep,
@@ -122,6 +124,54 @@ const gatherResolver: ObjectiveResolver<GatherObjective> = {
 };
 
 /**
+ * Ticks for one try: tracking until close, then one shot. A miss leads to another try, so a
+ * hunter needs `1 / hitChance` of them for each animal, on average.
+ */
+function ticksPerTry({ location, item }: HuntObjective, claimant: QuestClaimant): number {
+    return 1 / findPreyChance(location, item, claimant) + 1;
+}
+
+const huntResolver: ObjectiveResolver<HuntObjective> = {
+    summarize: (objective) =>
+        `Hunt ${objective.quantity} × ${ItemRegistry[objective.item].name}`,
+
+    isObtainable: (objective) => HUNT_TABLE[objective.location][objective.item] !== undefined,
+
+    isFulfilled: (objective, claimant) =>
+        claimant.inventory.getCount(objective.item) >= objective.quantity,
+
+    concerns: (objective, item) => objective.item === item,
+
+    delivery: (objective) => new Map([[objective.item, objective.quantity]]),
+
+    /** Like a gather, with two steps in the forest: track until close, then shoot. */
+    plan: (objective, quest, claimant) => {
+        const { item: prey, location: at } = objective;
+
+        if (!huntResolver.isFulfilled(objective, claimant)) {
+            if (claimant.location !== at) return { step: 'travel', to: at };
+            return claimant.tracked === prey ? { step: 'shoot', prey, at } : { step: 'track', prey, at };
+        }
+
+        const handover = buildingLocation(quest.poster);
+
+        return claimant.location === handover
+            ? { step: 'deliver' }
+            : { step: 'travel', to: handover };
+    },
+
+    /** One less the animals per tick, which is what the find chance is for a gather. */
+    difficulty: (objective, claimant) =>
+        1 - hitChance(objective.location, objective.item, claimant) / ticksPerTry(objective, claimant),
+
+    duration: (objective, quest, claimant) =>
+        travelCost(claimant.location, objective.location) +
+        (objective.quantity * ticksPerTry(objective, claimant)) / hitChance(objective.location, objective.item, claimant) +
+        travelCost(objective.location, buildingLocation(quest.poster)) +
+        HANDOVER_TICKS,
+};
+
+/**
  * Method-shorthand parameters are bivariant in TypeScript (`strictFunctionTypes`
  * exempts them), so a resolver for one union member satisfies the widened entry
  * type without a cast. Dispatch is sound because the key and the value both come
@@ -129,6 +179,7 @@ const gatherResolver: ObjectiveResolver<GatherObjective> = {
  */
 const OBJECTIVE_RESOLVERS: Record<ObjectiveKind, ObjectiveResolver> = {
     gather: gatherResolver,
+    hunt: huntResolver,
 };
 
 function resolverFor(objective: Objective): ObjectiveResolver {

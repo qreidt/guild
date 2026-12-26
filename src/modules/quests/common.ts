@@ -36,11 +36,10 @@ export type ClaimantID = string;
 /**
  * What must be true of the world for a quest to count as done — a serializable
  * discriminated union, never a class. The logic that reads an objective lives in
- * the resolver registry keyed by `kind` (`objectives.ts`), so adding `hunt` when
- * combat arrives is one registry entry and the board, the claim flow and the
- * adventurer's loop are untouched. See ADR 0002.
+ * the resolver registry keyed by `kind` (`objectives.ts`), so the board and the
+ * claim flow never learn what a kind asks for. See ADR 0002.
  */
-export type Objective = GatherObjective;
+export type Objective = GatherObjective | HuntObjective;
 
 /**
  * Shared by every objective kind: work always happens *somewhere*, and the
@@ -54,6 +53,16 @@ interface ObjectiveBase {
 /** End up holding `quantity` of `item`. Says nothing about how. */
 export interface GatherObjective extends ObjectiveBase {
     kind: 'gather';
+    item: ItemID;
+    quantity: number;
+}
+
+/**
+ * End up holding `quantity` of an animal. Unlike a gather, it does say how: only somebody
+ * who tracks and shoots gets one. See ADR 0010.
+ */
+export interface HuntObjective extends ObjectiveBase {
+    kind: 'hunt';
     item: ItemID;
     quantity: number;
 }
@@ -88,6 +97,8 @@ export interface QuestClaimant {
     inventory: InventoryAccountService;
     /** Where they are standing right now. */
     location: Location;
+    /** The animal they are close enough to shoot at. */
+    tracked?: ItemID | null;
     /** Their level in a skill or an attribute. */
     level(stat: Stat): number;
 }
@@ -103,8 +114,8 @@ export interface QuestClaimant {
  * adventurer maps a step to an action; it never learns an objective *kind*.
  * See ADR 0006.
  *
- * The verbs are shared across objective kinds by design — a future `hunt` also
- * travels and delivers — so a new kind usually adds a resolver entry and no step.
+ * The verbs are shared across objective kinds by design: a hunt also travels and
+ * delivers, and adds only the two steps nothing else needs.
  */
 export type ObjectiveStep =
     /** Go somewhere. The only step whose cost is a distance. */
@@ -115,6 +126,10 @@ export type ObjectiveStep =
      * it, the shift runs its full length.
      */
     | { step: 'forage'; item: ItemID; at: Location; until?: number }
+    /** Follow an animal until close enough to shoot. Repeatable; may find nothing. */
+    | { step: 'track'; prey: ItemID; at: Location }
+    /** One shot at the animal they are close to. Repeatable; may miss. */
+    | { step: 'shoot'; prey: ItemID; at: Location }
     /**
      * Hand the objective's goods to the poster and settle the quest. Carries no
      * payload: settlement is by quest, and the caller already has the quest in
