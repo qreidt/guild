@@ -40,7 +40,7 @@ Every task is done only when all of these hold:
   - Done when: a click on the lodge opens its panel, and the camera shows the building beside it.
   - Commit: `feat(city): build the Hunter's Lodge at the wood's edge`
 
-- [ ] **5. The lodge works.**
+- [x] **5. The lodge works.**
   - It posts quests, cuts up animals and sells. One seller at a time.
   - Done when: after `tick 1488` with Wren alone there are 54 fulfilled quests, 13 of them hunts,
     and the lodge has about 176g and no meat older than one sale.
