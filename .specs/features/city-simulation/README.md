@@ -85,11 +85,11 @@ The city stores buildings in a `Map<BuildingID, BaseBuilding>` and delegates wor
 
 ### Money
 
-The city exposes a top-level `money` value to the UI. This appears to be intended as the visible city treasury.
+The city has a top-level `money` value, but no current gameplay system changes it. Only the console harness shows it. The top bar shows the gold of the Adventurers' Guild.
 
 ### Citizens
 
-The city exposes a top-level citizen count, but no current gameplay system consumes or changes it.
+The city has a top-level citizen count, but no current gameplay system consumes or changes it. Only the console harness shows it.
 
 ### Inventory
 

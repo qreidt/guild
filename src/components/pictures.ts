@@ -17,7 +17,7 @@ function need(path: string): string {
 }
 
 export const COIN = need("coin");
-export const VILLAGER = need("people/Villager");
+const VILLAGER = need("people/Villager");
 const SACK = need("sack");
 
 /** A sack stands for any item without a picture of its own. */

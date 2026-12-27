@@ -224,7 +224,6 @@ The active economy uses an in-memory account system.
 ## Known implementation gaps
 
 - The lumber mill's `TakeDownTreeAction` is coded with an input of one `WoodPlank` and no output, which does not match the documented design intent and would block the lumber loop from bootstrapping correctly.
-- Sales currently increase `building.money`, while the visible header shows `city.money`. The visible treasury therefore does not yet reflect production output.
 - Some actions do not fully configure `input_origin` and `output_destination`, so transaction behavior is not yet a reliable source of truth for all recipes.
 - The Blacksmith's gold only grows, by about 440g a month. Nothing in the city takes it yet.
 - The Hunter's Lodge's gold only grows, by about 950g a month. The user wants that for now, because the plenty helps with testing.
