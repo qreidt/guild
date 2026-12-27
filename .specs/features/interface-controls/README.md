@@ -59,7 +59,11 @@ close button, over a plaster wall. The wall scrolls when the content does not fi
 | Lumber Mill, Iron Mine, Blacksmith, Apothecary, Hunter's Lodge | A row per worker with portrait, action and progress, then the inventory. Items that ran out are in a short list below |
 | Adventurers' Guild | Claimed quests, then open ones, and how much of each reward the guild keeps. A button unfolds the fulfilled ones, newest first |
 | Market | Stock with prices, a button that exports it except for the 100 ore the city keeps, and the last 20 trades |
-| Adventurers | Per adventurer: portrait, class, location, money, traits, action, skills, attributes, quest and what they carry. A skill or an attribute shows once it has earned something |
+| Adventurers | A row per adventurer with portrait, name, rank, class, location, action and progress. A click on a row unfolds the rest: money, traits, skills, attributes, quest and what they carry. A skill or an attribute shows once it has earned something |
+
+In the Adventurers panel everyone starts folded, and at most one adventurer is open. A click on
+another row folds the open one, and a click on the open one folds it again. The open one stays
+open while the game runs, until the panel closes. Rows are buttons, so the keyboard reaches them.
 
 All of them read one view-model from `src/modules/environment-view/`. The composables in
 `useEnvironmentView.ts` make it reactive, once per tick. Only the export button changes the
