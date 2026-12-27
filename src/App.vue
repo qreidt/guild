@@ -23,13 +23,19 @@
     </template>
 
     <CityStage :view="city_view" :open="open_panel" @pick="pick" @settled="showPage" />
-    <div v-if="open_panel !== null" ref="overlay" class="pointer-events-none absolute inset-y-4 right-5 flex max-w-full items-start *:pointer-events-auto">
+    <div
+        v-if="open_panel !== null"
+        ref="overlay"
+        class="pointer-events-none absolute inset-y-4 right-5 flex max-w-full items-start *:pointer-events-auto"
+        :style="{ '--tick': `${c.tick_ms}ms` }"
+    >
       <OpenPanel ref="panel" :id="open_panel" @close="close" />
     </div>
 
     <template #footer>
       <span class="tabular-nums">Tick {{ c.tick }}</span>
       <div class="flex gap-3">
+        <SpeedPicker :speed="c.speed" @pick="c.setSpeed($event)" />
         <Button gold @click="c.running ? c.pause() : c.resume()">
           {{ c.running ? 'Pause' : 'Resume' }}
         </Button>
@@ -43,6 +49,7 @@
 import Layout from "./Layout.vue";
 import Button from "./components/Button.vue";
 import GoldAmount from "./components/GoldAmount.vue";
+import SpeedPicker from "./components/SpeedPicker.vue";
 import {nextTick, onMounted, onUnmounted, reactive, ref, useTemplateRef} from "vue";
 import GameControllerSingleton, {GameController} from "./game/controllers/GameController.ts";
 import LeftMenu from "./components/left-menu/LeftMenu.vue";
@@ -57,10 +64,11 @@ const city = c.city;
 const city_view = useCityView();
 
 /**
- * Take away the loading screen of `index.html`. It is on the page before any script runs, so
- * Vue does not own it.
+ * Take away the loading screen of `index.html` and start the game. The screen is on the page
+ * before any script runs, so Vue does not own it.
  */
 function showPage() {
+  c.resume();
   document.getElementById("app")?.removeAttribute("inert");
   const loading = document.getElementById("loading");
   loading?.animate({opacity: 0}, 400).finished.then(() => loading.remove());
