@@ -1,5 +1,4 @@
 import type { ItemID } from "../items/id.ts";
-import type { TradeRecord } from "../market/common.ts";
 import type { BuildingID } from "../../game/city/buildings/common/Building.ts";
 import type { ClaimantID, QuestID, QuestStatus } from "../quests/common.ts";
 import type { Location } from "../world/location.ts";
@@ -133,15 +132,4 @@ export interface QuestRow extends QuestSummary {
     claimant: ClaimantID | null;
     /** Their name, or the raw id when nobody on the roster answers to it. */
     claimantName: string | null;
-}
-
-/** One line of the Market's trade history. */
-export interface TradeRow {
-    tick: number;
-    side: TradeRecord['side'];
-    /** The building that traded. Null for an export, which leaves the city. */
-    building: BuildingID | null;
-    /** e.g. "Apothecary sold goods". */
-    text: string;
-    total: number;
 }

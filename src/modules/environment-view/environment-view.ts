@@ -8,7 +8,6 @@ import { ItemRegistry } from "../items/registry.ts";
 import { levelFor, levelProgress } from "../progression/experience.ts";
 import { Attribute, Proficiency, type Stat } from "../progression/stats.ts";
 import { summarizeObjective } from "../quests/objectives.ts";
-import type { TradeRecord } from "../market/common.ts";
 import type { Quest } from "../quests/common.ts";
 import type {
     Activity,
@@ -20,7 +19,6 @@ import type {
     QuestRow,
     QuestSummary,
     StatView,
-    TradeRow,
     WorkerView,
 } from "./types.ts";
 
@@ -250,17 +248,4 @@ export function mapQuestBoard(
             ? adventurers.find((a) => a.gid === quest.claimant)?.name ?? quest.claimant
             : null,
     }));
-}
-
-/** The Market's trades, newest first. */
-export function mapTrades(trades: readonly TradeRecord[], city: City): TradeRow[] {
-    return [...trades].reverse().map(({ tick, side, counterpartyId, total }) => {
-        // Only buildings trade with the Market today, and each uses its own id.
-        const building = side === 'export' ? null : (counterpartyId as BuildingID);
-        const text = building
-            ? `${buildingName(city, building)} ${side === 'sell' ? 'sold' : 'bought'} goods`
-            : 'Stock exported';
-
-        return { tick, side, building, text, total };
-    });
 }

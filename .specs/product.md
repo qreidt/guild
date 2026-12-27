@@ -32,7 +32,7 @@ The current codebase is the city-simulation slice of the full game, plus the fir
 - a Market that buys producer output, sells stock to buildings and exports at catalog prices
 - a quest board where a building posts a funded gather quest for goods it cannot make
 - one seeded adventurer who claims a quest, forages in the Forest and delivers. Their traits choose the quest, and finished work makes them better
-- a read-only interface: a 3D city, and a panel over it for each building and for the adventurers. The player can export the Market's stock
+- a read-only interface: a 3D city, and a panel over it for each building and for the adventurers
 
 The following core game systems are not yet integrated into the playable surface:
 
