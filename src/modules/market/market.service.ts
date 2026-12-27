@@ -11,7 +11,7 @@ import {
     type TradeRecord,
     type Wallet,
 } from './common.ts';
-import { exportable } from './exportable.ts';
+import { cannotRaiseGold, exportable } from './exportable.ts';
 import type { Market } from '../../game/city/buildings/Market.ts';
 
 const TRADE_RING_BUFFER_CAP = 20;
@@ -40,6 +40,21 @@ class MarketService {
 
     public getPrice(itemId: ItemID): number {
         return ItemRegistry[itemId].value;
+    }
+
+    /** How much of an item an export leaves in the Market. */
+    public getReserve(itemId: ItemID): number {
+        return this.market!.reserves.get(itemId) ?? 0;
+    }
+
+    /** `amount` is a whole number from 0 up. The next export goes by it. */
+    public setReserve(itemId: ItemID, amount: number): void {
+        this.market!.reserves.set(itemId, amount);
+    }
+
+    /** Whether the reserves stop the Market from getting the gold it needs. */
+    public cannotRaiseGold(): boolean {
+        return cannotRaiseGold(this.market!.money, this.getStock(), this.market!.reserves);
     }
 
     /**
@@ -160,11 +175,10 @@ class MarketService {
     }
 
     /**
-     * Export everything the Market does not keep for buyers in the city, in
-     * one shot.
+     * Export everything above the reserves, in one shot.
      */
     public exportAll(): void {
-        this.export(exportable(this.getStock()));
+        this.export(exportable(this.getStock(), this.market!.reserves));
     }
 
     private computeTotal(items: Map<ItemID, number>): number {
@@ -183,6 +197,6 @@ class MarketService {
     }
 }
 
-// Reactive singleton: engine writes to market.money go through the shared reactive
+// Reactive singleton: writes to the Market's money and reserves go through the shared reactive
 // Market instance, so an open Market panel re-renders instead of staying frozen.
 export default reactive(new MarketService()) as MarketService;

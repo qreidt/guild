@@ -29,10 +29,10 @@ The current codebase is the city-simulation slice of the full game, plus the fir
 - workers that execute time-based actions
 - in-memory inventories and inventory transactions
 - a goods catalog with raw materials, iron equipment, and the Apothecary's herbs and potions
-- a Market that buys producer output, sells stock to buildings and exports at catalog prices
+- a Market that buys producer output, sells stock to buildings and exports at catalog prices. The player sets how much of each item it keeps
 - a quest board where a building posts a funded gather quest for goods it cannot make
 - one seeded adventurer who claims a quest, forages in the Forest and delivers. Their traits choose the quest, and finished work makes them better
-- a read-only interface: a 3D city, and a panel over it for each building and for the adventurers
+- an interface that is read-only apart from that: a 3D city, and a panel over it for each building and for the adventurers
 
 The following core game systems are not yet integrated into the playable surface:
 

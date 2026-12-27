@@ -20,8 +20,10 @@ its baseline, so there is gear in the city for adventurers once they can buy som
 
 ## Consequences
 
-The Market always keeps 100 iron ore. Otherwise it would export the ore the Blacksmith is
-about to buy. The amount is in `modules/market/exportable.ts`.
+The Market starts with a reserve of 100 iron ore. Otherwise it would export the ore the
+Blacksmith is about to buy. The amount is in `modules/market/exportable.ts`. The player can
+change the reserve of every item, and reserves that are too high keep the Market from getting
+its gold back (ADR 0011).
 
 Only gear that is counted can be traded. The Blacksmith's is. A single piece with its own
 wear, such as one an adventurer has used, still cannot go through the Market.

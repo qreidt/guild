@@ -2,7 +2,8 @@
 
 ## Status
 
-Implemented, read-only. The clock is the only thing in the game the player controls.
+Implemented. The player controls the clock and how much of each item the Market keeps. The rest
+is read-only.
 Rewritten on 2026-12-23, when the buildings moved into panels over the city
 ([plan](../../.cycles/open-buildings-in-the-city/plan.md)).
 
@@ -58,11 +59,22 @@ close button, over a plaster wall. The wall scrolls when the content does not fi
 |---|---|
 | Lumber Mill, Iron Mine, Blacksmith, Apothecary, Hunter's Lodge | A row per worker with portrait, action and progress, then the inventory. Items that ran out are in a short list below |
 | Adventurers' Guild | Claimed quests, then open ones, and how much of each reward the guild keeps. A button unfolds the fulfilled ones, newest first |
-| Market | Stock with prices, and one line that says why goods disappear |
+| Market | Every item it has ever held, with its count, a "Keep" field and its price, then one line that says why goods disappear. A warning on top when the Market has less than 200 gold and nothing above the kept amounts |
 | Adventurers | Per adventurer: portrait, class, location, money, traits, action, skills, attributes, quest and what they carry. A skill or an attribute shows once it has earned something |
 
 All of them read one view-model from `src/modules/environment-view/`. The composables in
-`useEnvironmentView.ts` make it reactive, once per tick. No panel changes the game.
+`useEnvironmentView.ts` make it reactive, once per tick. Only the "Keep" fields change the
+game.
+
+### The "Keep" fields
+
+Each one takes a whole number from 0 up. Anything else goes back to the last amount.
+
+- `Enter`, the up and down arrows, and leaving the field set the amount. Typing alone does not,
+  because the Market may export between two digits.
+- `Escape` takes back what is typed. Pressed again, it closes the panel.
+- The wheel scrolls the panel and leaves the amount alone.
+- Keys typed in a field do not move the camera.
 
 ### Opening and closing
 
