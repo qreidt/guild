@@ -19,6 +19,12 @@ The request settles the start, the place and the buttons. These are the choices 
 | D4 | What does the button show while the game is paused? | A play icon. The tooltip and the name for screen readers say "Pause" or "Resume". |
 | D5 | Does the simulation use the date? | No. The engine still counts ticks, and the date is worked out from them. |
 
+## As-built delta
+
+- 2026-12-27: the user found the pause and speed buttons too tight against the edge. The pause
+  button went from 44 to 36 px. The speeds went from 44 to 32 px, with a 4 px edge around them, so
+  they are as tall as the other pills in the top bar.
+
 ## Code
 
 Paths are under `src/`.
