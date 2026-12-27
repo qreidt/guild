@@ -56,7 +56,8 @@ This directory is the canonical product and architecture spec for the current `g
 - The panel of a production building shows its money, one progress row per worker and the inventory. The Adventurers' Guild shows its quest board instead.
 - The Market's panel shows the stock with unit prices, and one line that says why goods disappear. The Market exports by itself when it has less than 200g. An export always leaves 100 iron ore for the Blacksmith to buy.
 - The Adventurers panel shows each adventurer's class, location, money, traits, current action, progress, skills, attributes, claimed quest and carried goods.
-- The footer shows the tick number, a Pause or Resume button and a Next tick button.
+- The game starts by itself when the loading screen goes away.
+- The footer shows the tick number, the speeds 1x, 6x and 12x, a Pause or Resume button and a Next tick button.
 - The simulation runs entirely in memory and resets on refresh.
 
 ## Items and inventory refactor (PR #1)

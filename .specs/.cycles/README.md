@@ -194,3 +194,9 @@ existed. To track a future cycle with the server, author that cycle under
   combat, which is phase 2.
   **Status: phase 1 implemented** on 2026-12-26, branch `t3/hunters-lodge-brainstorm`. All 7
   tasks complete. The as-built deltas are in [plan.md](./hunters-lodge/plan.md).
+- [CQR-287](https://linear.app/cqr/issue/CQR-287), folder
+  [cqr-287-game-speed/](./cqr-287-game-speed/).
+  The game starts by itself and has three speeds. It used to start paused, at one tick a second.
+  Now it starts when the loading screen goes away, and the footer offers 1x, 6x and 12x.
+  **Status: implemented** on 2026-12-27, branch `t3/game-speed-controls`. All 4 tasks complete.
+  The decisions and the measured speeds are in [plan.md](./cqr-287-game-speed/plan.md).
