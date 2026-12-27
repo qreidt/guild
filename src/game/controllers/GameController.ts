@@ -2,11 +2,17 @@ import {City} from "../city/City.ts";
 import {BaseBuilding, type BuildingID} from "../city/buildings/common/Building.ts";
 import adventurerService from "../../modules/adventurers/adventurer.service.ts";
 
+/** Seconds between two ticks at 1x. */
 const autoTickInterval = 1;
+
+/** The speeds a player can pick. At 12x, a day of 48 ticks takes 4 seconds. */
+export const SPEEDS = [1, 6, 12] as const;
+export type Speed = typeof SPEEDS[number];
 
 export class GameController {
     public running: boolean = false;
     public tick = 0;
+    public speed: Speed = 1;
 
     // Built on first access rather than in the constructor. This module sits in an
     // import cycle (GameController -> City -> LumberMill/IronMine/Action/market.service
@@ -23,13 +29,25 @@ export class GameController {
     constructor(public auto_tick_interval: number) {
     }
 
+    /** How long a tick takes at the current speed. */
+    public get tick_ms(): number {
+        return this.auto_tick_interval * 1000 / this.speed;
+    }
+
     private timeout_id: null | ReturnType<typeof setTimeout> = null;
-    private autoTick(interval: null|number = null) {
-        if (this.auto_tick_interval === 0) {
+
+    /** When the current tick began, on the clock of `performance.now()`. */
+    private tick_began_at = 0;
+
+    /** Plan the next tick, in place of any planned one. A paused game plans none. */
+    private autoTick(): void {
+        this.clearTimeout();
+        if (! this.running || this.auto_tick_interval === 0) {
             return;
         }
 
-        this.timeout_id = setTimeout(() => this.nextTick(), (interval ?? this.auto_tick_interval) * 1000);
+        const wait = this.tick_began_at + this.tick_ms - performance.now();
+        this.timeout_id = setTimeout(() => this.nextTick(), Math.max(0, wait));
     }
 
     public nextTick(force: boolean = false): void {
@@ -40,6 +58,12 @@ export class GameController {
         if (! this.running && ! force) {
             return;
         }
+
+        // Count from when this tick was due, or every late timer would slow the game down a
+        // little. After a long wait, as in a hidden tab, start over and do not rush to catch up.
+        const now = performance.now();
+        const due = this.tick_began_at + this.tick_ms;
+        this.tick_began_at = ! force && now - due < this.tick_ms ? due : now;
 
         this.city.handleTick();
 
@@ -62,7 +86,14 @@ export class GameController {
 
     public resume(): void {
         this.running = true;
-        this.autoTick(autoTickInterval);
+        this.tick_began_at = performance.now();
+        this.autoTick();
+    }
+
+    /** Applies to the current tick too. A paused game stays paused. */
+    public setSpeed(speed: Speed): void {
+        this.speed = speed;
+        this.autoTick();
     }
 
     private clearTimeout(): void {
