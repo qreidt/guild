@@ -66,7 +66,7 @@ const look = computed(() => {
       </button>
     </header>
     <div aria-hidden="true" class="relative z-10 -mt-px h-[15px] shrink-0" :style="look.eave" />
-    <div class="mx-2 -mt-3.5 flex min-h-0 flex-col gap-3.5 overflow-y-auto rounded-b-2xl border-6 border-t-0 border-timber bg-plaster px-4.5 pt-7.5 pb-4 text-ink [scrollbar-color:var(--color-timber)_transparent]">
+    <div class="mx-2 -mt-3.5 flex min-h-0 flex-col gap-3.5 overflow-y-auto rounded-b-2xl border-6 border-t-0 border-timber bg-plaster scroll-pt-7.5 scroll-pb-4 px-4.5 pt-7.5 pb-4 text-ink [scrollbar-color:var(--color-timber)_transparent]">
       <slot />
     </div>
   </article>
