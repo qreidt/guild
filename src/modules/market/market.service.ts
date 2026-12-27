@@ -119,7 +119,7 @@ class MarketService {
     /**
      * Export items out of the world for gold.
      * Goods move from the Market's inventory to a write-only sink account,
-     * and the Market's treasury is credited with the quoted price.
+     * and the Market's treasury is credited with their price.
      *
      * This is the third trade direction (sell, buy, export) and is the main
      * lever that keeps the market economy solvent — producers sell into the
@@ -138,7 +138,7 @@ class MarketService {
             );
         }
 
-        const total = this.getExportQuote(items);
+        const total = Math.floor(this.computeTotal(items) * EXPORT_PRICE_MULTIPLIER);
 
         const txId = transactionService.createTransaction(
             BuildingID.Market,
@@ -167,16 +167,6 @@ class MarketService {
         this.export(exportable(this.getStock()));
     }
 
-    /**
-     * How much gold the market would receive by exporting the given items.
-     * Defaults to what `exportAll()` would take. Single source of truth for the
-     * multiplier math so UI and service cannot disagree.
-     */
-    public getExportQuote(items?: Map<ItemID, number>): number {
-        const target = items ?? exportable(this.getStock());
-        return Math.floor(this.computeTotal(target) * EXPORT_PRICE_MULTIPLIER);
-    }
-
     private computeTotal(items: Map<ItemID, number>): number {
         let total = 0;
         for (const [itemId, qty] of items) {
@@ -193,7 +183,6 @@ class MarketService {
     }
 }
 
-// Reactive singleton: engine writes (recentTrades push/shift, market.money via
-// the shared reactive Market instance) flow through the Vue proxy so the
-// MarketPanel re-renders on every tick instead of staying frozen.
+// Reactive singleton: engine writes to market.money go through the shared reactive
+// Market instance, so an open Market panel re-renders instead of staying frozen.
 export default reactive(new MarketService()) as MarketService;

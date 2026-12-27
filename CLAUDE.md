@@ -56,8 +56,8 @@ inventory, and a market economy.
 - **Panels** (`src/components/panels/`): a building opens in a house-shaped panel over the
   city, which stays on screen. `open_panel` in `App.vue` is the one value that says what is
   open. `OpenPanel.vue` picks the content, and `panels.ts` holds the ids, the roof colors and
-  the panel's size, which the camera also uses. Panels are read-only, except for the Market's
-  export button. The design is in `.specs/.cycles/open-buildings-in-the-city/plan.md`.
+  the panel's size, which the camera also uses. Panels are read-only. The design is in
+  `.specs/.cycles/open-buildings-in-the-city/plan.md`.
 - **Progression** (`src/modules/progression/`): `stats.ts` names the skills and attributes,
   `experience.ts` turns experience into levels, `lessons.ts` holds what each action teaches,
   and `traits.ts` holds the 12 traits and their roll. Only a finished action teaches, through
