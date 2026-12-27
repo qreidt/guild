@@ -115,6 +115,11 @@ _Avoid_: Target, minimum, desired amount, quota
 What a building has of its products above their baselines. All of it may be sold.
 _Avoid_: Excess, overstock, leftovers
 
+**Reserve**:
+How much of an item an export leaves in the Market. The player sets it. Buyers in the city can
+still take from it. The Market's panel calls it "Keep".
+_Avoid_: Baseline (a building never sells its baseline), minimum, kept amount
+
 **Round**:
 One of each product, made above the baselines. The next round starts when every product
 has its one.

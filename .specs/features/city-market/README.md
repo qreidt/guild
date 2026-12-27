@@ -2,7 +2,7 @@
 
 ## Status
 
-Implemented in April 2026. All 11 tasks are complete and logged under `.spec-workflow/specs/city-market/`. Linear: [CQR-36](https://linear.app/cqr/issue/CQR-36/feature-city-market). The [adventurer-progression](../../.cycles/adventurer-progression/plan.md) cycle added the automatic export in December 2026. In the same month the [blacksmith-sells-surplus](../../.cycles/blacksmith-sells-surplus/plan.md) cycle let equipment through and made the Market keep 100 ore. [CQR-288](https://linear.app/cqr/issue/CQR-288) then took the export button and the recent trades out of the panel.
+Implemented in April 2026. All 11 tasks are complete and logged under `.spec-workflow/specs/city-market/`. Linear: [CQR-36](https://linear.app/cqr/issue/CQR-36/feature-city-market). The [adventurer-progression](../../.cycles/adventurer-progression/plan.md) cycle added the automatic export in December 2026. In the same month the [blacksmith-sells-surplus](../../.cycles/blacksmith-sells-surplus/plan.md) cycle let equipment through and made the Market keep 100 ore. [CQR-288](https://linear.app/cqr/issue/CQR-288) then took the export button and the recent trades out of the panel, and [CQR-290](https://linear.app/cqr/issue/CQR-290) let the player set what the Market keeps.
 
 ## Goal
 
@@ -13,8 +13,9 @@ Introduce a single city-wide **Market** building that acts as the canonical sink
 - **Scope**: one `Market` building per city, owned by `City`.
 - **Money**: each building and the Market keep their own `money` counters (no unified treasury yet).
 - **Pricing**: static — `ItemRegistry[id].value` for both buy and sell sides. No spread, no dynamic pricing.
-- **Directions**: sell (producer → market), buy (building/adventurer → market), and export (market → world sink). An export sells everything the Market does not keep for the city, at `ItemRegistry.value * EXPORT_PRICE_MULTIPLIER`. The Market does it by itself when it has less than 200g at the end of its tick. The player cannot start one.
-- **Kept for the city**: 100 Iron Ore. Only the ore above that leaves. Without this the Market exports its ore before the Blacksmith can buy any.
+- **Directions**: sell (producer → market), buy (building/adventurer → market), and export (market → world sink). An export sells everything above the reserves, at `ItemRegistry.value * EXPORT_PRICE_MULTIPLIER`. The Market does it by itself when it has less than 200g at the end of its tick. The player cannot start one.
+- **Reserves**: how much of each item an export leaves in the Market. They start at 100 for Iron Ore and at 0 for everything else. Without the ore the Market exports it before the Blacksmith can buy any. The player sets them in the "Keep" column of the Market panel, to any whole number from 0 up. A reserve only holds back exports, so buyers can still take from it.
+- **Warning**: the panel warns when the Market has less than 200g and nothing above its reserves. It never breaks a reserve to get gold, so high reserves can freeze the city ([ADR 0011](../../../docs/adr/0011-the-player-may-freeze-the-economy.md)).
 - **Equipment**: traded like any other good, by the count. The Blacksmith sells its surplus here ([ADR 0009](../../../docs/adr/0009-the-blacksmiths-surplus-is-sold-on-the-market.md)). The Apothecary's potions stay off the Market (ADR 0004).
 - **Delivery**: producer sell actions (`TransportAction`) delegate to `MarketService.sell`; worker travel ticks are preserved.
 - **Buyers**: buildings via `BuyFromMarketAction` (travel ticks), adventurers directly (no tick cost).
@@ -25,14 +26,15 @@ Introduce a single city-wide **Market** building that acts as the canonical sink
 src/
 ├── modules/market/
 │   ├── common.ts            # Wallet interface, TradeRecord, error classes
-│   ├── exportable.ts        # What an export may take, and what stays for the city
+│   ├── exportable.ts        # What an export may take, the starting reserves, and when to warn
 │   └── market.service.ts    # MarketService singleton (sell/buy/export)
 ├── game/city/buildings/
 │   ├── Market.ts            # Market extends BaseBuilding, exports when its gold runs low
 │   └── actions/
 │       └── BuyFromMarketAction.ts
 └── components/panels/
-    └── MarketPanel.vue      # the stock with prices, and a line about the export
+    ├── MarketPanel.vue      # the stock with prices, the warning, and a line about the export
+    └── KeepField.vue        # the number field for a reserve
 ```
 
 All goods movement goes through `TransactionService.createTransaction` / `commitTransaction`. `MarketService` never imports `BaseBuilding` or `Adventurer` directly — callers pass a `Wallet` adapter.
@@ -59,6 +61,9 @@ type TradeRecord = {
 // src/modules/market/market.service.ts (singleton)
 marketService.getStock(): Map<ItemID, number>
 marketService.getPrice(id: ItemID): number
+marketService.getReserve(id: ItemID): number
+marketService.setReserve(id: ItemID, amount: number): void
+marketService.cannotRaiseGold(): boolean  // the panel's warning
 marketService.sell(sellerId, sellerWallet, items): void
 marketService.buy(buyerId, buyerWallet, items): void
 marketService.export(items: Map<ItemID, number>): void
@@ -70,7 +75,8 @@ marketService.recentTrades: TradeRecord[]  // ring buffer, cap 20, printed by th
 account via `TransactionService`, credits the market treasury with the price of
 the goods, and pushes an `'export'` `TradeRecord` with `counterpartyId: 'world'`.
 `exportAll` passes it everything in `getStock()` that `exportable` lets go. When
-that is nothing, for example when only the kept ore is left, `export` does nothing.
+that is nothing, for example when only the reserves are left, `export` does nothing. The reserves are
+in `Market.reserves`, and `STARTING_RESERVES` in `exportable.ts` fills them.
 
 ## Files changed from prior spec
 
@@ -93,7 +99,9 @@ that is nothing, for example when only the kept ore is left, `export` does nothi
 
 ## Known gaps / out of scope for this iteration
 
-- **Only ore is kept back.** `KEPT_FOR_THE_CITY` in `exportable.ts` has one entry. A building that wants to buy something else needs its own.
+- **Only ore has a reserve at the start.** `STARTING_RESERVES` in `exportable.ts` has one entry. A building that wants to buy something else needs its own.
+- **The warning only shows in the Market panel.** Nothing tells a player who has another panel open.
+- **Reserves are lost on reload**, like everything else in the game.
 - **Export price multiplier is neutral.** `EXPORT_PRICE_MULTIPLIER` in `market.service.ts` defaults to `1.0`, meaning export exactly refunds what the market paid producers — it prevents bankruptcy but does not let the market fund structural growth. A real balance pass should tune this below 1.0 in combination with a producer sell price also below 1.0 of buyer cost to create a true spread. Held at 1.0 until there is data to tune against.
 - **Export sink is a memory leak.** The `market:export` destination account is write-only and never garbage-collected. Acceptable at prototype scale; a real caravan/trade entity (or a dedicated `takeGoods`-only path on the repository) would replace it.
 - Dynamic supply/demand pricing, buy/sell spread.
