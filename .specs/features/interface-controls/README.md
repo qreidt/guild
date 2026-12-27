@@ -16,6 +16,7 @@ clock.
 The first thing on the page is three adventurers around a campfire, in cream on charcoal, with
 "Loading the city…" and three stones that light up in turn. It covers the whole page, and no click or key reaches what
 is behind it. It fades out when the city's first frame is drawn, or when the city cannot load.
+The game starts at that moment, without a click.
 With reduced motion on in the system, the stones do not light up.
 
 It is plain HTML in `index.html`, so it shows before the scripts and the fonts arrive
@@ -98,6 +99,8 @@ water, the ring's pulse and the panel's entrance stop too.
 The footer shows:
 
 - the current tick number
+- `1x`, `6x` and `12x`, with the current speed in cream. For a screen reader they are a group,
+  "Game speed", and the current one is pressed. The speed is back at 1x after a reload
 - a `Pause` or `Resume` button, depending on controller state
 - a `Next tick` button that forces one tick, also while paused
 

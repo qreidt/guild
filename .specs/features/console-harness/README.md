@@ -41,7 +41,7 @@ The console harness is a **testing and debugging surface**, not a second game cl
 - There is no test runner in the project. Today, the only way to exercise a tick, trade, or worker action is to open the browser, click Resume, and inspect `<pre>` dumps.
 - A headless harness lets us:
   - reproduce a scenario deterministically (`tick 20`, then inspect state)
-  - drive the economy without waiting for the 0.5 s auto-tick interval
+  - drive the economy without waiting for the 1 s auto-tick interval
   - capture state dumps for regression comparisons
   - seed future automated tests from the same entrypoint
 

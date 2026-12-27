@@ -12,7 +12,7 @@
 
 The application is a client-only SPA.
 
-- `index.html` holds the loading screen as plain HTML and CSS, so it shows before any script runs. `App.vue` fades it out once the city is drawn or has failed
+- `index.html` holds the loading screen as plain HTML and CSS, so it shows before any script runs. `App.vue` fades it out and starts the game once the city is drawn or has failed
 - `src/main.ts` mounts `App.vue`. After that it gives the first adventurer the traits in `?traits=`, if the address has it
 - `App.vue` wraps singleton class instances in Vue reactivity
 - gameplay state lives in plain TypeScript classes rather than a store library
@@ -24,7 +24,7 @@ The application is a client-only SPA.
 
 - `App.vue`: top-level screen and bindings between UI and game state
 - `Layout.vue`: the page frame. A top bar, then the sidebar beside the main area, then the footer
-- `components/Button.vue`, `components/GoldAmount.vue`: a footer button, and money as a coin with a number
+- `components/Button.vue`, `components/SpeedPicker.vue`, `components/GoldAmount.vue`: a footer button, the game's speeds, and money as a coin with a number
 - `components/left-menu/`: the sidebar with the buildings and the adventurers
 - `components/panels/`: what opens over the city. `HousePanel.vue` is the frame, `OpenPanel.vue` picks the content, and `panels.ts` holds the ids, colors and size
 - `components/pictures.ts`: finds the image file for an item, a person or a building
@@ -37,7 +37,7 @@ The application is a client-only SPA.
 
 ### Game domain layer
 
-- `game/controllers/GameController.ts`: global simulation clock and pause/resume behavior
+- `game/controllers/GameController.ts`: global simulation clock, its speed, and pause/resume behavior
 - `game/city/City.ts`: root city aggregate
 - `game/city/buildings/**`: concrete building implementations, workers, and actions
 - `game/adventurer/Adventurer.ts`: the adventurer, with rank, class, experience, traits, equipment, wallet, inventory, and the loop from claiming a quest to delivering it. Adds up what each finished action teaches (ADR 0008). Maps an `ObjectiveStep` to an `Action`. The only objective kind it names is the one an Archer likes
@@ -97,6 +97,7 @@ Owned by the `GameController` singleton:
 
 - `running`
 - `tick`
+- `speed`
 - `city`
 - timer lifecycle for auto-ticking
 
