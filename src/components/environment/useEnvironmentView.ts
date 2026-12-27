@@ -20,8 +20,8 @@ import adventurerService from "../../modules/adventurers/adventurer.service.ts";
  * The only place reactivity lives. Views derive from the same reactive
  * controller proxy `App.vue` uses (`reactive(GameControllerSingleton)`).
  *
- * `reactive()` caches its proxy, so this is the exact same proxy the footer's
- * `c.nextTick()` / `c.resume()` mutate — engine writes therefore invalidate
+ * `reactive()` caches its proxy, so this is the exact same proxy the top bar's
+ * `c.pause()` / `c.resume()` mutate — engine writes therefore invalidate
  * these computeds.
  *
  * The mechanism is a per-tick **heartbeat**: each computed reads

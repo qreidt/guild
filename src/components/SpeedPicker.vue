@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { SPEEDS, type Speed } from "../game/controllers/GameController.ts";
 
-/** How fast the game runs, in the footer. The current speed is marked. */
+/** How fast the game runs, in the top bar. The current speed is marked. */
 defineProps<{ speed: Speed }>();
 
 const emit = defineEmits<{ pick: [speed: Speed] }>();

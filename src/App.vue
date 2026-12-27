@@ -16,6 +16,11 @@
           {{ city.citizens_count }} citizens
         </span>
       </div>
+      <div class="flex shrink-0 items-center gap-3">
+        <GameClock :tick="c.tick" />
+        <PauseButton :running="c.running" @click="c.running ? c.pause() : c.resume()" />
+        <SpeedPicker :speed="c.speed" @pick="c.setSpeed($event)" />
+      </div>
     </template>
 
     <template #left-menu>
@@ -31,24 +36,14 @@
     >
       <OpenPanel ref="panel" :id="open_panel" @close="close" />
     </div>
-
-    <template #footer>
-      <span class="tabular-nums">Tick {{ c.tick }}</span>
-      <div class="flex gap-3">
-        <SpeedPicker :speed="c.speed" @pick="c.setSpeed($event)" />
-        <Button gold @click="c.running ? c.pause() : c.resume()">
-          {{ c.running ? 'Pause' : 'Resume' }}
-        </Button>
-        <Button @click="c.nextTick(true)">Next tick</Button>
-      </div>
-    </template>
   </Layout>
 </template>
 
 <script setup lang="ts">
 import Layout from "./Layout.vue";
-import Button from "./components/Button.vue";
+import GameClock from "./components/GameClock.vue";
 import GoldAmount from "./components/GoldAmount.vue";
+import PauseButton from "./components/PauseButton.vue";
 import SpeedPicker from "./components/SpeedPicker.vue";
 import {nextTick, onMounted, onUnmounted, reactive, ref, useTemplateRef} from "vue";
 import GameControllerSingleton, {GameController} from "./game/controllers/GameController.ts";
