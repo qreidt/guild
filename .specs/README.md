@@ -1,6 +1,6 @@
 # Guild canonical spec
 
-Snapshot date: 2026-12-26. First snapshot: 2026-04-06.
+Snapshot date: 2026-12-27. First snapshot: 2026-04-06.
 
 This directory is the canonical product and architecture spec for the current `guild` repository state. It describes what the prototype is trying to be, what is already implemented, what is only partially implemented, and which parts are still planned.
 
@@ -17,7 +17,7 @@ This directory is the canonical product and architecture spec for the current `g
 - Headless harness: `npm run console` drives the same simulation from a terminal
 - Implemented but not player-facing yet: equipment stats and slots, transaction-based inventory plumbing
 - Not implemented yet: persistence, recruitment, combat, expeditions, dungeon exploration, save/load
-- Build status: `npm run build` passes as of 2026-12-26. The lazy 3D chunk is 943 kB minified and trips Vite's chunk-size warning
+- Build status: `npm run build` passes as of 2026-12-27. The lazy 3D chunk is 943 kB minified and trips Vite's chunk-size warning
 
 ## Document map
 
@@ -54,7 +54,7 @@ This directory is the canonical product and architecture spec for the current `g
 - The sidebar lists the seven buildings under "Buildings" and the adventurers under "People", each with a picture.
 - The 3D city is an authored grid map with walls, roads, houses and one model per building. A click on a building or its sign opens its panel, and the camera flies there.
 - The panel of a production building shows its money, one progress row per worker and the inventory. The Adventurers' Guild shows its quest board instead.
-- The Market's panel shows the stock with unit prices, a button that exports it, and recent trades. It is the only panel with a control. The Market also exports by itself when it has less than 200g. An export always leaves 100 iron ore for the Blacksmith to buy.
+- The Market's panel shows the stock with unit prices, and one line that says why goods disappear. The Market exports by itself when it has less than 200g. An export always leaves 100 iron ore for the Blacksmith to buy.
 - The Adventurers panel shows each adventurer's class, location, money, traits, current action, progress, skills, attributes, claimed quest and carried goods.
 - The footer shows the tick number, a Pause or Resume button and a Next tick button.
 - The simulation runs entirely in memory and resets on refresh.

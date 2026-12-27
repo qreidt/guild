@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { activity, mapRoster, mapTrades, resolveTaskLabel } from "./environment-view.ts";
+import { activity, mapRoster, resolveTaskLabel } from "./environment-view.ts";
 import { Action } from "../../game/city/buildings/common/Action.ts";
 import { BuildingID } from "../../game/city/buildings/common/Building.ts";
 import type { City } from "../../game/city/City.ts";
@@ -105,24 +105,8 @@ test("an action's name reads as a sentence", () => {
 const city = {
     buildings: new Map([
         [BuildingID.Apothecary, { static: { name: 'Apothecary' } }],
-        [BuildingID.BlackSmith, { static: { name: 'Blacksmith' } }],
     ]),
 } as unknown as City;
-
-test("trades come newest first, and name the building that traded", () => {
-    const trade = { items: new Map(), total: 28 };
-    const rows = mapTrades([
-        { ...trade, tick: 1, side: 'sell', counterpartyId: BuildingID.Apothecary },
-        { ...trade, tick: 2, side: 'buy', counterpartyId: BuildingID.BlackSmith },
-        { ...trade, tick: 3, side: 'export', counterpartyId: 'world' },
-    ], city);
-
-    assert.deepEqual(rows.map((r) => [r.tick, r.text, r.building]), [
-        [3, 'Stock exported', null],
-        [2, 'Blacksmith bought goods', BuildingID.BlackSmith],
-        [1, 'Apothecary sold goods', BuildingID.Apothecary],
-    ]);
-});
 
 /** As much of an adventurer as the roster reads. */
 function wren(more: Partial<Adventurer> = {}): Adventurer {
