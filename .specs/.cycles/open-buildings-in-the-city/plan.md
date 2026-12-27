@@ -98,6 +98,9 @@ Panels stay read-only, except for the Market's export button.
 
 ## As-built deltas
 
+- **The Market's panel has no export button and no recent trades** since 2026-12-27
+  ([CQR-288](https://linear.app/cqr/issue/CQR-288)). The Market exports by itself when it has
+  less than 200 gold, so the panel only says why goods disappear. All panels are read-only now.
 - **Signs that would cover each other move apart.** The Market and the Adventurers' Guild
   stand so close that their signs overlapped in a far view. The nearest sign stays and the
   ones behind it go up. `city/signs.ts` does this.

@@ -2,7 +2,7 @@
 
 ## Status
 
-Implemented in April 2026. All 11 tasks are complete and logged under `.spec-workflow/specs/city-market/`. Linear: [CQR-36](https://linear.app/cqr/issue/CQR-36/feature-city-market). The [adventurer-progression](../../.cycles/adventurer-progression/plan.md) cycle added the automatic export in December 2026. In the same month the [blacksmith-sells-surplus](../../.cycles/blacksmith-sells-surplus/plan.md) cycle let equipment through and made the Market keep 100 ore.
+Implemented in April 2026. All 11 tasks are complete and logged under `.spec-workflow/specs/city-market/`. Linear: [CQR-36](https://linear.app/cqr/issue/CQR-36/feature-city-market). The [adventurer-progression](../../.cycles/adventurer-progression/plan.md) cycle added the automatic export in December 2026. In the same month the [blacksmith-sells-surplus](../../.cycles/blacksmith-sells-surplus/plan.md) cycle let equipment through and made the Market keep 100 ore. [CQR-288](https://linear.app/cqr/issue/CQR-288) then took the export button and the recent trades out of the panel.
 
 ## Goal
 
@@ -13,8 +13,8 @@ Introduce a single city-wide **Market** building that acts as the canonical sink
 - **Scope**: one `Market` building per city, owned by `City`.
 - **Money**: each building and the Market keep their own `money` counters (no unified treasury yet).
 - **Pricing**: static — `ItemRegistry[id].value` for both buy and sell sides. No spread, no dynamic pricing.
-- **Directions**: sell (producer → market), buy (building/adventurer → market), and export (market → world sink). An export sells everything the Market does not keep for the city, at `ItemRegistry.value * EXPORT_PRICE_MULTIPLIER`. The Market does it by itself when it has less than 200g at the end of its tick, and the player can do it at any time with the "Export stock" button in the Market panel.
-- **Kept for the city**: 100 Iron Ore. Only the ore above that leaves, whoever starts the export. Without this the Market exports its ore before the Blacksmith can buy any.
+- **Directions**: sell (producer → market), buy (building/adventurer → market), and export (market → world sink). An export sells everything the Market does not keep for the city, at `ItemRegistry.value * EXPORT_PRICE_MULTIPLIER`. The Market does it by itself when it has less than 200g at the end of its tick. The player cannot start one.
+- **Kept for the city**: 100 Iron Ore. Only the ore above that leaves. Without this the Market exports its ore before the Blacksmith can buy any.
 - **Equipment**: traded like any other good, by the count. The Blacksmith sells its surplus here ([ADR 0009](../../../docs/adr/0009-the-blacksmiths-surplus-is-sold-on-the-market.md)). The Apothecary's potions stay off the Market (ADR 0004).
 - **Delivery**: producer sell actions (`TransportAction`) delegate to `MarketService.sell`; worker travel ticks are preserved.
 - **Buyers**: buildings via `BuyFromMarketAction` (travel ticks), adventurers directly (no tick cost).
@@ -32,7 +32,7 @@ src/
 │   └── actions/
 │       └── BuyFromMarketAction.ts
 └── components/panels/
-    └── MarketPanel.vue      # includes the "Export stock" button
+    └── MarketPanel.vue      # the stock with prices, and a line about the export
 ```
 
 All goods movement goes through `TransactionService.createTransaction` / `commitTransaction`. `MarketService` never imports `BaseBuilding` or `Adventurer` directly — callers pass a `Wallet` adapter.
@@ -63,18 +63,14 @@ marketService.sell(sellerId, sellerWallet, items): void
 marketService.buy(buyerId, buyerWallet, items): void
 marketService.export(items: Map<ItemID, number>): void
 marketService.exportAll(): void
-marketService.getExportQuote(items?: Map<ItemID, number>): number
-marketService.recentTrades: TradeRecord[]  // ring buffer, cap 20
+marketService.recentTrades: TradeRecord[]  // ring buffer, cap 20, printed by the console's `market` command
 ```
 
 `export` validates stock, routes goods to a write-only `market:export` sink
-account via `TransactionService`, credits the market treasury by
-`getExportQuote(items)`, and pushes an `'export'` `TradeRecord` with
-`counterpartyId: 'world'`. `exportAll` passes it everything in `getStock()` that
-`exportable` lets go. `getExportQuote` is the single source of truth for the
-multiplier math, and without an argument it quotes what `exportAll` would take. So
-the UI label and the actual treasury delta cannot disagree. The button is off when
-that quote is zero, for example when only the kept ore is left.
+account via `TransactionService`, credits the market treasury with the price of
+the goods, and pushes an `'export'` `TradeRecord` with `counterpartyId: 'world'`.
+`exportAll` passes it everything in `getStock()` that `exportable` lets go. When
+that is nothing, for example when only the kept ore is left, `export` does nothing.
 
 ## Files changed from prior spec
 
@@ -100,7 +96,6 @@ that quote is zero, for example when only the kept ore is left.
 - **Only ore is kept back.** `KEPT_FOR_THE_CITY` in `exportable.ts` has one entry. A building that wants to buy something else needs its own.
 - **Export price multiplier is neutral.** `EXPORT_PRICE_MULTIPLIER` in `market.service.ts` defaults to `1.0`, meaning export exactly refunds what the market paid producers — it prevents bankruptcy but does not let the market fund structural growth. A real balance pass should tune this below 1.0 in combination with a producer sell price also below 1.0 of buyer cost to create a true spread. Held at 1.0 until there is data to tune against.
 - **Export sink is a memory leak.** The `market:export` destination account is write-only and never garbage-collected. Acceptable at prototype scale; a real caravan/trade entity (or a dedicated `takeGoods`-only path on the repository) would replace it.
-- **Per-row export with quantity selector.** The MarketPanel exposes one "Export stock" button; a finer affordance (per-good row, quantity field) is explicitly out of scope here. Do not rescope into this iteration.
 - Dynamic supply/demand pricing, buy/sell spread.
 - Persistence of trade history across reload.
 - Market UI polish (charts, filters, pagination).

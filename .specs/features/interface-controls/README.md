@@ -2,7 +2,7 @@
 
 ## Status
 
-Implemented, read-only. The Market panel is the one with a control beyond the clock.
+Implemented, read-only. The clock is the only thing in the game the player controls.
 Rewritten on 2026-12-23, when the buildings moved into panels over the city
 ([plan](../../.cycles/open-buildings-in-the-city/plan.md)).
 
@@ -58,12 +58,11 @@ close button, over a plaster wall. The wall scrolls when the content does not fi
 |---|---|
 | Lumber Mill, Iron Mine, Blacksmith, Apothecary, Hunter's Lodge | A row per worker with portrait, action and progress, then the inventory. Items that ran out are in a short list below |
 | Adventurers' Guild | Claimed quests, then open ones, and how much of each reward the guild keeps. A button unfolds the fulfilled ones, newest first |
-| Market | Stock with prices, a button that exports it except for the 100 ore the city keeps, and the last 20 trades |
+| Market | Stock with prices, and one line that says why goods disappear |
 | Adventurers | Per adventurer: portrait, class, location, money, traits, action, skills, attributes, quest and what they carry. A skill or an attribute shows once it has earned something |
 
 All of them read one view-model from `src/modules/environment-view/`. The composables in
-`useEnvironmentView.ts` make it reactive, once per tick. Only the export button changes the
-game.
+`useEnvironmentView.ts` make it reactive, once per tick. No panel changes the game.
 
 ### Opening and closing
 
