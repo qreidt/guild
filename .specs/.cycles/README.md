@@ -200,3 +200,9 @@ existed. To track a future cycle with the server, author that cycle under
   Now it starts when the loading screen goes away, and the footer offers 1x, 6x and 12x.
   **Status: implemented** on 2026-12-27, branch `t3/game-speed-controls`. All 4 tasks complete.
   The decisions and the measured speeds are in [plan.md](./cqr-287-game-speed/plan.md).
+- No Linear issue yet, folder [game-datetime/](./game-datetime/).
+  The date and time in place of the tick counter. The game starts at 06:00 on day 1, month 1,
+  year 1. The date, a pause button with an icon and the speeds are in the top right. The footer
+  and the Next tick button are gone.
+  **Status: implemented** on 2026-12-27, branch `feat/game-datetime`. All 3 tasks complete. The
+  decisions are in [plan.md](./game-datetime/plan.md).

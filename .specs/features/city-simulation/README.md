@@ -11,7 +11,8 @@ Model a city as the root simulation object that advances over time, owns buildin
 ## Current player-facing behavior
 
 - The player sees a city header with money and citizen count.
-- The player can pause, resume, or manually advance the simulation by one tick.
+- The player sees the date and time in the game.
+- The player can pause and resume the simulation.
 - The player can run it at 1x, 6x or 12x.
 - The player can select a building from the sidebar to inspect it.
 
@@ -38,7 +39,7 @@ At application startup, the game controller creates one city with:
 - The controller starts paused. The page resumes it when the loading screen goes away, also when the city could not load. The console harness leaves it paused.
 - `Resume` enables auto-ticking.
 - `Pause` stops auto-ticking and clears the pending timeout.
-- `Next Tick` forces one simulation step even while paused.
+- `nextTick(true)` forces one simulation step even while paused. Only the console harness uses it.
 - At 1x, one tick takes one second. The game starts at 1x.
 - A new speed applies to the current tick too. While the game is paused, it stays paused.
 - A late timer does not slow the game down, because the next tick counts from when the last one was due. After a longer wait, as in a hidden tab, the game goes on from there and does not catch up.
@@ -57,6 +58,15 @@ At application startup, the game controller creates one city with:
 4. Let each building process one tick.
 5. Increment the global tick counter.
 6. Schedule the next timeout when running.
+
+## Calendar
+
+`src/modules/calendar/calendar.ts` works out the date and time from the tick. The page shows them,
+and nothing in the simulation reads them.
+
+- Tick 0 is 06:00 on day 1, month 1, year 1.
+- A tick is 30 minutes, so a day is 48 ticks (ADR 0001).
+- A month has 30 days, and a year has 12 months.
 
 ## Time-of-day model
 

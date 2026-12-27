@@ -34,8 +34,10 @@ inventory, and a market economy.
   The city keeps the page busy, so only `opacity` may change on the screen. It repeats four
   colors of `src/style.css`. The design is in `.specs/.cycles/loading-screen/plan.md`.
 - **Clock** (`src/game/controllers/GameController.ts`): 1x is one tick a second, and `SPEEDS`
-  holds what the footer offers. `autoTick()` is the only place that sets a timer. Anything in a
+  holds what the top bar offers. `autoTick()` is the only place that sets a timer. Anything in a
   panel that animates on a tick must fit in `--tick`, the length of a tick, which `App.vue` sets.
+- **Calendar** (`src/modules/calendar/calendar.ts`): turns a tick into the date and time in the top
+  bar. Tick 0 is 06:00 on day 1, month 1, year 1. A month has 30 days and a year 12 months.
 - The city follows the look and camera of Epic's Cropout sample, ahead of a UE 5 port. The
   numbers and their sources are in `.specs/.cycles/cropout-city-look/plan.md`. All shapes
   and textures are ours. Never copy an asset or code from the sample.

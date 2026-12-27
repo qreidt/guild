@@ -23,8 +23,9 @@ The application is a client-only SPA.
 ### UI layer
 
 - `App.vue`: top-level screen and bindings between UI and game state
-- `Layout.vue`: the page frame. A top bar, then the sidebar beside the main area, then the footer
-- `components/Button.vue`, `components/SpeedPicker.vue`, `components/GoldAmount.vue`: a footer button, the game's speeds, and money as a coin with a number
+- `Layout.vue`: the page frame. A top bar, then the sidebar beside the main area
+- `components/GameClock.vue`, `components/PauseButton.vue`, `components/SpeedPicker.vue`: the date and time, pause and resume, and the game's speeds, all in the top bar
+- `components/Button.vue`, `components/GoldAmount.vue`: a button with text, and money as a coin with a number
 - `components/left-menu/`: the sidebar with the buildings and the adventurers
 - `components/panels/`: what opens over the city. `HousePanel.vue` is the frame, `OpenPanel.vue` picks the content, and `panels.ts` holds the ids, colors and size
 - `components/pictures.ts`: finds the image file for an item, a person or a building
@@ -75,6 +76,10 @@ The application is a client-only SPA.
 ### Random module
 
 - `modules/random/random.ts`: `mulberry32`, `actorSeed`, and `RandomStream` — one private stream per actor, seeded from its id. The project's only source of randomness; `Math.random` is absent from the simulation (ADR 0005). An adventurer has a second stream, only for the roll of their traits
+
+### Calendar module
+
+- `modules/calendar/calendar.ts`: turns a tick into a date and time. Pure, and only the page reads it. The engine counts ticks
 
 ### World module
 
