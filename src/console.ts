@@ -125,9 +125,8 @@ const commands: Record<string, Command> = {
             for (let i = 0; i < n; i++) {
                 gameController.nextTick(true);
             }
-            // A pending auto-tick timer may have been scheduled by the final
-            // nextTick. It's harmless (non-forced tick will short-circuit) but
-            // keeps Node alive, so cancel it explicitly.
+            // After `resume`, the final nextTick has planned another tick, which
+            // keeps Node alive. So stop the game here.
             gameController.pause();
             print(`advanced ${n} tick${n === 1 ? '' : 's'} → tick=${gameController.tick}`);
         },

@@ -12,6 +12,7 @@ Model a city as the root simulation object that advances over time, owns buildin
 
 - The player sees a city header with money and citizen count.
 - The player can pause, resume, or manually advance the simulation by one tick.
+- The player can run it at 1x, 6x or 12x.
 - The player can select a building from the sidebar to inspect it.
 
 ## Initial state
@@ -20,8 +21,9 @@ At application startup, the game controller creates one city with:
 
 - `citizens_count = 100`
 - `money = 500`
-- `tick = 5`
+- `tick = 0`
 - `running = false`
+- `speed = 1`
 - buildings:
   - `LumberMill`
   - `IronMine`
@@ -33,11 +35,19 @@ At application startup, the game controller creates one city with:
 
 ## Tick rules
 
-- The game starts paused.
+- The controller starts paused. The page resumes it when the loading screen goes away, also when the city could not load. The console harness leaves it paused.
 - `Resume` enables auto-ticking.
 - `Pause` stops auto-ticking and clears the pending timeout.
 - `Next Tick` forces one simulation step even while paused.
-- The configured auto-tick interval is `0.5` seconds.
+- At 1x, one tick takes one second. The game starts at 1x.
+- A new speed applies to the current tick too. While the game is paused, it stays paused.
+- A late timer does not slow the game down, because the next tick counts from when the last one was due. After a longer wait, as in a hidden tab, the game goes on from there and does not catch up.
+
+| Speed | One tick | One day, 48 ticks |
+|---|---|---|
+| 1x | 1 s | 48 s |
+| 6x | 167 ms | 8 s |
+| 12x | 83 ms | 4 s |
 
 ## Tick execution order
 

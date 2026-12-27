@@ -1,7 +1,10 @@
 <script setup lang="ts">
 import { computed } from "vue";
 
-/** Its color is the `--bar` of the panel it is in. */
+/**
+ * Its color is the `--bar` of the panel it is in. It grows for 300 ms, but never for longer
+ * than a tick, which is `--tick` from `App.vue`. Otherwise it would fall behind at 6x and 12x.
+ */
 const props = defineProps<{
   /** Whose progress it is. */
   label: string;
@@ -25,7 +28,7 @@ const percent = computed(() => Math.round(props.progress * 100));
       class="h-3.5 flex-1 overflow-hidden rounded-full bg-plaster-deep shadow-[inset_0_2px_0_rgb(66_36_26/.14)]"
     >
       <div
-        class="h-full rounded-full bg-(--bar) shadow-[inset_0_4px_0_rgb(255_255_255/.25)] transition-[width] duration-300 motion-reduce:transition-none"
+        class="h-full rounded-full bg-(--bar) shadow-[inset_0_4px_0_rgb(255_255_255/.25)] transition-[width] duration-[min(300ms,var(--tick,300ms))] motion-reduce:transition-none"
         :style="{ width: `${percent}%` }"
       />
     </div>
