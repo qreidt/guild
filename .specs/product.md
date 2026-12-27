@@ -48,7 +48,7 @@ The following core game systems are not yet integrated into the playable surface
 ### Current implemented loop
 
 1. The player opens the city screen.
-2. Time starts by itself. The player picks 1x, 6x or 12x, pauses, or advances the game one tick at a time.
+2. Time starts by itself. The player picks 1x, 6x or 12x, or pauses. The date and time are in the top right.
 3. Buildings assign available workers to actions.
 4. Actions consume time and may consume or produce goods.
 5. Producers sell their output to the Market. The Blacksmith keeps a baseline of each product, sells the rest there, and buys ore with the gold.

@@ -104,16 +104,16 @@ export class GameController {
      * If it's between 20h and 05h, it's night and some people should be sleeping.
      *
      * Still inert — it returns `false` unconditionally. The commented body is
-     * corrected to a 48-tick day (one tick is 30 minutes, ADR 0001; it used to
-     * read `% 24`, which never ran) so that switching the cycle on is a one-line
+     * kept in step with the date on the page (one tick is 30 minutes, ADR 0001,
+     * and the game starts at 06:00) so that switching the cycle on is a small
      * change. It is not free: every `LumberMill` and `IronMine` action already
      * guards on `shouldTick(): !isNight()`, so enabling it costs those two
      * buildings ~37% of their output (18 of 48 ticks) the moment it happens.
      */
     public isNight(): boolean {
         return false;
-        // const hour = (this.tick % 48) / 2;
-        // return hour > 20 || hour < 5;
+        // const { hour } = dateAt(this.tick); // modules/calendar/calendar.ts
+        // return hour >= 20 || hour < 5;
     }
 
     public getBuilding(id: BuildingID): null|BaseBuilding {

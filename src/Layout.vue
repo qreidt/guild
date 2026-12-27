@@ -13,9 +13,5 @@
         <slot />
       </main>
     </div>
-
-    <footer class="flex h-15 shrink-0 items-center justify-between gap-4 px-5 pb-1">
-      <slot name="footer" />
-    </footer>
   </div>
 </template>

@@ -23,3 +23,7 @@ _As-built correction (CQR-60):_ this ADR originally named the `Apothecary` among
 the guarded buildings. It is not — brewing is indoor work and CQR-59 deliberately
 shipped it without a `shouldTick()` override. Five actions across two buildings
 are gated, not three buildings.
+
+_As-built correction (game-datetime):_ tick 0 is 06:00, not midnight, so `tick % 48`
+alone no longer gives the hour. `src/modules/calendar/calendar.ts` turns a tick into a
+date and time, and the commented-out body of `isNight()` reads the hour from it.
