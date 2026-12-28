@@ -14,8 +14,8 @@ export const DAWN = 5.5;
 const TURNS_BACK = 17.5;
 
 /** The hours a building works. */
-const OPENS = 6;
-const CLOSES = 18;
+export const OPENS = 6;
+export const CLOSES = 18;
 
 /** The hour of the day at a tick, from 0 to 23.5. */
 export function hourAt(tick: number): number {

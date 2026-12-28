@@ -1,4 +1,5 @@
 import { mulberry32 } from "../../../../modules/random/random.ts";
+import { presence } from "./daylight.ts";
 import { QUAY_WALK } from "./harbor.ts";
 import { LANES } from "./lanes.ts";
 import type { Vec2 } from "./town-layout.ts";
@@ -7,7 +8,8 @@ import type { Instance } from "./kit/mesh-data.ts";
 /**
  * Townsfolk who walk the roads. They are scenery: they stand for nobody in the
  * game's population. Each one walks a closed loop, out on one side of the road
- * and back on the other, so nobody ever jumps or walks backward.
+ * and back on the other, so nobody ever jumps or walks backward. In the evening they go in
+ * one by one, and one in six stays out all night.
  */
 
 /** Road centre lines, and every winding lane. Each point must lie on a road in `town-layout.ts`. */
@@ -32,6 +34,9 @@ const LANE_MIN = 0.25;
 const LANE_MAX = 0.65;
 const STRIDE = 6;
 
+/** One in this many is out all night. */
+const NIGHT_OWLS = 6;
+
 interface Loop {
     points: Vec2[];
     /** Distance walked at each point. The last entry is the whole loop. */
@@ -43,6 +48,8 @@ export interface Walker {
     loop: Loop;
     start: number;
     speed: number;
+    /** The hours they are out. Null for those who are out all night. */
+    out: { from: number; to: number } | null;
 }
 
 /** Moves a line sideways by `offset`. Corners stay sharp and the line stays joined. */
@@ -82,16 +89,24 @@ function along({ points, at }: Loop, distance: number): Vec2 {
 
 function gather(): Walker[] {
     const rnd = mulberry32(12);
+    // Bedtimes have their own random stream, so they never move a walker.
+    const bed = mulberry32(77);
     return Array.from({ length: FOLK_COUNT }, (_, i) => {
         const loop = makeLoop(ROUTES[i % ROUTES.length], LANE_MIN + rnd() * (LANE_MAX - LANE_MIN));
-        return { model: i % FOLK_MODEL_COUNT, loop, start: rnd() * loop.at[loop.at.length - 1], speed: 0.7 + rnd() * 0.4 };
+        const start = rnd() * loop.at[loop.at.length - 1];
+        const speed = 0.7 + rnd() * 0.4;
+        const out = i % NIGHT_OWLS === 0 ? null : { from: 5 + bed() * 2.5, to: 18 + bed() * 3 };
+        return { model: i % FOLK_MODEL_COUNT, loop, start, speed, out };
     });
 }
 
 export const WALKERS: readonly Walker[] = gather();
 
-/** Where a walker is after `seconds`, with a small hop and a sway in each step. */
-export function walkerAt({ loop, start, speed }: Walker, seconds: number): Instance {
+/**
+ * Where a walker is after `seconds`, with a small hop and a sway in each step. They shrink away
+ * when they go in at this `hour`.
+ */
+export function walkerAt({ loop, start, speed, out }: Walker, seconds: number, hour: number): Instance {
     const distance = start + seconds * speed;
     const [x, z] = along(loop, distance);
     // Looking a little back and ahead turns people through corners instead of snapping them.
@@ -104,6 +119,7 @@ export function walkerAt({ loop, start, speed }: Walker, seconds: number): Insta
         y: Math.abs(step) * 0.09,
         rotationY: Math.atan2(ahead[0] - back[0], ahead[1] - back[1]),
         lean: step * 0.07,
-        scale: 1.15,
+        // It must not reach 0, which would leave the matrix without an inverse.
+        scale: 1.15 * (out ? presence(hour, out.from, out.to) : 1) + 0.001,
     };
 }

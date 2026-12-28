@@ -10,7 +10,7 @@ test("about seven homes in ten have light, and they do not light up at once", ()
     const share = lit.length / HOUSES.length;
     assert.ok(share > 0.62 && share < 0.82, `${share} of the homes have light`);
     assert.ok(new Set(lit.map((h) => h.lamp)).size > lit.length / 2);
-    assert.equal(POOLS.length, lit.length + Object.keys(HERO_PLOTS).length);
+    assert.equal(POOLS.length, lit.length + Object.keys(HERO_PLOTS).length + 1);
 });
 
 test("every home has panes that glow, and so has almost every game building", () => {

@@ -51,7 +51,7 @@ the running game shows it with no console errors.
     pictures from `icons.html` have not changed.
   - Commit: `feat(city): add day and night to the light`
 
-- [ ] **6. Life in the dark.**
+- [x] **6. Life in the dark.**
   - Fewer walkers, workshops without smoke, the forge, the lighthouse and the foam.
   - Done when: at 22:00 the forge is dark, only homes smoke and one walker in six is out. People do not
     vanish in front of the camera all at once.

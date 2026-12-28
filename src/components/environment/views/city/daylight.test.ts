@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { SPEEDS } from "../../../../game/controllers/GameController.ts";
-import { createSky, follow, lightAt, moveSky, STILL_HOUR, type Clock } from "./daylight.ts";
+import { createSky, follow, lightAt, moveSky, STILL_HOUR, workFire, type Clock } from "./daylight.ts";
 import { dot } from "./kit/kit.ts";
 
 const HOURS = Array.from({ length: 24 * 60 + 1 }, (_, minute) => minute / 60);
@@ -75,4 +75,9 @@ test("with less motion it stays day", () => {
     moveSky(sky, { tick: 32, running: true, tick_ms: 1000 }, 16, true);
     assert.equal(sky.hour, STILL_HOUR);
     assert.equal(sky.light.lamps, 0);
+});
+
+test("the workshop fires burn while the buildings are open", () => {
+    for (const hour of [6.5, 12, 18]) assert.equal(workFire(hour), 1);
+    for (const hour of [0, 6, 18.5, 22]) assert.equal(workFire(hour), 0);
 });

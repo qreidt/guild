@@ -1,4 +1,4 @@
-import { hourAt } from "../../../../modules/calendar/day.ts";
+import { CLOSES, hourAt, OPENS } from "../../../../modules/calendar/day.ts";
 import { linearRgb, type Rgb } from "./kit/mesh-data.ts";
 import type { Vec3 } from "./kit/kit.ts";
 import { PALETTE } from "./palette.ts";
@@ -86,6 +86,19 @@ export function lightAt(hour: number): Light {
         lamps: mix(a.lamps, b.lamps, t),
         foam: mix(a.foam, b.foam, t),
     };
+}
+
+/** How long something in the city takes to come or go, in hours. */
+const FADE = 0.25;
+
+/** 1 between two hours of a day and 0 outside them, with a short fade after each. */
+export function presence(hour: number, from: number, to: number): number {
+    return Math.min(1, Math.max(0, Math.min((hour - from) / FADE, 1 - (hour - to) / FADE)));
+}
+
+/** How well the fires in the workshops burn, from 0 to 1. They go out when the buildings close. */
+export function workFire(hour: number): number {
+    return presence(hour, OPENS, CLOSES);
 }
 
 /** What the city needs from the game's clock. `GameController` is one. */
