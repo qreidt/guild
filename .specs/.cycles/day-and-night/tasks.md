@@ -63,7 +63,7 @@ the running game shows it with no console errors.
   - Done when: a search for "isNight", "always returns" and "6x or 12x" finds nothing out of date.
   - Commit: `docs: record day and night`
 
-- [ ] **8. The user picks the speeds.**
+- [x] **8. The user picks the speeds.** All five stay. **Decided by the user 2026-12-27.**
   - The user plays with all five and says which ones stay.
   - Done when: `SPEEDS` and the docs hold only those.
   - Commit: `feat(clock): keep the speeds the user chose`

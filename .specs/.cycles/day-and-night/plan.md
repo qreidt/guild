@@ -1,8 +1,7 @@
 # Plan: day and night
 
 > Implements [`request.md`](./request.md). Tasks are in [`tasks.md`](./tasks.md).
-> **Status: implemented** on 2026-12-27, except for the pick of the speeds. What came out differently
-> is in [As built](#as-built).
+> **Status: implemented** on 2026-12-27. What came out differently is in [As built](#as-built).
 
 At 18:00 the buildings close. From 17:30 the adventurers come home, and some are late. From 19:30
 to 05:30 the city is dark, with light in the windows. The player gets 4x and 8x as well.
@@ -29,7 +28,7 @@ In a row that names nobody, the plan suggests the answer.
 | D9  | Does the dark change a shift that runs into it? | It halves the chance to find an herb or an animal. Only the last half hour of a shift can be dark, so this is small. The rule that let Herbalism 3 forage all night goes away. |
 | D10 | What about the balance? | Accept it. **Decided by the user 2026-12-27.** See [What it costs](#what-it-costs). |
 | D11 | How does night look? | Dark, lit by lamps. **Decided by the user 2026-12-27.** The other two are in [three-nights.jpg](./visual-plan/stills/three-nights.jpg). |
-| D12 | Which speeds? | 1x, 4x, 6x, 8x and 12x. The user tries them and may then drop 6x and 12x. **Decided by the user 2026-12-27.** |
+| D12 | Which speeds? | 1x, 4x, 6x, 8x and 12x. The user tried them and kept all five. **Decided by the user 2026-12-27.** |
 | D13 | How does the light avoid flicker? | It moves a little in every frame and never jumps from tick to tick. One day is one slow swing, at every speed. |
 | D14 | And for someone who asks for less motion? | The city stays in daylight. The clock and the panels still show the night. |
 
