@@ -180,9 +180,12 @@ fulfilled quests, and nobody comes home after 22:00.
 - **Lanterns shine too.** The ones on the quay, the piers and the ships were the only dark lamps in the
   city.
 - **The lighthouse lights the water around it.** From above, its roof hides the lamp itself.
-- **The sun and the moon always move.** The first version kept the sun in one place from 12:00 to
-  16:30 and the moon from 21:00 to 04:30. **Changed by the user 2026-12-27.** Noon and midnight look
-  as planned.
+- **The sun and the moon follow one arc.** The first version placed the light by hand at a few hours, so
+  its path bent and it stood still in the afternoon and at night. Now the sun crosses the sky from
+  04:48 to 20:12, and the moon from 20:12 to 04:48 on the same line, east to west. Each keeps one
+  speed. The sun is highest at 12:30, where it was before there was a night. **Changed by the user
+  2026-12-27.** On that line the moon is lower than planned, so the moon and the night sky are stronger, and
+  the night is as bright as in the pictures.
 - **People go in one by one** between 18:00 and 21:15, and come out between 05:00 and 07:45. At night 9
   of 54 are out.
 - **The top bar has room.** The guild's gold replaced two numbers there (#24), so five speeds fit at

@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { SPEEDS } from "../../../../game/controllers/GameController.ts";
 import { createSky, follow, lightAt, moveSky, STILL_HOUR, workFire, type Clock } from "./daylight.ts";
-import { dot } from "./kit/kit.ts";
+import { cross, dot, unit } from "./kit/kit.ts";
 
 const HOURS = Array.from({ length: 24 * 60 + 1 }, (_, minute) => minute / 60);
 
@@ -33,13 +33,20 @@ test("the sun swaps for the moon only where neither shines", () => {
     assert.equal(swaps, 2);
 });
 
-test("the sun and the moon never stand still, and never rush", () => {
-    for (let hour = 0; hour < 24; hour += 0.25) {
-        const turn = Math.acos(Math.min(1, dot(lightAt(hour).toSun, lightAt(hour + 0.25).toSun))) * (180 / Math.PI);
-        if (turn > 40) continue; // The swap, which the test above checks.
-        assert.ok(turn > 0.4, `the light stands still at ${hour}`);
-        assert.ok(turn < 5, `the light rushes at ${hour}`);
+test("the sun and the moon cross the sky on the same line, each at a steady speed", () => {
+    const top = lightAt(STILL_HOUR).toSun;
+    const side = unit(cross(lightAt(6).toSun, top));
+    const turn = (hour: number): number => Math.acos(dot(lightAt(hour).toSun, lightAt(hour + 0.25).toSun));
+    for (const hour of HOURS) {
+        const { toSun } = lightAt(hour);
+        assert.ok(Math.abs(dot(toSun, side)) < 1e-9, `the light leaves its line at ${hour}`);
+        assert.ok(toSun[1] <= top[1] + 1e-9, `the light is higher at ${hour} than in the middle of the day`);
     }
+    for (let hour = 5; hour < 20; hour += 0.25) assert.ok(Math.abs(turn(hour) - turn(12)) < 1e-6, `the sun changes speed at ${hour}`);
+    for (let hour = 20.25; hour < 28.75; hour += 0.25) assert.ok(Math.abs(turn(hour % 24) - turn(1)) < 1e-6, `the moon changes speed at ${hour % 24}`);
+    // East is -z and west is +z (`town-layout.ts`).
+    assert.ok(lightAt(5.5).toSun[2] < 0 && lightAt(19.5).toSun[2] > 0);
+    assert.ok(lightAt(20.5).toSun[2] < 0 && lightAt(4.5).toSun[2] > 0);
 });
 
 test("one frame at the highest speed never changes the light much", () => {

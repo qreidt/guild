@@ -1,6 +1,6 @@
 import { CLOSES, hourAt, OPENS } from "../../../../modules/calendar/day.ts";
 import { linearRgb, type Rgb } from "./kit/mesh-data.ts";
-import type { Vec3 } from "./kit/kit.ts";
+import { unit, type Vec3 } from "./kit/kit.ts";
 import { PALETTE } from "./palette.ts";
 
 /**
@@ -26,50 +26,60 @@ export interface Light {
     foam: number;
 }
 
-interface Moment extends Omit<Light, "sun" | "sky" | "ground"> {
+interface Moment extends Omit<Light, "toSun" | "sun" | "sky" | "ground"> {
     hour: number;
     /** Names of colors in the palette. */
     colors: keyof typeof PALETTE.light;
 }
 
 const DAY = { colors: "day", sunStrength: 3.1, skyStrength: 1.35, ambient: 0.25, lamps: 0, foam: 1 } as const;
-const NIGHT = { colors: "night", sunStrength: 0.42, skyStrength: 0.55, ambient: 0.07, lamps: 1, foam: 0.25 } as const;
-const NOON_SUN: Vec3 = [-34, 46, 52];
-const MOON: Vec3 = [30, 50, 34];
+const NIGHT = { colors: "night", sunStrength: 0.6, skyStrength: 0.85, ambient: 0.12, lamps: 1, foam: 0.25 } as const;
+
+/** The sun is up between these hours, and the moon for the rest. Neither shines at the change. */
+const SUNRISE = 4.8;
+const SUNSET = 20.2;
+
+/** The way to the sun in the middle of the day, when it is highest. */
+const TOP = unit([-34, 46, 52]);
+/** Where the path would reach the ground in the west, level and square to `TOP`. It starts opposite. */
+const WEST = unit([TOP[2], 0, -TOP[0]]);
+/** The path begins and ends this far along the arc, a little above the ground. Lower, one house would shade the whole town. */
+const LOW = (14 * Math.PI) / 180;
 
 /**
- * In the order of the day. Between two moments everything blends. The sun and the moon move all
- * the time and never stand still. Where neither shines, two moments share an hour, and the light
- * swaps sides there, unseen.
+ * The way to the sun, or at night to the moon. Both cross the sky on the same arc, from east to
+ * west, and each at a steady speed.
  */
+function pathAt(hour: number): Vec3 {
+    const is_day = hour >= SUNRISE && hour <= SUNSET;
+    const part = is_day ? (hour - SUNRISE) / (SUNSET - SUNRISE) : ((hour - SUNSET + 24) % 24) / (SUNRISE - SUNSET + 24);
+    const turn = LOW + part * (Math.PI - 2 * LOW);
+    const [up, west] = [Math.sin(turn), -Math.cos(turn)];
+    return [TOP[0] * up + WEST[0] * west, TOP[1] * up, TOP[2] * up + WEST[2] * west];
+}
+
+/** The colors and strengths, in the order of the day. Between two moments everything blends. */
 const MOMENTS: readonly Moment[] = [
-    { ...NIGHT, hour: 0, toSun: MOON },
-    { ...NIGHT, hour: 4.5, toSun: [44, 40, 14] },
-    { ...NIGHT, hour: 5.2, toSun: [46, 38, 11], sunStrength: 0, lamps: 0.9 },
-    { ...NIGHT, hour: 5.2, toSun: [-71, 12, 15], sunStrength: 0, lamps: 0.9 },
-    { hour: 5.8, toSun: [-70, 16, 20], colors: "dawn", sunStrength: 1.6, skyStrength: 1.1, ambient: 0.2, lamps: 0.35, foam: 0.8 },
-    { ...DAY, hour: 7.5, toSun: [-60, 36, 34] },
-    { ...DAY, hour: 12, toSun: NOON_SUN },
-    { ...DAY, hour: 16.5, toSun: [-34, 28, 59] },
-    { hour: 18.5, toSun: [-34, 20, 62], colors: "evening", sunStrength: 2.9, skyStrength: 1.1, ambient: 0.2, lamps: 0.25, foam: 0.95 },
-    { hour: 19.5, toSun: [-34, 12, 66], colors: "dusk", sunStrength: 1.3, skyStrength: 1, ambient: 0.16, lamps: 0.9, foam: 0.7 },
-    { ...NIGHT, hour: 20.2, toSun: [-33, 9, 68], sunStrength: 0 },
-    { ...NIGHT, hour: 20.2, toSun: [13, 38, 46], sunStrength: 0 },
-    { ...NIGHT, hour: 21, toSun: [16, 41, 44] },
-    { ...NIGHT, hour: 24, toSun: MOON },
+    { ...NIGHT, hour: 0 },
+    { ...NIGHT, hour: 4.5 },
+    { ...NIGHT, hour: SUNRISE, sunStrength: 0, lamps: 0.9 },
+    { hour: 5.8, colors: "dawn", sunStrength: 1.6, skyStrength: 1.1, ambient: 0.2, lamps: 0.35, foam: 0.8 },
+    { ...DAY, hour: 7.5 },
+    { ...DAY, hour: 16.5 },
+    { hour: 18.5, colors: "evening", sunStrength: 2.9, skyStrength: 1.1, ambient: 0.2, lamps: 0.25, foam: 0.95 },
+    { hour: 19.5, colors: "dusk", sunStrength: 1.3, skyStrength: 1, ambient: 0.16, lamps: 0.9, foam: 0.7 },
+    { ...NIGHT, hour: SUNSET, sunStrength: 0 },
+    { ...NIGHT, hour: 21 },
+    { ...NIGHT, hour: 24 },
 ];
 
 const mix = (a: number, b: number, t: number): number => a + (b - a) * t;
 const mixAll = (a: Vec3, b: Vec3, t: number): Vec3 => [mix(a[0], b[0], t), mix(a[1], b[1], t), mix(a[2], b[2], t)];
-const unit = (v: Vec3): Vec3 => {
-    const length = Math.hypot(...v);
-    return [v[0] / length, v[1] / length, v[2] / length];
-};
 
-/** The moments with their colors and directions worked out once, not on every frame. */
+/** The moments with their colors worked out once, not on every frame. */
 const TABLE = MOMENTS.map((m) => {
     const { sun, sky, ground } = PALETTE.light[m.colors];
-    return { ...m, toSun: unit(m.toSun), sun: linearRgb(sun), sky: linearRgb(sky), ground: linearRgb(ground) };
+    return { ...m, sun: linearRgb(sun), sky: linearRgb(sky), ground: linearRgb(ground) };
 });
 
 /** The light at an hour of the day, from 0 to 24. */
@@ -79,7 +89,7 @@ export function lightAt(hour: number): Light {
     const t = (hour - a.hour) / (b.hour - a.hour);
 
     return {
-        toSun: unit(mixAll(a.toSun, b.toSun, t)),
+        toSun: pathAt(hour),
         sun: mixAll(a.sun, b.sun, t),
         sunStrength: mix(a.sunStrength, b.sunStrength, t),
         sky: mixAll(a.sky, b.sky, t),
@@ -121,8 +131,8 @@ export interface Sky {
     light: Light;
 }
 
-/** The hour the city keeps for someone who asks for less motion. */
-export const STILL_HOUR = 12;
+/** The hour the city keeps for someone who asks for less motion. The sun is highest then. */
+export const STILL_HOUR = (SUNRISE + SUNSET) / 2;
 
 /** How much faster the sky runs while it is behind the clock. */
 const CATCH_UP = 1.5;
