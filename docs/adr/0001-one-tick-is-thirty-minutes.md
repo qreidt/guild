@@ -27,3 +27,7 @@ are gated, not three buildings.
 _As-built correction (game-datetime):_ tick 0 is 06:00, not midnight, so `tick % 48`
 alone no longer gives the hour. `src/modules/calendar/calendar.ts` turns a tick into a
 date and time, and the commented-out body of `isNight()` reads the hour from it.
+
+_As-built correction (day-and-night, 2026-12-27):_ night is on. It runs from 19:30 to 05:30,
+which is 20 of the 48 ticks. Buildings close from 18:00 to 06:00. `shouldTick()` is gone,
+because the building decides and not its actions (ADR 0012).

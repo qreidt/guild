@@ -105,6 +105,26 @@ The moment a finished action gives way to the next action. For one tick, a worke
 an adventurer shows both.
 _Avoid_: Transition, switch, swap
 
+### Time
+
+**Night**:
+The dark hours, from 19:30 to 05:30. Adventurers who are in town sleep then.
+_Avoid_: Evening, dark, off-hours
+
+**Closed**:
+A building outside its working hours, from 18:00 to 06:00. It does nothing, and its workers are
+home for the night. The Market never closes.
+_Avoid_: Night (a building closes before dark), shut, paused, idle
+
+**Sleep**:
+What an adventurer does in town until the night ends. It teaches nothing. A worker does not
+sleep: their building is closed.
+_Avoid_: Rest, camp, wait
+
+**Late**:
+Someone who comes home after dark, because they finished their shift first.
+_Avoid_: Delayed, lost, overdue
+
 ### Production
 
 **Baseline**:

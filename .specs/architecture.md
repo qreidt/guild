@@ -32,17 +32,18 @@ The application is a client-only SPA.
 - `components/environment/useEnvironmentView.ts`: makes the view-model reactive, once per tick
 - `components/environment/CityStage.vue`: loads the 3D city after the page, so `three` stays out of the first bundle. It says when the city is on screen, and shows a message when the city cannot load
 - `components/environment/views/CityGlobalView3D.vue`: the 3D city, always on screen. It reads the shared `CityView` and which panel is open. It says when its first frame is drawn and which building the player picked
-- `components/environment/views/city/*.vue`: the parts of the 3D city that touch `three`: camera, light, land, water, houses, nature, townsfolk, smoke and the cursor ring
-- `components/environment/views/city/*.ts`: the plain, tested half: the grid and town layout, the shore, the camera math, the signs, the walkers' routes and the palette
+- `components/environment/views/city/*.vue`: the parts of the 3D city that touch `three`: camera, light, land, water, houses, nature, townsfolk, smoke, fires, pools of lamplight and the cursor ring
+- `components/environment/views/city/*.ts`: the plain, tested half: the grid and town layout, the shore, the camera math, the signs, the walkers' routes, the light through the day, the lamps and the palette
 - `components/environment/views/city/kit/`: builds every shape in the city as plain arrays, which `KitMesh.vue` and `KitInstances.vue` draw. Its items and portraits are only drawn by `tools/IconStudio.vue`, a page for developers that saves the image files
 
 ### Game domain layer
 
 - `game/controllers/GameController.ts`: global simulation clock, its speed, and pause/resume behavior
+- `modules/calendar/`: `calendar.ts` turns a tick into a date and time, and `day.ts` says what each hour means: when it is night, when buildings are open and when adventurers turn back (ADR 0012)
 - `game/city/City.ts`: root city aggregate
 - `game/city/buildings/**`: concrete building implementations, workers, and actions
 - `game/adventurer/Adventurer.ts`: the adventurer, with rank, class, experience, traits, equipment, wallet, inventory, and the loop from claiming a quest to delivering it. Adds up what each finished action teaches (ADR 0008). Maps an `ObjectiveStep` to an `Action`. The only objective kind it names is the one an Archer likes
-- `game/adventurer/actions/**`: `TravelAction` (table cost), `ForageAction` (per-tick roll, deferred settlement, night stall, finishes early at the quest quantity), `TrackAction` (per-tick roll, ends when the hunter is close), `ShootAction` (1 tick, hit or miss), `DeliverAction` (settles the quest). All extend the building `Action` base, and each says in `teaches` what a tick of it is worth
+- `game/adventurer/actions/**`: `TravelAction` (table cost), `ForageAction` (per-tick roll, deferred settlement, finishes early at the quest quantity), `TrackAction` (per-tick roll, ends when the hunter is close), `ShootAction` (1 tick, hit or miss), `DeliverAction` (settles the quest), `SleepAction` (until 05:30, teaches nothing). All extend the building `Action` base, and each says in `teaches` what a tick of it is worth
 
 ### Items module
 
@@ -180,7 +181,6 @@ This keeps the prototype simple, but it tightly couples the UI to mutable single
 
 - No persistence layer exists, so the game cannot be saved or resumed.
 - No formal state management library is used, so cross-component growth will increase coupling pressure.
-- The day/night API exists but always returns `false`, so time-of-day behavior is not active.
 - Several action classes rely on partially configured transaction metadata, so accounting behavior is not yet robust enough to serve as a stable economy foundation.
 - `validateLedger` in `InventoryRepository` uses `forEach` with an early `return false` inside the callback, which exits only the callback — validation always returns `true`. Economy integrity is not enforced until this is fixed.
 - Equipment stats (damage, armor value, weight) are uniform placeholders across all item classes, and so is the value of most; differentiation by tier is needed before combat or crafting comparisons are meaningful.

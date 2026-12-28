@@ -57,7 +57,7 @@ the running game shows it with no console errors.
     vanish in front of the camera all at once.
   - Commit: `feat(city): quiet the city at night`
 
-- [ ] **7. Docs.**
+- [x] **7. Docs.**
   - ADR 0012, notes in ADR 0001 and 0008, the glossary, `CLAUDE.md`, `product.md`, `architecture.md`,
     the cycle index, and the features docs for the simulation, the controls and the console.
   - Done when: a search for "isNight", "always returns" and "6x or 12x" finds nothing out of date.

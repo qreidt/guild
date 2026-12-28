@@ -66,9 +66,9 @@ at roughly a staff.
 ## Design hooks worth keeping
 
 - **Duskbloom** is foragable only at night, which is why it is priced above the other
-  commons — its scarcity is time, not tier. `GameController.isNight()` already exists
-  but is stubbed to `return false`; production actions gate on `!isNight()`. A
-  night-only herb is the first real reason to switch the day/night cycle back on.
+  commons — its scarcity is time, not tier. Night is on since
+  2026-12-27, but adventurers sleep through it (ADR 0012). A night-only herb needs someone
+  who stays up.
 - **Greycap** is deliberately unremarkable — abundant and cheap, so that quantity
   rather than rarity is the constraint. The WoodPlank of herbs.
 - **Bitterleaf** and **Sourberry** both spoil quickly. If a spoilage mechanic is ever

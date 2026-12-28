@@ -154,7 +154,7 @@ After implementation, verify by hand:
 
 - `GameController.timeout_id` is typed `null | number`, which is the DOM `setTimeout` return type. Under Node, `setTimeout` returns `NodeJS.Timeout`. At runtime this is harmless because `clearTimeout` and the truthy check both work with the Node handle; `tsx` does not re-type-check at run time. If a future cleanup narrows that type, the harness must continue to work on both runtimes.
 - `GameController` and `City` log to `console` at module load. That is fine for the CLI but means the REPL prints a few lines before the first prompt.
-- The current `isNight()` is stubbed to always return `false`. The harness should still surface it in `status` so day/night work later has an obvious place to verify.
+- `status` prints `isNight()`, which is true from 19:30 to 05:30. Tick 0 is 06:00, so `tick 27` ends at 19:30.
 - The harness shares the singleton with the (hypothetical) Vue app — but in Node mode the Vue app is never mounted, so there is no cross-contamination.
 
 ## Out of scope for this spec
