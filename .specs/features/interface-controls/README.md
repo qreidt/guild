@@ -33,9 +33,8 @@ It is plain HTML in `index.html`, so it shows before the scripts and the fonts a
 ## Top bar
 
 - `City` closes the open panel. It is gold while no panel is open.
-- the city's money
-- the number of citizens
-- on the right, the date and time in the game, such as "Day 1, Month 1, Year 1" and "06:00"
+- on the right, the gold of the Adventurers' Guild, the same amount as in its panel
+- the date and time in the game, such as "Day 1, Month 1, Year 1" and "06:00"
 - a pause button. It shows a pause icon while the game runs and a play icon while it is paused.
   Its tooltip and its name for a screen reader are "Pause" or "Resume"
 - `1x`, `6x` and `12x`, with the current speed in cream. For a screen reader they are a group,

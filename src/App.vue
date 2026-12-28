@@ -9,12 +9,8 @@
           title="Show the whole city"
           @click="close"
       >City</button>
-      <div class="flex flex-1 justify-center gap-3 text-lg">
-        <GoldAmount :amount="city.money" :size="26" class="min-h-10 rounded-full bg-shell-deep pr-4 pl-2" />
-        <span class="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-shell-deep pr-4 pl-2 font-extrabold">
-          <img :src="VILLAGER" alt="" width="30" height="30" />
-          {{ city.citizens_count }} citizens
-        </span>
+      <div class="flex flex-1 justify-end text-lg">
+        <GoldAmount :amount="guild_gold" :size="26" class="min-h-10 rounded-full bg-shell-deep pr-4 pl-2" title="The guild's gold" />
       </div>
       <div class="flex shrink-0 items-center gap-3">
         <GameClock :tick="c.tick" />
@@ -49,14 +45,14 @@ import {nextTick, onMounted, onUnmounted, reactive, ref, useTemplateRef} from "v
 import GameControllerSingleton, {GameController} from "./game/controllers/GameController.ts";
 import LeftMenu from "./components/left-menu/LeftMenu.vue";
 import CityStage from "./components/environment/CityStage.vue";
-import {useCityView} from "./components/environment/useEnvironmentView.ts";
+import {useCityView, useGuildGold} from "./components/environment/useEnvironmentView.ts";
 import OpenPanel from "./components/panels/OpenPanel.vue";
 import type {PanelID} from "./components/panels/panels.ts";
-import {VILLAGER} from "./components/pictures.ts";
 
 const c = reactive(GameControllerSingleton) as GameController;
 const city = c.city;
 const city_view = useCityView();
+const guild_gold = useGuildGold();
 
 /**
  * Take away the loading screen of `index.html` and start the game. The screen is on the page

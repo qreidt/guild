@@ -1,6 +1,6 @@
 import { computed, reactive, type ComputedRef, type Ref } from "vue";
 import GameControllerSingleton, { GameController } from "../../game/controllers/GameController.ts";
-import type { BuildingID } from "../../game/city/buildings/common/Building.ts";
+import { BuildingID } from "../../game/city/buildings/common/Building.ts";
 import {
     mapCityView,
     mapEnvironmentView,
@@ -52,6 +52,14 @@ export function useCityView(): ComputedRef<CityView> {
     return computed(() => {
         void controller.tick; // per-tick heartbeat
         return mapCityView(controller.city);
+    });
+}
+
+/** The gold of the Adventurers' Guild, the same purse its panel shows. */
+export function useGuildGold(): ComputedRef<number> {
+    return computed(() => {
+        void controller.tick; // per-tick heartbeat
+        return controller.city.buildings.get(BuildingID.AdventurersGuild)!.money;
     });
 }
 

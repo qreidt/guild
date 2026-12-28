@@ -105,6 +105,6 @@ export const PORTRAITS: Readonly<Record<string, MeshData>> = {
     "Hunter-2": portrait(PALETTE.roofLodge, SKIN[3], RED_HAIR, hood),
     Wren: portrait(WREN_GREEN, SKIN[3], HAIR[0], featherCap),
     Ash: portrait(ASH_YELLOW, SKIN[0], ASH_HAIR, quiver),
-    /** Anyone without a portrait of their own, and the citizens in the top bar. */
+    /** Anyone without a portrait of their own. */
     Villager: portrait(PALETTE.folk.shirts[1], SKIN[1], HAIR[0], strawHat),
 };

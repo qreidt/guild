@@ -39,8 +39,8 @@ import { HERO_PLOTS, STRUCTURES, type HeroPlot } from "./city/town-layout.ts";
  * `town-layout.ts` says where things stand, `coast.ts` where the land ends, and
  * the files in `kit/` build the shapes. The game decides one thing here: which of
  * its buildings exist, through the shared `CityView`. The rest is scenery, built
- * once and never on a tick. City money and citizens are in the app's top bar, not
- * over the canvas.
+ * once and never on a tick. The guild's gold is in the app's top bar, not over the
+ * canvas.
  *
  * It reads only its props, with no engine access. `three` and `@tresjs/core` are
  * imported only in the `.vue` files here, and `CityStage.vue` loads this component

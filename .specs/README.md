@@ -50,7 +50,7 @@ This directory is the canonical product and architecture spec for the current `g
 
 - The app is one page: a top bar, and a sidebar beside the 3D city.
 - A loading screen covers the page until the city is drawn. If the city cannot load, the main area says so and the rest of the page keeps working.
-- The top bar shows the city's money and citizen count, the date and time, a pause button and the speeds 1x, 6x and 12x. Clicking `City` closes the open panel.
+- The top bar shows the gold of the Adventurers' Guild, the date and time, a pause button and the speeds 1x, 6x and 12x. Clicking `City` closes the open panel.
 - The sidebar lists the seven buildings under "Buildings" and the adventurers under "People", each with a picture.
 - The 3D city is an authored grid map with walls, roads, houses and one model per building. A click on a building or its sign opens its panel, and the camera flies there.
 - The panel of a production building shows its money, one progress row per worker and the inventory. The Adventurers' Guild shows its quest board instead.
