@@ -25,7 +25,7 @@ the running game shows it with no console errors.
     at 18:00 and at 05:30.
   - Commit: `feat(city): close the buildings at night`
 
-- [ ] **3. Adventurers go home and sleep.**
+- [x] **3. Adventurers go home and sleep.**
   - `SleepAction` and the four rules in `Adventurer.ts`.
   - Tests, under a pinned seed: someone free in the forest at 17:30 walks home. A shift that began at
     17:00 is finished first. Someone close to an animal shoots before they go. Nobody sets out at 15:30.

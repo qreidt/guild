@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { hourAt, isNight, isOpen } from "./day.ts";
+import { hourAt, isNight, isOpen, isTimeToGoHome, ticksUntilMorning } from "./day.ts";
 
 /** The first tick at this hour. Tick 0 is 06:00. */
 const at = (hour: number): number => ((hour - 6 + 24) % 24) * 2;
@@ -22,4 +22,16 @@ test("buildings work from 06:00 to 18:00, so the game starts with everyone at wo
     for (const hour of [6, 12, 17.5]) assert.equal(isOpen(at(hour)), true, `${hour}`);
     for (const hour of [18, 19.5, 0, 5.5]) assert.equal(isOpen(at(hour)), false, `${hour}`);
     assert.equal(isOpen(0), true);
+});
+
+test("adventurers turn back from 17:30, and all through the night", () => {
+    for (const hour of [17.5, 19.5, 0, 5]) assert.equal(isTimeToGoHome(at(hour)), true, `${hour}`);
+    for (const hour of [5.5, 12, 17]) assert.equal(isTimeToGoHome(at(hour)), false, `${hour}`);
+});
+
+test("everyone gets up at 05:30, whenever they went to bed", () => {
+    assert.equal(ticksUntilMorning(at(19.5)), 20);
+    assert.equal(ticksUntilMorning(at(22)), 15);
+    assert.equal(ticksUntilMorning(at(5)), 1);
+    assert.equal(ticksUntilMorning(at(5.5)), 0);
 });
