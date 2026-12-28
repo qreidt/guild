@@ -34,7 +34,7 @@ the running game shows it with no console errors.
     after 22:00, and nothing throws. If the numbers differ, find out why before going on.
   - Commit: `feat(adventurers): sleep at night`
 
-- [ ] **4. The panels.**
+- [x] **4. The panels.**
   - "Home for the night" for workers. "Sleep" for adventurers comes with task 3.
   - Tests: the mapper says `resting` for a closed building, with and without half-done work.
   - Done when: at 22:00 the Blacksmith and the adventurers read right, and at 06:00 they are back at work.

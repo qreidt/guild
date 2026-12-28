@@ -109,10 +109,25 @@ export function activity({ finished_action, active_action }: ActionSlots): Activ
     };
 }
 
-export function mapWorker(worker: Worker, index: number, labelPrefix: string): WorkerView {
+/** A worker whose building is closed. Work they left half done keeps its progress. */
+function resting(action: Action | null): Activity {
+    const progress = workerProgress(action);
+    const half_done = progress > 0 && progress < 1;
+
+    return {
+        task: half_done ? resolveTaskLabel(action) : null,
+        progress: half_done ? progress : 0,
+        status: 'resting',
+        next: null,
+    };
+}
+
+export function mapWorker(worker: Worker, index: number, labelPrefix: string, open: boolean): WorkerView {
     return {
         label: `${labelPrefix} ${index + 1}`,
-        ...activity({ finished_action: null, active_action: worker.active_action }),
+        ...(open
+            ? activity({ finished_action: null, active_action: worker.active_action })
+            : resting(worker.active_action)),
     };
 }
 
@@ -133,14 +148,15 @@ function mapInventory(ledger: GoodLedger): InventoryRow[] {
     return rows;
 }
 
-export function mapEnvironmentView(building: BaseBuilding): EnvironmentView {
+/** @param open Is it a working hour? (`isOpen` in `modules/calendar/day.ts`) */
+export function mapEnvironmentView(building: BaseBuilding, open: boolean): EnvironmentView {
     const prefix = WORKER_LABEL_PREFIX[building.id] ?? DEFAULT_WORKER_PREFIX;
 
     return {
         id: building.id,
         name: building.static.name,
         funds: building.money,
-        workers: building.workers.map((worker, index) => mapWorker(worker, index, prefix)),
+        workers: building.workers.map((worker, index) => mapWorker(worker, index, prefix, open)),
         inventory: mapInventory(building.inventory.getCountByGoodId()),
     };
 }

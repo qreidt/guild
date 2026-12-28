@@ -24,16 +24,18 @@ const out = computed(() => props.view.inventory.filter((row) => row.count === 0)
       <!--
         At a hand-off the finished action shows once at 100%, with the next one under it
         (CONTEXT.md, Hand-off). That line hangs below the bar, so the row keeps its size.
+        At night the same line names the work that waits half done.
       -->
       <div class="relative flex min-w-0 flex-1 flex-col gap-1.5">
         <div class="flex items-baseline justify-between gap-2.5">
           <span class="font-display text-[17px]/5.5 font-bold">{{ worker.label }}</span>
-          <span class="truncate text-[15px] font-bold" :class="worker.status === 'idle' ? 'text-ink-soft' : 'text-[#5f3421]'">
-            {{ worker.task ?? "Idle" }}
+          <span class="truncate text-[15px] font-bold" :class="worker.status === 'idle' || worker.status === 'resting' ? 'text-ink-soft' : 'text-[#5f3421]'">
+            {{ worker.status === "resting" ? "Home for the night" : (worker.task ?? "Idle") }}
           </span>
         </div>
-        <ProgressBar :label="worker.label" :progress="worker.progress" />
+        <ProgressBar v-if="worker.status !== 'resting' || worker.task" :label="worker.label" :progress="worker.progress" />
         <span v-if="worker.next" class="absolute top-full left-0 text-[13px]/4 text-ink-soft">Next: {{ worker.next }}</span>
+        <span v-else-if="worker.status === 'resting' && worker.task" class="absolute top-full left-0 text-[13px]/4 text-ink-soft">Half done: {{ worker.task }}</span>
       </div>
     </div>
   </PanelSection>

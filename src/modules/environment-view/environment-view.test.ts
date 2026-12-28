@@ -1,8 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { activity, mapRoster, resolveTaskLabel } from "./environment-view.ts";
+import { activity, mapEnvironmentView, mapRoster, resolveTaskLabel } from "./environment-view.ts";
 import { Action } from "../../game/city/buildings/common/Action.ts";
-import { BuildingID } from "../../game/city/buildings/common/Building.ts";
+import { BuildingID, type BaseBuilding } from "../../game/city/buildings/common/Building.ts";
 import type { City } from "../../game/city/City.ts";
 import type { Adventurer } from "../../game/adventurer/Adventurer.ts";
 import { ItemID } from "../items/id.ts";
@@ -99,6 +99,44 @@ test("an action's name reads as a sentence", () => {
     assert.equal(resolveTaskLabel(new MakeIronShieldAction()), 'Make iron shield');
     assert.equal(resolveTaskLabel(new WaitAction()), 'Wait');
     assert.equal(resolveTaskLabel(null), null);
+});
+
+/** What a Lumber Mill's only worker reads, with this action in hand. */
+function lumberjack(active_action: Action | null, open: boolean) {
+    const mill = {
+        id: BuildingID.LumberMill,
+        static: { name: 'Lumber Mill' },
+        workers: [{ active_action }],
+        inventory: { getCountByGoodId: () => new Map() },
+    } as unknown as BaseBuilding;
+
+    return mapEnvironmentView(mill, open).workers[0];
+}
+
+test("in a closed building, a worker rests and their half-done work waits", () => {
+    const action = started();
+    action.tick();
+
+    assert.deepEqual(lumberjack(action, false), {
+        label: 'Lumberjack 1',
+        task: 'Two tick',
+        progress: 0.5,
+        status: 'resting',
+        next: null,
+    });
+    assert.equal(lumberjack(action, true).status, 'working');
+});
+
+test("in a closed building, a worker with nothing half done just rests", () => {
+    for (const action of [null, finished()]) {
+        assert.deepEqual(lumberjack(action, false), {
+            label: 'Lumberjack 1',
+            task: null,
+            progress: 0,
+            status: 'resting',
+            next: null,
+        });
+    }
 });
 
 /** As much of a city as the mappers read. The real one cannot be loaded on its own. */
