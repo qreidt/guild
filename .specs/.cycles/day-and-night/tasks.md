@@ -8,7 +8,7 @@ the running game shows it with no console errors.
 
 ---
 
-- [ ] **1. Five speeds.**
+- [x] **1. Five speeds.**
   - `SPEEDS` becomes 1, 4, 6, 8 and 12. It comes first because the user wants to try the speeds.
   - Done when: each speed runs at its number of ticks a second, and the top bar fits in 1024 px on
     day 28, month 12, year 10.

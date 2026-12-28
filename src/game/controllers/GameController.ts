@@ -5,8 +5,8 @@ import adventurerService from "../../modules/adventurers/adventurer.service.ts";
 /** Seconds between two ticks at 1x. */
 const autoTickInterval = 1;
 
-/** The speeds a player can pick. At 12x, a day of 48 ticks takes 4 seconds. */
-export const SPEEDS = [1, 6, 12] as const;
+/** The speeds a player can pick. A day of 48 ticks takes 48 seconds at 1x and 4 at 12x. */
+export const SPEEDS = [1, 4, 6, 8, 12] as const;
 export type Speed = typeof SPEEDS[number];
 
 export class GameController {
