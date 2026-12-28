@@ -1,0 +1,321 @@
+
+--- src/components/environment/views/CityGlobalView3D.vue	2026-12-27 18:29:51.525705900 -0300
++++ src/components/environment/views/CityGlobalView3D.vue	2026-12-27 18:29:57.629654500 -0300
+@@ -15,6 +15,7 @@
+ import ChimneySmoke from "./city/ChimneySmoke.vue";
+ import CursorRing from "./city/CursorRing.vue";
+ import Townsfolk from "./city/Townsfolk.vue";
++import LampPools from "./city/LampPools.vue";
+ import NatureMesh from "./city/NatureMesh.vue";
+ import KitMesh from "./city/kit/KitMesh.vue";
+ import { CROPS_MESH } from "./city/kit/crops.ts";
+@@ -61,6 +62,7 @@
+ 
+ // Plain object on purpose: it changes every frame, and nothing in the template reads it.
+ const rig = createRig();
++(window as any).__rig = rig;
+ 
+ // ── Debug toggle ──────────────────────────────────────────────────────────
+ // Flip to `true` to overlay the cell grid (lines fall on cell boundaries, one
+@@ -189,6 +191,7 @@
+       <HousesMesh />
+       <ChimneySmoke :tops="SMOKING_CHIMNEYS" />
+       <Townsfolk />
++      <LampPools />
+       <CursorRing :rig="rig" :plots="landmark_spots" />
+     </TresCanvas>
+     <div class="focus-blur top-0" />
+
+--- src/components/environment/views/city/CityLight.vue	2026-12-27 18:29:51.508198400 -0300
++++ src/components/environment/views/city/CityLight.vue	2026-12-27 18:29:57.627155200 -0300
+@@ -4,6 +4,9 @@
+ import { Vector3, type DirectionalLight } from "three";
+ import { viewRadius, type CameraRig } from "./camera-rig.ts";
+ import { PALETTE } from "./palette.ts";
++import { now, uNight } from "./night.ts";
++import { useTemplateRef } from "vue";
++const hemi = shallowRef<any>(null); const amb = shallowRef<any>(null);
+ 
+ /**
+  * A warm sun low on the left of the start view, and a sky fill that is pale blue
+@@ -24,8 +27,8 @@
+ const SHADOW_STEP = 1.15;
+ 
+ const toSun = new Vector3(-34, 46, 52).normalize();
+-const right = new Vector3(0, 1, 0).cross(toSun).normalize();
+-const up = toSun.clone().cross(right);
++const right = new Vector3();
++const up = new Vector3();
+ const target = new Vector3();
+ 
+ /** Round to whole shadow pixels along the light's own axes. Without it, shadow edges shimmer while panning. */
+@@ -50,6 +53,10 @@
+ useLoop().onBeforeRender(() => {
+   const light = sun.value;
+   if (!light) return;
++  const L = now(); toSun.copy(L.dir); right.set(0,1,0).cross(toSun).normalize(); up.copy(toSun).cross(right);
++  light.color.copy(L.sun); light.intensity = L.si; uNight.value = L.lamps;
++  if (hemi.value) { hemi.value.color.copy(L.sky); hemi.value.groundColor.copy(L.gr); hemi.value.intensity = L.hi; }
++  if (amb.value) amb.value.intensity = L.am;
+   const { view } = props.rig;
+   const seen = viewRadius(view, sizes.aspectRatio.value) + SHADOW_MARGIN;
+   const radius = SHADOW_STEP ** Math.ceil(Math.log(seen) / Math.log(SHADOW_STEP));
+@@ -74,7 +81,7 @@
+ </script>
+ 
+ <template>
+-  <TresAmbientLight :intensity="0.25" />
+-  <TresHemisphereLight :args="[PALETTE.skyFill, PALETTE.groundFill, 1.35]" />
++  <TresAmbientLight ref="amb" :intensity="0.25" />
++  <TresHemisphereLight ref="hemi" :args="[PALETTE.skyFill, PALETTE.groundFill, 1.35]" />
+   <TresDirectionalLight ref="sun" :intensity="3.1" :color="PALETTE.sun" />
+ </template>
+
+--- src/components/environment/views/city/LampPools.vue	1969-12-31 21:00:00.000000000 -0300
++++ src/components/environment/views/city/LampPools.vue	2026-12-27 18:29:57.630155100 -0300
+@@ -0,0 +1,18 @@
++<script setup lang="ts">
++import { useLoop } from "@tresjs/core";
++import { AdditiveBlending, CanvasTexture, InstancedMesh, MeshBasicMaterial, Object3D, PlaneGeometry } from "three";
++import { HOUSES } from "./kit/houses.ts";
++import { HERO_PLOTS } from "./town-layout.ts";
++import { uNight } from "./night.ts";
++const c = document.createElement("canvas"); c.width = c.height = 128; const x = c.getContext("2d")!;
++const g = x.createRadialGradient(64,64,0,64,64,64); g.addColorStop(0,"#fff"); g.addColorStop(.35,"#777"); g.addColorStop(1,"#000"); x.fillStyle = g; x.fillRect(0,0,128,128);
++const seed = (a:number,b:number)=>{const v=Math.sin(a*12.9898+b*78.233)*43758.5453;return v-Math.floor(v)};
++const spots = [
++  ...HOUSES.filter((h)=>seed(h.x,h.z)<.72).map((h)=>({x:h.x+Math.sin(h.rotationY)*1.35*h.scale,z:h.z+Math.cos(h.rotationY)*1.35*h.scale,r:2.6})),
++  ...Object.values(HERO_PLOTS).map((p)=>({x:p.position[0]+Math.sin(p.rotationY)*2.4,z:p.position[1]+Math.cos(p.rotationY)*2.4,r:7.5})),
++];
++const m = new InstancedMesh(new PlaneGeometry(1,1), new MeshBasicMaterial({ color:"#ff9a3c", map:new CanvasTexture(c), blending:AdditiveBlending, transparent:true, depthWrite:false }), spots.length);
++const o = new Object3D(); spots.forEach((s,i)=>{o.position.set(s.x,.09,s.z);o.rotation.x=-Math.PI/2;o.scale.setScalar(s.r);o.updateMatrix();m.setMatrixAt(i,o.matrix)}); m.renderOrder = 3; m.frustumCulled=false;
++useLoop().onBeforeRender(()=>{ m.material.opacity = .42*uNight.value; m.visible = uNight.value>.01; });
++</script>
++<template><primitive :object="m" /></template>
+
+--- src/components/environment/views/city/Townsfolk.vue	2026-12-27 18:29:51.514699200 -0300
++++ src/components/environment/views/city/Townsfolk.vue	2026-12-27 18:29:57.629155100 -0300
+@@ -2,6 +2,7 @@
+ import KitInstances from "./kit/KitInstances.vue";
+ import { FOLK_MODELS } from "./kit/folk.ts";
+ import { WALKERS, walkerAt } from "./walkers.ts";
++import { hour } from "./night.ts";
+ 
+ /** People walking the roads. */
+ const groups = FOLK_MODELS.map((data, model) => {
+@@ -9,7 +10,7 @@
+   return {
+     data,
+     instances: walkers.map((w) => walkerAt(w, 0)),
+-    move: (i: number, seconds: number) => walkerAt(walkers[i], seconds),
++    move: (i: number, seconds: number) => { const w = walkerAt(walkers[i], seconds); const h = hour(); return (h >= 19.5 || h < 5.5) && i % 6 ? { ...w, scale: 0.0001 } : w; },
+   };
+ });
+ </script>
+
+--- src/components/environment/views/city/WaterMesh.vue	2026-12-27 18:29:51.515699700 -0300
++++ src/components/environment/views/city/WaterMesh.vue	2026-12-27 21:13:20.520576200 -0300
+@@ -6,6 +6,7 @@
+ import { COAST, shoreBand } from "./coast.ts";
+ import { prefersStill } from "./motion.ts";
+ import { PALETTE } from "./palette.ts";
++import { now } from "./night.ts";
+ 
+ /** Turquoise water over a flat seabed, with two foam lines that wash along the beach. */
+ 
+@@ -42,7 +43,8 @@
+ 
+ wash(0);
+ useLoop().onBeforeRender(({ elapsed }) => {
+-  if (!prefersStill()) wash(elapsed);
++  if (!prefersStill()) wash((window as any).__still ? 7 : elapsed);
++  const f = now().foam; foam.forEach((l) => l.material.color.setRGB(f*f, f*f, f));
+ });
+ 
+ onUnmounted(() => {
+
+--- src/components/environment/views/city/kit/KitInstances.vue	2026-12-27 18:29:51.474198100 -0300
++++ src/components/environment/views/city/kit/KitInstances.vue	2026-12-27 21:13:20.507075300 -0300
+@@ -3,7 +3,7 @@
+ import { useLoop } from "@tresjs/core";
+ import { Color, InstancedMesh, MeshStandardMaterial, Object3D, type Material } from "three";
+ import { prefersStill } from "../motion.ts";
+-import { toGeometry } from "./KitMesh.vue";
++import { toGeometry, lit } from "./KitMesh.vue";
+ import type { Instance, MeshData } from "./mesh-data.ts";
+ 
+ /**
+@@ -23,7 +23,7 @@
+   { move: undefined, material: undefined, castShadow: true, receiveShadow: true },
+ );
+ 
+-const own_material = props.material ? null : new MeshStandardMaterial({ vertexColors: true, roughness: 0.78 });
++const own_material = props.material ? null : lit(new MeshStandardMaterial({ vertexColors: true, roughness: 0.78 }));
+ const mesh = new InstancedMesh(toGeometry(props.data), props.material ?? own_material ?? undefined, props.instances.length);
+ mesh.castShadow = props.castShadow;
+ mesh.receiveShadow = props.receiveShadow;
+@@ -50,7 +50,7 @@
+   mesh.frustumCulled = false;
+   useLoop().onBeforeRender(({ elapsed }) => {
+     if (prefersStill()) return;
+-    for (let i = 0; i < mesh.count; i++) put(move(i, elapsed), i);
++    for (let i = 0; i < mesh.count; i++) put(move(i, (window as any).__still ? 7 : elapsed), i);
+     mesh.instanceMatrix.needsUpdate = true;
+   });
+ }
+
+--- src/components/environment/views/city/kit/KitMesh.vue	2026-12-27 18:29:51.474697900 -0300
++++ src/components/environment/views/city/kit/KitMesh.vue	2026-12-27 18:30:21.700104300 -0300
+@@ -1,44 +1,70 @@
+-<script lang="ts">
+-import { BufferAttribute, BufferGeometry } from "three";
+-import type { MeshData } from "./mesh-data.ts";
+-
+-/** Wraps plain arrays in a `three` geometry. The caller disposes it. */
+-export function toGeometry(data: MeshData): BufferGeometry {
+-  const geometry = new BufferGeometry();
+-  geometry.setAttribute("position", new BufferAttribute(data.position, 3));
+-  geometry.setAttribute("normal", new BufferAttribute(data.normal, 3));
+-  if (data.color) geometry.setAttribute("color", new BufferAttribute(data.color, 3));
+-  if (data.uv) geometry.setAttribute("uv", new BufferAttribute(data.uv, 2));
+-  if (data.index) geometry.setIndex(new BufferAttribute(data.index, 1));
+-  return geometry;
+-}
+-</script>
+-
+-<script setup lang="ts">
+-import { onUnmounted } from "vue";
+-import { Mesh, MeshStandardMaterial, type Material } from "three";
+-
+-/**
+- * Draws plain-array geometry as one mesh. Without a `material` it gets the matte,
+- * vertex-colored one that every building uses. The parent disposes a material it
+- * passes in. Data is read once, at setup.
+- */
+-const props = withDefaults(
+-  defineProps<{ data: MeshData; material?: Material; castShadow?: boolean; receiveShadow?: boolean }>(),
+-  { material: undefined, castShadow: true, receiveShadow: true },
+-);
+-
+-const own_material = props.material ? null : new MeshStandardMaterial({ vertexColors: true, roughness: 0.78 });
+-const mesh = new Mesh(toGeometry(props.data), props.material ?? own_material ?? undefined);
+-mesh.castShadow = props.castShadow;
+-mesh.receiveShadow = props.receiveShadow;
+-
+-onUnmounted(() => {
+-  mesh.geometry.dispose();
+-  own_material?.dispose();
+-});
+-</script>
+-
+-<template>
+-  <primitive :object="mesh" />
+-</template>
++<script lang="ts">
++import { BufferAttribute, BufferGeometry } from "three";
++import type { MeshData } from "./mesh-data.ts";
++import { Color as C3 } from "three";
++import { uNight } from "../night.ts";
++import { PALETTE as P } from "../palette.ts";
++const G = new C3(P.glass);
++/** 1 on window glass, by its hue. */
++function glowOf(color: Float32Array): Float32Array {
++  const out = new Float32Array(color.length / 3);
++  for (let i = 0; i < out.length; i++) { const r = color[i*3], g = color[i*3+1], b = color[i*3+2]; const k = r / G.r;
++    out[i] = k > 0.9 && k < 1.2 && Math.abs(g/k - G.g) < 0.0015 && Math.abs(b/k - G.b) < 0.0015 ? 1 : 0; }
++  return out;
++}
++export function lit<T extends import("three").Material>(m: T): T {
++  m.onBeforeCompile = (s) => {
++    s.uniforms.uNight = uNight;
++    s.vertexShader = "attribute float glow; varying float vGlow; varying float vSeed;\n" + s.vertexShader.replace("#include <begin_vertex>", `#include <begin_vertex>
++      vGlow = glow; vSeed = 0.0;
++      #ifdef USE_INSTANCING
++        vSeed = fract(sin(dot(instanceMatrix[3].xz, vec2(12.9898,78.233))) * 43758.5453);
++      #endif`);
++    s.fragmentShader = "uniform float uNight; varying float vGlow; varying float vSeed;\n" + s.fragmentShader.replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
++      totalEmissiveRadiance += vGlow * vec3(1.0,0.44,0.09) * 1.15 * smoothstep(vSeed*0.7, vSeed*0.7+0.25, uNight) * step(vSeed, 0.72);`);
++  };
++  return m;
++}
++
++
++/** Wraps plain arrays in a `three` geometry. The caller disposes it. */
++export function toGeometry(data: MeshData): BufferGeometry {
++  const geometry = new BufferGeometry();
++  geometry.setAttribute("position", new BufferAttribute(data.position, 3));
++  geometry.setAttribute("normal", new BufferAttribute(data.normal, 3));
++  if (data.color) geometry.setAttribute("color", new BufferAttribute(data.color, 3));
++  if (data.color) geometry.setAttribute("glow", new BufferAttribute(glowOf(data.color), 1));
++  if (data.uv) geometry.setAttribute("uv", new BufferAttribute(data.uv, 2));
++  if (data.index) geometry.setIndex(new BufferAttribute(data.index, 1));
++  return geometry;
++}
++</script>
++
++<script setup lang="ts">
++import { onUnmounted } from "vue";
++import { Mesh, MeshStandardMaterial, type Material } from "three";
++
++/**
++ * Draws plain-array geometry as one mesh. Without a `material` it gets the matte,
++ * vertex-colored one that every building uses. The parent disposes a material it
++ * passes in. Data is read once, at setup.
++ */
++const props = withDefaults(
++  defineProps<{ data: MeshData; material?: Material; castShadow?: boolean; receiveShadow?: boolean }>(),
++  { material: undefined, castShadow: true, receiveShadow: true },
++);
++
++const own_material = props.material ? null : lit(new MeshStandardMaterial({ vertexColors: true, roughness: 0.78 }));
++const mesh = new Mesh(toGeometry(props.data), props.material ?? own_material ?? undefined);
++mesh.castShadow = props.castShadow;
++mesh.receiveShadow = props.receiveShadow;
++
++onUnmounted(() => {
++  mesh.geometry.dispose();
++  own_material?.dispose();
++});
++</script>
++
++<template>
++  <primitive :object="mesh" />
++</template>
+
+--- src/components/environment/views/city/night.ts	1969-12-31 21:00:00.000000000 -0300
++++ src/components/environment/views/city/night.ts	2026-12-27 18:30:21.754135200 -0300
+@@ -0,0 +1,34 @@
++
++import { Color, Vector3 } from "three";
++interface K { h:number; dir:[number,number,number]; sun:string; si:number; sky:string; gr:string; hi:number; am:number; lamps:number; foam:number }
++const DAY: Omit<K,'h'> = { dir:[-34,46,52], sun:"#ffe9c4", si:3.1, sky:"#cfeaff", gr:"#4a9a86", hi:1.35, am:.25, lamps:0, foam:1 };
++const NIGHTS: Record<string, Omit<K,'h'>> = {
++  moon: { dir:[30,50,34], sun:"#9fb9ff", si:1.0, sky:"#5f7fbe", gr:"#23475c", hi:.95, am:.12, lamps:1, foam:.45 },
++  dark: { dir:[30,50,34], sun:"#8fa9f0", si:.42, sky:"#3a5288", gr:"#142c3c", hi:.55, am:.07, lamps:1, foam:.25 },
++  soft: { dir:[30,50,34], sun:"#d9b8f0", si:1.5, sky:"#a08fd6", gr:"#3f5a80", hi:1.2, am:.2, lamps:.85, foam:.7 },
++};
++const keys = (n: Omit<K,'h'>): K[] => [
++  { h:0, ...n }, { h:4.5, ...n },
++  { ...n, h:5.2, si:0, lamps:.9 },
++  { h:5.8, dir:[-70,16,20], sun:"#ffb489", si:1.6, sky:"#c3b6e8", gr:"#4c7f86", hi:1.1, am:.2, lamps:.35, foam:.8 },
++  { ...DAY, h:7.5, dir:[-60,36,34] },
++  { ...DAY, h:12 }, { ...DAY, h:16.5 },
++  { h:18.5, dir:[-34,20,62], sun:"#ffb56e", si:2.9, sky:"#e7c9d8", gr:"#4a8d86", hi:1.1, am:.2, lamps:.25, foam:.95 },
++  { h:19.5, dir:[-34,12,66], sun:"#ff8f62", si:1.3, sky:"#a996d8", gr:"#3a5f7c", hi:1.0, am:.16, lamps:.9, foam:.7 },
++  { ...n, h:20.2, si:0 }, { h:21, ...n }, { h:24, ...n },
++];
++export const uNight = { value: 0 };
++const mix=(a:number,b:number,t:number)=>a+(b-a)*t;
++export function lightAt(h:number, mood:string) {
++  const ks = keys(NIGHTS[mood]); let i=1; while(ks[i].h<h) i++;
++  const a=ks[i-1], b=ks[i], t=(h-a.h)/((b.h-a.h)||1);
++  const c=(x:string,y:string)=>new Color(x).lerp(new Color(y),t);
++  // the direction swaps while the light is at 0
++  const da=new Vector3(...a.dir).normalize(), db=new Vector3(...b.dir).normalize();
++  const dir = a.si===0? db : b.si===0? da : da.lerp(db,t).normalize();
++  return { dir, sun:c(a.sun,b.sun), si:mix(a.si,b.si,t), sky:c(a.sky,b.sky), gr:c(a.gr,b.gr), hi:mix(a.hi,b.hi,t), am:mix(a.am,b.am,t), lamps:mix(a.lamps,b.lamps,t), foam:mix(a.foam,b.foam,t) };
++}
++const w = window as any; const q = new URLSearchParams(location.search);
++w.__hour ??= Number(q.get('hour') ?? 12); w.__mood ??= q.get('mood') ?? 'moon';
++export const now = () => lightAt(w.__hour, w.__mood);
++export const hour = () => w.__hour as number;

@@ -206,3 +206,8 @@ existed. To track a future cycle with the server, author that cycle under
   and the Next tick button are gone.
   **Status: implemented** on 2026-12-27, branch `feat/game-datetime`. All 3 tasks complete. The
   decisions are in [plan.md](./game-datetime/plan.md).
+- No Linear issue yet, folder [day-and-night/](./day-and-night/).
+  Day and night. Buildings close at 18:00, adventurers walk home and sleep, and the city is dark from
+  19:30 to 05:30 with light in the windows. The player also gets 4x and 8x.
+  **Status: planned** on 2026-12-27, branch `t3/day-night-cycle`. None of the 8 tasks is started. The
+  decisions and what night costs are in [plan.md](./day-and-night/plan.md).
