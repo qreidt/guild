@@ -24,8 +24,8 @@ export class Market extends BaseBuilding {
         this.workers = [];
     }
 
-    public handleTick(city: City): void {
-        super.handleTick(city);
+    public handleTick(city: City, tick: number): void {
+        super.handleTick(city, tick);
 
         if (this.money < EXPORT_BELOW) marketService.exportAll();
     }

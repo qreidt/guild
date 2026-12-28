@@ -4,6 +4,7 @@ import type { BuildingID } from "../../game/city/buildings/common/Building.ts";
 import type { CityView } from "../../modules/environment-view/types.ts";
 import Button from "../Button.vue";
 import type { PanelID } from "../panels/panels.ts";
+import type { Clock } from "./views/city/daylight.ts";
 
 /**
  * The place of the 3D city on the page. If the city cannot load, a message stands here
@@ -13,6 +14,8 @@ defineProps<{
   view: CityView;
   /** The open panel. */
   open: PanelID | null;
+  /** The game's clock. The light in the city follows it. */
+  clock: Clock;
 }>();
 
 const emit = defineEmits<{
@@ -51,5 +54,5 @@ const reload = () => window.location.reload();
     <p>The city could not load.</p>
     <Button gold @click="reload">Try again</Button>
   </div>
-  <CityGlobalView3D v-else :view="view" :open="open" @pick="emit('pick', $event)" @drawn="onDrawn" />
+  <CityGlobalView3D v-else :view="view" :open="open" :clock="clock" @pick="emit('pick', $event)" @drawn="onDrawn" />
 </template>

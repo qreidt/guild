@@ -17,8 +17,7 @@ when a number seems wrong.
 **Why the ticks worked, and not `total_ticks`.** A forage shift ends early when the
 quest has enough, so `total_ticks` would count time nobody worked. The early end also
 sets `ticks_remaining` to 0, so the difference between the two says nothing. The
-action counts its own `ticks_worked`. A shift that waits out the night does not count
-those ticks either.
+action counts its own `ticks_worked`.
 
 **Why no stored level.** A stored level is a second number that can disagree with the
 first. One constant, `LEVEL_COST`, sets the pace for everything. After a change to it,
@@ -29,6 +28,9 @@ need the experience and nothing more.
 
 A new action teaches nothing until it sets `teaches`, and nothing reports that. The
 adventurer works and no bar moves.
+
+Sleep teaches nothing. A shift no longer waits out the night: whoever is in one finishes it
+and walks home (ADR 0012).
 
 Work that is dropped halfway teaches nothing. Today that only happens after an error.
 

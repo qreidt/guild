@@ -4,7 +4,9 @@ import type {EquippableItem} from "../../modules/items/item.ts";
 import {InventoryAccountService} from "../../modules/inventory/inventory.service.ts";
 import type {ItemID} from "../../modules/items/id.ts";
 import marketService from "../../modules/market/market.service.ts";
+import gameController from "../controllers/GameController.ts";
 import {Action, WaitAction} from "../city/buildings/common/Action.ts";
+import {isNight, isTimeToGoHome, ticksUntilMorning} from "../../modules/calendar/day.ts";
 import questService from "../../modules/quests/quest.service.ts";
 import {chooseQuest} from "../../modules/quests/choice.ts";
 import {planObjective} from "../../modules/quests/objectives.ts";
@@ -13,12 +15,13 @@ import {levelFor} from "../../modules/progression/experience.ts";
 import type {Stat} from "../../modules/progression/stats.ts";
 import {rollTraits, type Trait} from "../../modules/progression/traits.ts";
 import {RandomStream} from "../../modules/random/random.ts";
-import {Location} from "../../modules/world/location.ts";
+import {Location, travelCost} from "../../modules/world/location.ts";
 import {TravelAction} from "./actions/TravelAction.ts";
 import {ForageAction} from "./actions/ForageAction.ts";
 import {TrackAction} from "./actions/TrackAction.ts";
 import {ShootAction} from "./actions/ShootAction.ts";
 import {DeliverAction} from "./actions/DeliverAction.ts";
+import {SleepAction} from "./actions/SleepAction.ts";
 
 let global_id = 1;
 
@@ -62,12 +65,12 @@ type AdventurerEquipment = Map<AdventurerEquipmentSlot, EquippableItem>;
  * A named, persistent individual who belongs to no building and chooses their
  * own work — the subject the game is named for.
  *
- * The loop is small and complete: look at the board, claim the open quest that
- * suits their traits and class, do what its objective asks, get paid, look again.
- * Every action they finish on the way teaches them something. Everything specific to
- * *what* a quest asks lives in the objective resolvers. This class knows travelling,
- * foraging, tracking, shooting and delivering as verbs. The one objective kind it names
- * is the one a class likes.
+ * They sleep in town at night. By day the loop is small and complete: look at the board,
+ * claim the open quest that suits their traits and class, do what its objective asks, get
+ * paid, look again. Every action they finish on the way teaches them something. Everything
+ * specific to *what* a quest asks lives in the objective resolvers. This class knows
+ * travelling, foraging, tracking, shooting and delivering as verbs. The one objective kind
+ * it names is the one a class likes.
  *
  * They are not the property of the Adventurers' Guild, and not owned by the city:
  * the roster is ticked as a sibling to the city, not from inside it.
@@ -207,8 +210,16 @@ export class Adventurer {
      * therefore the index of everything an adventurer can do (ADR 0006). It maps
      * step kinds, not objective kinds — a new kind touches the resolver registry,
      * and touches this only if it needs a verb that does not exist yet.
+     *
+     * The day comes before the quest (ADR 0012). They are only asked when they are free, so
+     * a shift that is underway at dusk is finished first, and some come home late.
      */
     private chooseNextAction(): Action {
+        const now = gameController.tick;
+        const in_town = this.location === Location.Town;
+
+        if (in_town && isNight(now)) return new SleepAction(ticksUntilMorning(now));
+
         const quest = this.currentQuest() ?? this.claimNextQuest();
 
         // Nothing to do: wait quietly in town. An idle city is calm, not broken.
@@ -216,8 +227,14 @@ export class Adventurer {
 
         const next = planObjective(quest, this.claimant);
 
+        // Close to an animal, they take the shot before they go. Otherwise it would get away.
+        if (!in_town && isTimeToGoHome(now) && next.step !== 'shoot') return new TravelAction(this, Location.Town);
+
         switch (next.step) {
             case 'travel':
+                // They would get there only to turn back. Tomorrow, then.
+                if (in_town && isTimeToGoHome(now + travelCost(this.location, next.to))) return new WaitAction();
+
                 return new TravelAction(this, next.to);
 
             case 'forage':

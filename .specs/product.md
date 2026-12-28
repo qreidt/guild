@@ -48,13 +48,14 @@ The following core game systems are not yet integrated into the playable surface
 ### Current implemented loop
 
 1. The player opens the city screen.
-2. Time starts by itself. The player picks 1x, 6x or 12x, or pauses. The date and time are in the top right.
+2. Time starts by itself. The player picks 1x, 4x, 6x, 8x or 12x, or pauses. The date and time are in the top right.
 3. Buildings assign available workers to actions.
 4. Actions consume time and may consume or produce goods.
 5. Producers sell their output to the Market. The Blacksmith keeps a baseline of each product, sells the rest there, and buys ore with the gold.
 6. The Apothecary posts a funded quest for herbs it cannot make.
 7. The adventurer claims the open quest that suits their traits, forages the herbs and delivers them for the reward the Apothecary paid up front. The Adventurers' Guild keeps a cut of it.
 8. Every finished action teaches the adventurer. With more Herbalism and Perception they find herbs faster.
+9. At 18:00 the buildings close. The adventurers finish what they are doing, walk home and sleep. The city goes dark, and at 06:00 work goes on.
 
 ### Intended extended loop
 

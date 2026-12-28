@@ -8,8 +8,7 @@ import type { Adventurer } from "../Adventurer.ts";
 /**
  * Going somewhere. The only adventurer action whose cost is a distance.
  *
- * **Not gated on night.** An adventurer can walk home in the dark — night makes
- * searching hard, not walking. Foraging is the one thing that stalls.
+ * The dark does not slow it down: an adventurer can walk home at night.
  *
  * The adventurer's location changes on arrival, not departure, so someone
  * halfway to the forest is still *in town* as far as everything that asks. That

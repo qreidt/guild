@@ -13,6 +13,7 @@ import type {
     EnvironmentView,
     QuestRow,
 } from "../../modules/environment-view/types.ts";
+import { isOpen } from "../../modules/calendar/day.ts";
 import questService from "../../modules/quests/quest.service.ts";
 import adventurerService from "../../modules/adventurers/adventurer.service.ts";
 
@@ -44,7 +45,7 @@ export function useEnvironmentView(
         }
 
         const building = controller.city.buildings.get(id);
-        return building ? mapEnvironmentView(building) : null;
+        return building ? mapEnvironmentView(building, isOpen(controller.tick)) : null;
     });
 }
 

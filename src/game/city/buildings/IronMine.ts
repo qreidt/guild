@@ -1,4 +1,3 @@
-import GameControllerSingleton from "../../controllers/GameController.ts";
 import {BaseBuilding, BuildingID} from "./common/Building.ts";
 import {Action, TransportAction} from "./common/Action.ts";
 import {Worker} from "./common/Worker.ts";
@@ -42,10 +41,6 @@ class MineOres extends Action {
         [ItemID.IronOre, 1],
     ]);
 
-    protected shouldTick(): boolean {
-        return ! GameControllerSingleton.isNight();
-    }
-
     protected finished() {
         super.finished();
         console.debug('Iron Mine mined more ore');
@@ -69,10 +64,6 @@ class SellOres extends TransportAction {
 
     protected started() {
         console.debug('IronMine dispatched a transport to sell iron ore.');
-    }
-
-    protected shouldTick(): boolean {
-        return ! GameControllerSingleton.isNight();
     }
 
     protected finished() {

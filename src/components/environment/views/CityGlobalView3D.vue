@@ -13,14 +13,17 @@ import GroundCover from "./city/GroundCover.vue";
 import HousesMesh from "./city/HousesMesh.vue";
 import BoatMesh from "./city/BoatMesh.vue";
 import ChimneySmoke from "./city/ChimneySmoke.vue";
+import ForgeFire from "./city/ForgeFire.vue";
+import LighthouseLamp from "./city/LighthouseLamp.vue";
 import CursorRing from "./city/CursorRing.vue";
+import LampPools from "./city/LampPools.vue";
 import Townsfolk from "./city/Townsfolk.vue";
 import NatureMesh from "./city/NatureMesh.vue";
 import KitMesh from "./city/kit/KitMesh.vue";
 import { CROPS_MESH } from "./city/kit/crops.ts";
-import { HARBOR_MESH, LAMP } from "./city/kit/harbor.ts";
+import { HARBOR_MESH } from "./city/kit/harbor.ts";
 import { SMOKING_CHIMNEYS } from "./city/kit/houses.ts";
-import { CHIMNEYS, FORGE, LANDMARKS, STRUCTURE_MODELS } from "./city/kit/landmarks.ts";
+import { CHIMNEYS, LANDMARKS, STRUCTURE_MODELS } from "./city/kit/landmarks.ts";
 import type { Vec3 } from "./city/kit/kit.ts";
 import type { MeshData } from "./city/kit/mesh-data.ts";
 import { WALLS_MESH } from "./city/kit/walls.ts";
@@ -28,6 +31,7 @@ import { PALETTE } from "./city/palette.ts";
 import { BERTHS } from "./city/harbor.ts";
 import { createRig, screenAt } from "./city/camera-rig.ts";
 import { plotUnder } from "./city/cursor.ts";
+import { createSky, type Clock } from "./city/daylight.ts";
 import { SHOTS } from "./city/shots.ts";
 import { spreadSigns, type SignSpot } from "./city/signs.ts";
 import { HERO_PLOTS, STRUCTURES, type HeroPlot } from "./city/town-layout.ts";
@@ -40,7 +44,7 @@ import { HERO_PLOTS, STRUCTURES, type HeroPlot } from "./city/town-layout.ts";
  * the files in `kit/` build the shapes. The game decides one thing here: which of
  * its buildings exist, through the shared `CityView`. The rest is scenery, built
  * once and never on a tick. The guild's gold is in the app's top bar, not over the
- * canvas.
+ * canvas. The light follows the game's clock (`city/daylight.ts`).
  *
  * It reads only its props, with no engine access. `three` and `@tresjs/core` are
  * imported only in the `.vue` files here, and `CityStage.vue` loads this component
@@ -50,6 +54,8 @@ const props = defineProps<{
   view: CityView;
   /** The open panel. The camera shows what it is about. */
   open: PanelID | null;
+  /** Read on every frame, for the light. */
+  clock: Clock;
 }>();
 
 const emit = defineEmits<{
@@ -59,8 +65,9 @@ const emit = defineEmits<{
   drawn: [];
 }>();
 
-// Plain object on purpose: it changes every frame, and nothing in the template reads it.
+// Plain objects on purpose: they change every frame, and nothing in the template reads them.
 const rig = createRig();
+const sky = createSky();
 
 // ── Debug toggle ──────────────────────────────────────────────────────────
 // Flip to `true` to overlay the cell grid (lines fall on cell boundaries, one
@@ -140,9 +147,9 @@ function placeSigns(width: number, height: number) {
       @render.once="emit('drawn')"
     >
       <CityCameraRig :rig="rig" :shot="open && (SHOTS[open] ?? null)" @tap="onTap" @moved="placeSigns" />
-      <CityLight :rig="rig" />
+      <CityLight :rig="rig" :clock="clock" :sky="sky" />
 
-      <WaterMesh />
+      <WaterMesh :sky="sky" />
       <LandMesh />
       <GroundCover />
 
@@ -162,11 +169,8 @@ function placeSigns(width: number, height: number) {
         :scale="b.plot.scale"
       >
         <KitMesh :data="b.model" />
-        <ChimneySmoke v-if="b.chimneys" :tops="b.chimneys" />
-        <TresMesh v-if="b.id === BuildingID.BlackSmith" :position="FORGE">
-          <TresBoxGeometry :args="[0.62, 0.2, 0.5]" />
-          <TresMeshStandardMaterial :color="PALETTE.forge" :emissive="PALETTE.forgeGlow" :emissive-intensity="2.2" />
-        </TresMesh>
+        <ChimneySmoke v-if="b.chimneys" :tops="b.chimneys" :sky="sky" />
+        <ForgeFire v-if="b.id === BuildingID.BlackSmith" :sky="sky" />
       </TresGroup>
 
       <!-- decorative port and storage -->
@@ -180,15 +184,13 @@ function placeSigns(width: number, height: number) {
         <KitMesh :data="STRUCTURE_MODELS[s.model]" />
       </TresGroup>
       <KitMesh :data="HARBOR_MESH" />
-      <TresMesh :position="LAMP">
-        <TresCylinderGeometry :args="[0.4, 0.4, 0.7, 10]" />
-        <TresMeshStandardMaterial :color="PALETTE.forge" :emissive="PALETTE.sun" :emissive-intensity="1.6" />
-      </TresMesh>
+      <LighthouseLamp :sky="sky" />
       <BoatMesh v-for="(berth, i) in BERTHS" :key="i" :berth="berth" :phase="i * 1.7" />
 
       <HousesMesh />
       <ChimneySmoke :tops="SMOKING_CHIMNEYS" />
-      <Townsfolk />
+      <LampPools />
+      <Townsfolk :sky="sky" />
       <CursorRing :rig="rig" :plots="landmark_spots" />
     </TresCanvas>
     <div class="focus-blur top-0" />

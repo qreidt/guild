@@ -156,7 +156,7 @@ export class BuildingKit extends Kit {
     window(x: number, y: number, z: number, ry: number, s = 1): this {
         this.push(x, y, z, 0, ry, 0, s);
         this.box(0.44, 0.52, 0.09, 0, 0, 0, PALETTE.timber, { bevel: 0.02, skew: 0.01 });
-        this.box(0.3, 0.38, 0.05, 0, 0.07, 0.045, PALETTE.glass, { bevel: 0.01, ao: 0 });
+        this.box(0.3, 0.38, 0.05, 0, 0.07, 0.045, PALETTE.glass, { bevel: 0.01, ao: 0, glow: true });
         this.box(0.05, 0.38, 0.05, 0, 0.07, 0.06, PALETTE.timber, { bevel: 0.01 });
         this.box(0.54, 0.08, 0.16, 0, -0.05, 0.03, PALETTE.timberDark, { bevel: 0.02 });
         return this.pop();

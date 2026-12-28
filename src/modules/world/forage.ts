@@ -19,8 +19,8 @@ const PERCEPTION_FIND_BONUS = 0.001;
 /** Searching is never a certainty, however skilled the searcher. */
 const MAX_FIND_CHANCE = 0.95;
 
-/** Foraging by touch and lantern-light. Applied only when night is switched on. */
-const NIGHT_FIND_PENALTY = 0.5;
+/** In the dark, people find herbs and animals half as often. */
+export const NIGHT_FIND_PENALTY = 0.5;
 
 /** Whatever the find chance reads off a forager. Narrow so it is easy to sample. */
 export interface Forager {

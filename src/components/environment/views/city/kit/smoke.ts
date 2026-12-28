@@ -16,8 +16,8 @@ export const PUFF: MeshData = (() => {
     return k.build();
 })();
 
-/** Puff number `i` over all the chimneys in `tops`, after `seconds`. */
-export function puffAt(tops: readonly Vec3[], i: number, seconds: number): Instance {
+/** Puff number `i` over all the chimneys in `tops`, after `seconds`. `fire` is how well they burn, from 0 to 1. */
+export function puffAt(tops: readonly Vec3[], i: number, seconds: number, fire = 1): Instance {
     const chimney = Math.floor(i / PUFFS_PER_CHIMNEY);
     const [x, y, z] = tops[chimney];
     const age = (seconds / RISE_SECONDS + (i % PUFFS_PER_CHIMNEY) / PUFFS_PER_CHIMNEY + chimney * 0.37) % 1;
@@ -27,6 +27,6 @@ export function puffAt(tops: readonly Vec3[], i: number, seconds: number): Insta
         z: z - age * 0.5,
         rotationY: age * 3 + i,
         // It must not reach 0, which would leave the matrix without an inverse.
-        scale: Math.sin(Math.min(1, age * 1.15) * Math.PI) * 0.85 + 0.001,
+        scale: Math.sin(Math.min(1, age * 1.15) * Math.PI) * 0.85 * fire + 0.001,
     };
 }

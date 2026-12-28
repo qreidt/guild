@@ -11,7 +11,8 @@ import type { Location } from "../world/location.ts";
  * the same shapes so the data layer stays shared and only the art differs.
  */
 
-export type WorkerStatus = 'idle' | 'working' | 'finished';
+/** `resting` is for a worker whose building is closed. Adventurers have an action for that, Sleep. */
+export type WorkerStatus = 'idle' | 'working' | 'finished' | 'resting';
 
 /**
  * What someone does, judged the same way for a worker and an adventurer.
@@ -21,7 +22,10 @@ export type WorkerStatus = 'idle' | 'working' | 'finished';
  * only then.
  */
 export interface Activity {
-    /** What the action is called on screen, e.g. "Make iron shield". Null when idle. */
+    /**
+     * What the action is called on screen, e.g. "Make iron shield". Null when idle. For
+     * someone `resting`, the work that waits half done until the morning, or null.
+     */
     task: string | null;
     /** Clamped to 0..1. `1` for a finished action. */
     progress: number;

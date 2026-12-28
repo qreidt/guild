@@ -1,4 +1,5 @@
 import {City} from "../../City.ts";
+import {isOpen} from "../../../../modules/calendar/day.ts";
 import type {Action} from "./Action.ts";
 import {Worker} from "./Worker.ts";
 import {InventoryAccountService} from "../../../../modules/inventory/inventory.service.ts";
@@ -41,7 +42,13 @@ export abstract class BaseBuilding {
         this.inventory = new InventoryAccountService(this.static.building_id.toString());
     }
 
-    public handleTick(_city: City): void {
+    /**
+     * One tick of work. A closed building does nothing at all, so half-done work waits as it
+     * is and goes on in the morning (ADR 0012).
+     */
+    public handleTick(_city: City, tick: number): void {
+        if (! isOpen(tick)) return;
+
         this.reviewQuests();
 
         const availableWorkers = this.workers.filter((w) => w.isAvailable());

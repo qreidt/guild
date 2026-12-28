@@ -1,5 +1,6 @@
 import { ItemID } from "../items/id.ts";
 import { Proficiency, type Stat } from "../progression/stats.ts";
+import { NIGHT_FIND_PENALTY } from "./forage.ts";
 import { Location } from "./location.ts";
 
 /** A chance for someone who has never hunted, and for someone at `SEASONED_LEVEL`. */
@@ -42,8 +43,9 @@ export interface Hunter {
 }
 
 /** The chance to get close to `prey` in one tick of tracking; 0 where it does not live. */
-export function findPreyChance(location: Location, prey: ItemID, hunter: Hunter): number {
-    return chance(HUNT_TABLE[location][prey]?.find, hunter.level(Proficiency.Tracking));
+export function findPreyChance(location: Location, prey: ItemID, hunter: Hunter, night: boolean = false): number {
+    const by_day = chance(HUNT_TABLE[location][prey]?.find, hunter.level(Proficiency.Tracking));
+    return night ? by_day * NIGHT_FIND_PENALTY : by_day;
 }
 
 /** The chance to hit `prey` with one shot; 0 where it does not live. */

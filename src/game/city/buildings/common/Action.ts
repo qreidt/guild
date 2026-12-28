@@ -100,10 +100,6 @@ export abstract class Action {
             return;
         }
 
-        if (!this.shouldTick()) {
-            return;
-        }
-
         this.beforeTick();
 
         this.ticks_remaining--;
@@ -128,10 +124,6 @@ export abstract class Action {
 
     protected started(): void {
         //
-    }
-
-    protected shouldTick(): boolean {
-        return true;
     }
 
     protected beforeTick(): void {

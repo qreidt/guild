@@ -86,7 +86,7 @@ function draw(data: MeshData, angle: Angle): Promise<Blob> {
   geometry.computeBoundingSphere();
   const { center, radius } = geometry.boundingSphere!;
 
-  const sun = new DirectionalLight(PALETTE.sun, 3.1);
+  const sun = new DirectionalLight(PALETTE.light.day.sun, 3.1);
   sun.position.copy(center).addScaledVector(TO_SUN, radius * 4);
   sun.target.position.copy(center);
   sun.castShadow = true;
@@ -97,7 +97,7 @@ function draw(data: MeshData, angle: Angle): Promise<Blob> {
 
   const scene = new Scene();
   scene.add(mesh, sun, sun.target);
-  scene.add(new AmbientLight("#ffffff", 0.3), new HemisphereLight(PALETTE.skyFill, "#b9b08f", 1.45));
+  scene.add(new AmbientLight("#ffffff", 0.3), new HemisphereLight(PALETTE.light.day.sky, "#b9b08f", 1.45));
 
   renderer.setSize(angle.size * OVERSAMPLE, angle.size * OVERSAMPLE, false);
   renderer.render(scene, fit(geometry, center, radius, angle));

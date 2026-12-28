@@ -50,12 +50,13 @@ This directory is the canonical product and architecture spec for the current `g
 
 - The app is one page: a top bar, and a sidebar beside the 3D city.
 - A loading screen covers the page until the city is drawn. If the city cannot load, the main area says so and the rest of the page keeps working.
-- The top bar shows the gold of the Adventurers' Guild, the date and time, a pause button and the speeds 1x, 6x and 12x. Clicking `City` closes the open panel.
+- The top bar shows the gold of the Adventurers' Guild, the date and time, a pause button and the speeds 1x, 4x, 6x, 8x and 12x. Clicking `City` closes the open panel.
 - The sidebar lists the seven buildings under "Buildings" and the adventurers under "People", each with a picture.
 - The 3D city is an authored grid map with walls, roads, houses and one model per building. A click on a building or its sign opens its panel, and the camera flies there.
 - The panel of a production building shows its money, one progress row per worker and the inventory. The Adventurers' Guild shows its quest board instead.
 - The Market's panel shows the stock with unit prices, how much the Market keeps of each item, and one line that says why goods disappear. It is the only panel with a control: the player sets the kept amounts. The Market exports by itself when it has less than 200g, and never below those amounts. They start at 100 for iron ore, so the Blacksmith can buy some, and at 0 for the rest. The panel warns when the Market needs gold and has nothing above them.
 - The Adventurers panel shows each adventurer's class, location, money, traits, current action, progress, skills, attributes, claimed quest and carried goods.
+- Buildings work from 06:00 to 18:00. Adventurers come home in the evening and sleep. The city is dark from 19:30 to 05:30, with light in the windows.
 - The game starts by itself when the loading screen goes away.
 - The simulation runs entirely in memory and resets on refresh.
 

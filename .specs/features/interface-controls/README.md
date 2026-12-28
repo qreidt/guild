@@ -37,7 +37,7 @@ It is plain HTML in `index.html`, so it shows before the scripts and the fonts a
 - the date and time in the game, such as "Day 1, Month 1, Year 1" and "06:00"
 - a pause button. It shows a pause icon while the game runs and a play icon while it is paused.
   Its tooltip and its name for a screen reader are "Pause" or "Resume"
-- `1x`, `6x` and `12x`, with the current speed in cream. For a screen reader they are a group,
+- `1x`, `4x`, `6x`, `8x` and `12x`, with the current speed in cream. For a screen reader they are a group,
   "Game speed", and the current one is pressed. The speed is back at 1x after a reload
 
 ## Sidebar

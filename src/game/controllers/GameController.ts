@@ -1,12 +1,13 @@
 import {City} from "../city/City.ts";
 import {BaseBuilding, type BuildingID} from "../city/buildings/common/Building.ts";
 import adventurerService from "../../modules/adventurers/adventurer.service.ts";
+import {isNight} from "../../modules/calendar/day.ts";
 
 /** Seconds between two ticks at 1x. */
 const autoTickInterval = 1;
 
-/** The speeds a player can pick. At 12x, a day of 48 ticks takes 4 seconds. */
-export const SPEEDS = [1, 6, 12] as const;
+/** The speeds a player can pick. A day of 48 ticks takes 48 seconds at 1x and 4 at 12x. */
+export const SPEEDS = [1, 4, 6, 8, 12] as const;
 export type Speed = typeof SPEEDS[number];
 
 export class GameController {
@@ -65,7 +66,7 @@ export class GameController {
         const due = this.tick_began_at + this.tick_ms;
         this.tick_began_at = ! force && now - due < this.tick_ms ? due : now;
 
-        this.city.handleTick();
+        this.city.handleTick(this.tick);
 
         // A sibling to the city, not a part of it: adventurers are inhabitants
         // of the world, not city property, and ticking them from inside
@@ -100,20 +101,9 @@ export class GameController {
         if (this.timeout_id) clearTimeout(this.timeout_id);
     }
 
-    /**
-     * If it's between 20h and 05h, it's night and some people should be sleeping.
-     *
-     * Still inert — it returns `false` unconditionally. The commented body is
-     * kept in step with the date on the page (one tick is 30 minutes, ADR 0001,
-     * and the game starts at 06:00) so that switching the cycle on is a small
-     * change. It is not free: every `LumberMill` and `IronMine` action already
-     * guards on `shouldTick(): !isNight()`, so enabling it costs those two
-     * buildings ~37% of their output (18 of 48 ticks) the moment it happens.
-     */
+    /** Dark outside. The hours are in `modules/calendar/day.ts`. */
     public isNight(): boolean {
-        return false;
-        // const { hour } = dateAt(this.tick); // modules/calendar/calendar.ts
-        // return hour >= 20 || hour < 5;
+        return isNight(this.tick);
     }
 
     public getBuilding(id: BuildingID): null|BaseBuilding {

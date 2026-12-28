@@ -3,7 +3,7 @@ import { computed } from "vue";
 
 /**
  * Its color is the `--bar` of the panel it is in. It grows for 300 ms, but never for longer
- * than a tick, which is `--tick` from `App.vue`. Otherwise it would fall behind at 6x and 12x.
+ * than a tick, which is `--tick` from `App.vue`. Otherwise it would fall behind at high speeds.
  */
 const props = defineProps<{
   /** Whose progress it is. */

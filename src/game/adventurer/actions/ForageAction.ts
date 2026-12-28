@@ -3,22 +3,13 @@ import { Action } from "../../city/buildings/common/Action.ts";
 import transactionService from "../../../modules/inventory/transaction.service.ts";
 import type { ItemID } from "../../../modules/items/id.ts";
 import { FORAGING } from "../../../modules/progression/lessons.ts";
-import { Proficiency } from "../../../modules/progression/stats.ts";
-import { forageFindChance, type Forager } from "../../../modules/world/forage.ts";
+import { forageFindChance } from "../../../modules/world/forage.ts";
 import type { Location } from "../../../modules/world/location.ts";
 // Type-only on purpose — see the note in `TravelAction.ts`.
 import type { Adventurer } from "../Adventurer.ts";
 
 /** One shift of searching: three hours, then you take stock of what you have. */
 const FORAGE_SHIFT_TICKS = 6;
-
-/** Below this herbalism, an adventurer waits out the night rather than searching. */
-const NIGHT_FORAGE_HERBALISM = 3;
-
-/** May this forager work after dark at all? */
-export function canForageAtNight(forager: Forager): boolean {
-    return forager.level(Proficiency.Herbalism) >= NIGHT_FORAGE_HERBALISM;
-}
 
 /**
  * Searching a location for one item, over a shift of fixed maximum length. A shift
@@ -37,10 +28,8 @@ export function canForageAtNight(forager: Forager): boolean {
  * transaction store keeps the same map reference it was handed, which is exactly
  * the implicit coupling that has produced bugs here before.
  *
- * Night is the existing global check every LumberMill and IronMine action
- * already guards on, not a second daylight rule. It still returns false
- * unconditionally, so none of this runs in play yet; flipping it turns night on
- * for buildings and foraging together, in one place.
+ * A shift that runs into the dark goes on, and each tick in the dark finds half as
+ * often.
  */
 export class ForageAction extends Action {
     static name = 'Forage';
@@ -59,15 +48,6 @@ export class ForageAction extends Action {
     ) {
         super();
         this.output_destination = adventurer.gid;
-    }
-
-    /**
-     * Night **stalls** the shift for a novice: ticks stop counting down, so they
-     * wait out the dark at the forest and resume at dawn, losing time rather
-     * than progress. Night is an inconvenience, not a punishment.
-     */
-    protected shouldTick(): boolean {
-        return !gameController.isNight() || canForageAtNight(this.adventurer);
     }
 
     protected afterTick(): void {

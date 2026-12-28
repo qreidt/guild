@@ -27,6 +27,8 @@ Each worker can hold one active action. A worker is available when:
 - it has no action, or
 - its current action is finished
 
+Workers work from 06:00 to 18:00. While the building is closed, half-done work keeps its progress (ADR 0012).
+
 ### Action
 
 An action:
@@ -34,7 +36,6 @@ An action:
 - has a total duration in ticks
 - may validate or reserve input goods
 - may emit output goods
-- may gate ticking based on contextual rules such as day/night
 - commits side effects when finished
 
 ### TransportAction

@@ -78,7 +78,7 @@ test("people walk around the harbor's cargo and houses", () => {
     for (const w of WALKERS) {
         const lap = w.loop.at[w.loop.at.length - 1] / w.speed;
         for (let t = 0; t < lap; t += 0.2) {
-            const { x, z } = walkerAt(w, t);
+            const { x, z } = walkerAt(w, t, 12);
             if (x < 8 || Math.abs(z - QUAY.z) > 14) continue;
             const near = Math.min(...things.map(([tx, tz]) => Math.hypot(tx - x, tz - z)));
             assert.ok(near > 0.3, `someone walks into something at ${x.toFixed(2)}, ${z.toFixed(2)}`);

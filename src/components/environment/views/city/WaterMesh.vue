@@ -4,10 +4,12 @@ import { useLoop } from "@tresjs/core";
 import { DoubleSide, Mesh, MeshBasicMaterial } from "three";
 import { toGeometry } from "./kit/KitMesh.vue";
 import { COAST, shoreBand } from "./coast.ts";
+import type { Sky } from "./daylight.ts";
 import { prefersStill } from "./motion.ts";
 import { PALETTE } from "./palette.ts";
 
 /** Turquoise water over a flat seabed, with two foam lines that wash along the beach. */
+const props = defineProps<{ sky: Sky }>();
 
 const FLAT: [number, number, number] = [-Math.PI / 2, 0, 0];
 const WATER_Y = -0.5;
@@ -43,6 +45,9 @@ function wash(time: number) {
 wash(0);
 useLoop().onBeforeRender(({ elapsed }) => {
   if (!prefersStill()) wash(elapsed);
+  // No light falls on the foam, so it would stay white at night. It turns blue as it darkens.
+  const bright = props.sky.light.foam;
+  for (const line of foam) line.material.color.setRGB(bright ** 2, bright ** 2, bright);
 });
 
 onUnmounted(() => {
@@ -54,13 +59,14 @@ onUnmounted(() => {
 </script>
 
 <template>
+  <!-- Matte on purpose. A shiny sea turns white while the sun is across from the camera. -->
   <TresMesh :rotation="FLAT" :position="[0, -3.02, 0]" receive-shadow>
     <TresPlaneGeometry :args="[SEA_SIZE, SEA_SIZE]" />
-    <TresMeshStandardMaterial :color="PALETTE.waterDeep" :roughness="0.35" />
+    <TresMeshLambertMaterial :color="PALETTE.waterDeep" />
   </TresMesh>
   <TresMesh :rotation="FLAT" :position="[0, WATER_Y, 0]" receive-shadow>
     <TresPlaneGeometry :args="[SEA_SIZE, SEA_SIZE]" />
-    <TresMeshStandardMaterial :color="PALETTE.water" :roughness="0.35" transparent :opacity="0.62" />
+    <TresMeshLambertMaterial :color="PALETTE.water" transparent :opacity="0.62" />
   </TresMesh>
   <primitive v-for="(line, i) in foam" :key="i" :object="line" />
 </template>

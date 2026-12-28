@@ -38,6 +38,10 @@ inventory, and a market economy.
   panel that animates on a tick must fit in `--tick`, the length of a tick, which `App.vue` sets.
 - **Calendar** (`src/modules/calendar/calendar.ts`): turns a tick into the date and time in the top
   bar. Tick 0 is 06:00 on day 1, month 1, year 1. A month has 30 days and a year 12 months.
+- **Night** (`src/modules/calendar/day.ts`): holds every hour that matters. It is dark from 19:30
+  to 05:30, and buildings work from 06:00 to 18:00. The building and the adventurer decide
+  who stops, and no action does (ADR 0012). `Building.ts` must not import `GameController`, or the
+  modules load in the wrong order. It gets the tick as an argument.
 - The city follows the look and camera of Epic's Cropout sample, ahead of a UE 5 port. The
   numbers and their sources are in `.specs/.cycles/cropout-city-look/plan.md`. All shapes
   and textures are ours. Never copy an asset or code from the sample.
@@ -58,7 +62,11 @@ inventory, and a market economy.
     piers, breakwater and ships are, and `kit/harbor.ts` builds them. Its three houses are plots
     in `STRUCTURE_PLOTS`. A test fails if a ship touches a pier or a walker runs into cargo.
   - **Motion**: anything that moves by itself checks `prefersStill()` from
-    `city/motion.ts`.
+    `city/motion.ts`. With less motion the city also stays in daylight.
+  - **Light**: `city/daylight.ts` holds the light at each hour and the `Sky`, which follows the
+    game's clock on every frame. `CityLight.vue` moves it, and the rest of the city reads it. A
+    part built with `glow` shines while the lamps are lit. `city/lamps.ts` places the pools of
+    light. They are painted, so do not add real lights: each would slow down every surface.
 - **Panels** (`src/components/panels/`): a building opens in a house-shaped panel over the
   city, which stays on screen. `open_panel` in `App.vue` is the one value that says what is
   open. `OpenPanel.vue` picks the content, and `panels.ts` holds the ids, the roof colors and
