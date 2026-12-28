@@ -40,7 +40,7 @@ the running game shows it with no console errors.
   - Done when: at 22:00 the Blacksmith and the adventurers read right, and at 06:00 they are back at work.
   - Commit: `feat(ui): show who is home for the night`
 
-- [ ] **5. The light.**
+- [x] **5. The light.**
   - `city/daylight.ts` with its tests, `CityLight.vue`, the glowing panes and the pools of light.
   - Tests: the table covers the whole day and joins at midnight. The sun has no strength when its
     direction changes. No step of one frame at 12x changes the light by more than a set amount. The hour

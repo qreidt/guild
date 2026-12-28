@@ -84,6 +84,8 @@ export interface BoxOptions {
     ao?: number;
     /** Center the box on its position rather than stand it there. */
     centered?: boolean;
+    /** It shines while the lamps are lit. */
+    glow?: boolean;
 }
 
 export interface CylinderOptions {
@@ -117,6 +119,9 @@ export class Kit {
     private readonly position: number[] = [];
     private readonly normal: number[] = [];
     private readonly color: number[] = [];
+    private readonly glow: number[] = [];
+    /** Whether the faces being added shine. */
+    private glows = false;
     private readonly frames: Frame[] = [IDENTITY];
 
     constructor(seed: number) {
@@ -156,13 +161,14 @@ export class Kit {
                 this.position.push(...move(m, p));
                 this.normal.push(...unit(turn(m, normal ? normal(p) : n)));
                 this.color.push(...scaleRgb(color, shade ? shade(p) : 1));
+                this.glow.push(this.glows ? 1 : 0);
             }
         }
     }
 
     /** A bevelled box: width, height, depth, then position. */
     box(w: number, h: number, d: number, x: number, y: number, z: number, hex: string, options: BoxOptions = {}): this {
-        const { rx = 0, ry = 0, rz = 0, taper = 1, skew = 0, ao = 0.22, centered = false } = options;
+        const { rx = 0, ry = 0, rz = 0, taper = 1, skew = 0, ao = 0.22, centered = false, glow = false } = options;
         const b = Math.min(options.bevel ?? 0.05, w / 2.2, h / 2.2, d / 2.2);
         const y0 = centered ? -h / 2 : 0;
         const color = this.tint(hex);
@@ -191,6 +197,7 @@ export class Kit {
         }
         const at = (sx: number, sy: number, sz: number, axis: number): Vec3 => (corners.get(`${sx}${sy}${sz}`) as Vec3[])[axis];
 
+        this.glows = glow;
         this.push(x, y, z, rx, ry, rz);
         for (const s of SIDES) {
             this.face([at(s, -1, -1, 0), at(s, 1, -1, 0), at(s, 1, 1, 0), at(s, -1, 1, 0)], color, center, { shade });
@@ -205,6 +212,7 @@ export class Kit {
                 for (const s of SIDES) this.face([at(p, q, s, 0), at(p, q, s, 1), at(p, q, s, 2)], edge, center, { shade });
             }
         }
+        this.glows = false;
         return this.pop();
     }
 
@@ -269,6 +277,7 @@ export class Kit {
             position: new Float32Array(this.position),
             normal: new Float32Array(this.normal),
             color: new Float32Array(this.color),
+            ...(this.glow.includes(1) && { glow: new Float32Array(this.glow) }),
         };
     }
 }

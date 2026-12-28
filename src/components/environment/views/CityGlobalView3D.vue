@@ -14,6 +14,7 @@ import HousesMesh from "./city/HousesMesh.vue";
 import BoatMesh from "./city/BoatMesh.vue";
 import ChimneySmoke from "./city/ChimneySmoke.vue";
 import CursorRing from "./city/CursorRing.vue";
+import LampPools from "./city/LampPools.vue";
 import Townsfolk from "./city/Townsfolk.vue";
 import NatureMesh from "./city/NatureMesh.vue";
 import KitMesh from "./city/kit/KitMesh.vue";
@@ -28,6 +29,7 @@ import { PALETTE } from "./city/palette.ts";
 import { BERTHS } from "./city/harbor.ts";
 import { createRig, screenAt } from "./city/camera-rig.ts";
 import { plotUnder } from "./city/cursor.ts";
+import { createSky, type Clock } from "./city/daylight.ts";
 import { SHOTS } from "./city/shots.ts";
 import { spreadSigns, type SignSpot } from "./city/signs.ts";
 import { HERO_PLOTS, STRUCTURES, type HeroPlot } from "./city/town-layout.ts";
@@ -40,7 +42,7 @@ import { HERO_PLOTS, STRUCTURES, type HeroPlot } from "./city/town-layout.ts";
  * the files in `kit/` build the shapes. The game decides one thing here: which of
  * its buildings exist, through the shared `CityView`. The rest is scenery, built
  * once and never on a tick. The guild's gold is in the app's top bar, not over the
- * canvas.
+ * canvas. The light follows the game's clock (`city/daylight.ts`).
  *
  * It reads only its props, with no engine access. `three` and `@tresjs/core` are
  * imported only in the `.vue` files here, and `CityStage.vue` loads this component
@@ -50,6 +52,8 @@ const props = defineProps<{
   view: CityView;
   /** The open panel. The camera shows what it is about. */
   open: PanelID | null;
+  /** Read on every frame, for the light. */
+  clock: Clock;
 }>();
 
 const emit = defineEmits<{
@@ -59,8 +63,9 @@ const emit = defineEmits<{
   drawn: [];
 }>();
 
-// Plain object on purpose: it changes every frame, and nothing in the template reads it.
+// Plain objects on purpose: they change every frame, and nothing in the template reads them.
 const rig = createRig();
+const sky = createSky();
 
 // ── Debug toggle ──────────────────────────────────────────────────────────
 // Flip to `true` to overlay the cell grid (lines fall on cell boundaries, one
@@ -140,7 +145,7 @@ function placeSigns(width: number, height: number) {
       @render.once="emit('drawn')"
     >
       <CityCameraRig :rig="rig" :shot="open && (SHOTS[open] ?? null)" @tap="onTap" @moved="placeSigns" />
-      <CityLight :rig="rig" />
+      <CityLight :rig="rig" :clock="clock" :sky="sky" />
 
       <WaterMesh />
       <LandMesh />
@@ -182,12 +187,13 @@ function placeSigns(width: number, height: number) {
       <KitMesh :data="HARBOR_MESH" />
       <TresMesh :position="LAMP">
         <TresCylinderGeometry :args="[0.4, 0.4, 0.7, 10]" />
-        <TresMeshStandardMaterial :color="PALETTE.forge" :emissive="PALETTE.sun" :emissive-intensity="1.6" />
+        <TresMeshStandardMaterial :color="PALETTE.forge" :emissive="PALETTE.light.day.sun" :emissive-intensity="1.6" />
       </TresMesh>
       <BoatMesh v-for="(berth, i) in BERTHS" :key="i" :berth="berth" :phase="i * 1.7" />
 
       <HousesMesh />
       <ChimneySmoke :tops="SMOKING_CHIMNEYS" />
+      <LampPools />
       <Townsfolk />
       <CursorRing :rig="rig" :plots="landmark_spots" />
     </TresCanvas>

@@ -9,6 +9,8 @@ export interface MeshData {
     normal: Float32Array;
     /** Linear r, g, b per vertex. Multiplies the material color. */
     color?: Float32Array;
+    /** 1 per vertex that shines while the lamps are lit, else 0. Missing if nothing does. */
+    glow?: Float32Array;
     /** u, v per vertex. */
     uv?: Float32Array;
     /** Three vertex numbers per triangle. Without it, every three vertices are one. */
@@ -37,4 +39,6 @@ export interface Instance {
     scale?: number;
     /** Multiplies the vertex colors. */
     color?: string;
+    /** How lit the lamps are, from 0 to 1, when its windows begin to shine. Above 1 they stay dark. */
+    lamp?: number;
 }

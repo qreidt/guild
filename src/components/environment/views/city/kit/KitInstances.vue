@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { onUnmounted } from "vue";
 import { useLoop } from "@tresjs/core";
-import { Color, InstancedMesh, MeshStandardMaterial, Object3D, type Material } from "three";
+import { Color, InstancedBufferAttribute, InstancedMesh, Object3D, type Material } from "three";
 import { prefersStill } from "../motion.ts";
-import { toGeometry } from "./KitMesh.vue";
+import { kitMaterial, toGeometry } from "./KitMesh.vue";
 import type { Instance, MeshData } from "./mesh-data.ts";
 
 /**
@@ -23,7 +23,7 @@ const props = withDefaults(
   { move: undefined, material: undefined, castShadow: true, receiveShadow: true },
 );
 
-const own_material = props.material ? null : new MeshStandardMaterial({ vertexColors: true, roughness: 0.78 });
+const own_material = props.material ? null : kitMaterial(props.data);
 const mesh = new InstancedMesh(toGeometry(props.data), props.material ?? own_material ?? undefined, props.instances.length);
 mesh.castShadow = props.castShadow;
 mesh.receiveShadow = props.receiveShadow;
@@ -43,6 +43,9 @@ props.instances.forEach((it, i) => {
   if (it.color) mesh.setColorAt(i, color.set(it.color));
 });
 mesh.computeBoundingSphere();
+if (props.data.glow) {
+  mesh.geometry.setAttribute("lamp", new InstancedBufferAttribute(Float32Array.from(props.instances, (it) => it.lamp ?? 0), 1));
+}
 
 const { move } = props;
 if (move) {

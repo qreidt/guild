@@ -1,9 +1,15 @@
 /** Every color in the 3D city. Each game building has a roof color that no home has. */
 export const PALETTE = {
-    // Light
-    sun: "#ffe9c4",
-    skyFill: "#cfeaff",
-    groundFill: "#4a9a86",
+    /** The sun or moon, the light from above and the light from below, over the day. */
+    light: {
+        day: { sun: "#ffe9c4", sky: "#cfeaff", ground: "#4a9a86" },
+        dawn: { sun: "#ffb489", sky: "#c3b6e8", ground: "#4c7f86" },
+        evening: { sun: "#ffb56e", sky: "#e7c9d8", ground: "#4a8d86" },
+        dusk: { sun: "#ff8f62", sky: "#a996d8", ground: "#3a5f7c" },
+        night: { sun: "#8fa9f0", sky: "#3a5288", ground: "#142c3c" },
+    },
+    lampWindow: "#ffb155",
+    lampPool: "#ff9a3c",
 
     // Ground and water
     grass: "#4fae7c",

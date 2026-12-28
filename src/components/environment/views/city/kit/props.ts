@@ -97,7 +97,7 @@ export function lantern(k: BuildingKit, x: number, y: number, z: number, s = 1):
     k.push(x, y, z, 0, 0, 0, s);
     k.box(0.26, 0.16, 0.26, 0, 0, 0, PALETTE.stoneDark, { bevel: 0.04 });
     k.box(0.12, 1.5, 0.12, 0, 0.1, 0, PALETTE.timberDark, { bevel: 0.03 });
-    k.box(0.26, 0.3, 0.26, 0, 1.6, 0, PALETTE.brass, { bevel: 0.04, ao: 0 });
+    k.box(0.26, 0.3, 0.26, 0, 1.6, 0, PALETTE.brass, { bevel: 0.04, ao: 0, glow: true });
     k.box(0.36, 0.1, 0.36, 0, 1.9, 0, PALETTE.iron, { bevel: 0.03, taper: 0.6 });
     k.pop();
 }

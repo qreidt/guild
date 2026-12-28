@@ -23,7 +23,7 @@
       <LeftMenu :buildings="city.buildings" :open="open_panel" @open="open_panel = $event" />
     </template>
 
-    <CityStage :view="city_view" :open="open_panel" @pick="pick" @settled="showPage" />
+    <CityStage :view="city_view" :open="open_panel" :clock="c" @pick="pick" @settled="showPage" />
     <div
         v-if="open_panel !== null"
         ref="overlay"

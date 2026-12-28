@@ -28,6 +28,7 @@ export interface HousePlacement extends Instance {
     scale: number;
     roof: string;
     wall: string;
+    lamp: number;
 }
 
 const WHITE = "#ffffff";
@@ -238,13 +239,23 @@ function chooseLook(rnd: RandomFn, x: number, z: number, placed: readonly HouseP
     return tries.reduce((best, look) => (cost(look) < cost(best) ? look : best));
 }
 
+/** Seven homes in ten have light. */
+const LIT = 0.72;
+/** The last of them lights up when the lamps are half lit. */
+const LAST_LAMP = 0.5;
+
 /** Every house in the town. Same layout, same result. */
 export function placeHouses(): HousePlacement[] {
     const out: HousePlacement[] = [];
-    // Looks have their own random stream, so a new color never moves a house.
+    // Looks and lamps have their own random streams, so a new color never moves a house.
     const looks = mulberry32(4021);
+    const lamps = mulberry32(1905);
+    const lamp = (): number => {
+        const at = lamps() / LIT;
+        return at < 1 ? at * LAST_LAMP : 2;
+    };
     const put = (at: { x: number; z: number; rotationY: number; scale: number }): void => {
-        out.push({ ...at, ...chooseLook(looks, at.x, at.z, out) });
+        out.push({ ...at, ...chooseLook(looks, at.x, at.z, out), lamp: lamp() });
     };
 
     for (const { position: [x, z], rotationY } of DECORATIVE_HOUSES) {
