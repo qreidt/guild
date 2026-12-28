@@ -182,10 +182,15 @@ fulfilled quests, and nobody comes home after 22:00.
 - **The lighthouse lights the water around it.** From above, its roof hides the lamp itself.
 - **The sun and the moon follow one arc.** The first version placed the light by hand at a few hours, so
   its path bent and it stood still in the afternoon and at night. Now the sun crosses the sky from
-  04:48 to 20:12, and the moon from 20:12 to 04:48 on the same line, east to west. Each keeps one
-  speed. The sun is highest at 12:30, where it was before there was a night. **Changed by the user
-  2026-12-27.** On that line the moon is lower than planned, so the moon and the night sky are stronger, and
-  the night is as bright as in the pictures.
+  04:48 to 20:12, and the moon from 20:12 to 04:48 on the same line. Each keeps one speed.
+  **Changed by the user 2026-12-27.**
+- **The arc runs from east to west,** along the walls of the town, and leans 39° to the north. The user
+  found the first arc tilted. The second one was centered on the screen, but at noon the sun stood
+  right across from the camera and the sea turned white. This one is halfway between them. **Changed by
+  the user 2026-12-27.** So the light by day differs a little from the pictures above.
+- **The sea is matte.** On any path the sun is across from the camera at some hour, and shiny water
+  turns white then.
+- **The moon and the night sky are a little stronger,** which keeps the night as bright as planned.
 - **People go in one by one** between 18:00 and 21:15, and come out between 05:00 and 07:45. At night 9
   of 54 are out.
 - **The top bar has room.** The guild's gold replaced two numbers there (#24), so five speeds fit at

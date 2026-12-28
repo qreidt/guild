@@ -9,8 +9,8 @@ import { prefersStill } from "./motion.ts";
 
 /**
  * The light over the city, which follows the game's clock (`daylight.ts`). By day that is a
- * warm sun low on the left of the start view, and a sky fill that is pale blue from above and
- * teal from below, so shadows read teal and not black. At night the same light is the moon.
+ * warm sun, and a sky fill that is pale blue from above and teal from below, so shadows read
+ * teal and not black. At night the same light is the moon, on the same path.
  *
  * It moves the `sky` on before each frame, and the rest of the city reads it there.
  *

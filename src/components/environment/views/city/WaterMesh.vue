@@ -59,13 +59,14 @@ onUnmounted(() => {
 </script>
 
 <template>
+  <!-- Matte on purpose. A shiny sea turns white while the sun is across from the camera. -->
   <TresMesh :rotation="FLAT" :position="[0, -3.02, 0]" receive-shadow>
     <TresPlaneGeometry :args="[SEA_SIZE, SEA_SIZE]" />
-    <TresMeshStandardMaterial :color="PALETTE.waterDeep" :roughness="0.35" />
+    <TresMeshLambertMaterial :color="PALETTE.waterDeep" />
   </TresMesh>
   <TresMesh :rotation="FLAT" :position="[0, WATER_Y, 0]" receive-shadow>
     <TresPlaneGeometry :args="[SEA_SIZE, SEA_SIZE]" />
-    <TresMeshStandardMaterial :color="PALETTE.water" :roughness="0.35" transparent :opacity="0.62" />
+    <TresMeshLambertMaterial :color="PALETTE.water" transparent :opacity="0.62" />
   </TresMesh>
   <primitive v-for="(line, i) in foam" :key="i" :object="line" />
 </template>

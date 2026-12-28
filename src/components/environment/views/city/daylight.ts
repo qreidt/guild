@@ -1,6 +1,6 @@
 import { CLOSES, hourAt, OPENS } from "../../../../modules/calendar/day.ts";
 import { linearRgb, type Rgb } from "./kit/mesh-data.ts";
-import { unit, type Vec3 } from "./kit/kit.ts";
+import type { Vec3 } from "./kit/kit.ts";
 import { PALETTE } from "./palette.ts";
 
 /**
@@ -33,22 +33,26 @@ interface Moment extends Omit<Light, "toSun" | "sun" | "sky" | "ground"> {
 }
 
 const DAY = { colors: "day", sunStrength: 3.1, skyStrength: 1.35, ambient: 0.25, lamps: 0, foam: 1 } as const;
-const NIGHT = { colors: "night", sunStrength: 0.6, skyStrength: 0.85, ambient: 0.12, lamps: 1, foam: 0.25 } as const;
+const NIGHT = { colors: "night", sunStrength: 0.5, skyStrength: 0.8, ambient: 0.11, lamps: 1, foam: 0.25 } as const;
 
 /** The sun is up between these hours, and the moon for the rest. Neither shines at the change. */
 const SUNRISE = 4.8;
 const SUNSET = 20.2;
 
-/** The way to the sun in the middle of the day, when it is highest. */
-const TOP = unit([-34, 46, 52]);
-/** Where the path would reach the ground in the west, level and square to `TOP`. It starts opposite. */
-const WEST = unit([TOP[2], 0, -TOP[0]]);
+/** The path runs from east to west, along the walls of the town (`town-layout.ts`). */
+const WEST: Vec3 = [0, 0, 1];
+/**
+ * How far the path leans to the north from straight overhead. The shadows at noon fall toward the
+ * player then. With a lean to the south they would hide behind the houses.
+ */
+const LEAN = (39 * Math.PI) / 180;
+const TOP: Vec3 = [-Math.sin(LEAN), Math.cos(LEAN), 0];
 /** The path begins and ends this far along the arc, a little above the ground. Lower, one house would shade the whole town. */
 const LOW = (14 * Math.PI) / 180;
 
 /**
- * The way to the sun, or at night to the moon. Both cross the sky on the same arc, from east to
- * west, and each at a steady speed.
+ * The way to the sun, or at night to the moon. Both cross the sky on the same arc, and each
+ * at a steady speed.
  */
 function pathAt(hour: number): Vec3 {
     const is_day = hour >= SUNRISE && hour <= SUNSET;

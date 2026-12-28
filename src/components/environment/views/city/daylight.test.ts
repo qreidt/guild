@@ -44,9 +44,11 @@ test("the sun and the moon cross the sky on the same line, each at a steady spee
     }
     for (let hour = 5; hour < 20; hour += 0.25) assert.ok(Math.abs(turn(hour) - turn(12)) < 1e-6, `the sun changes speed at ${hour}`);
     for (let hour = 20.25; hour < 28.75; hour += 0.25) assert.ok(Math.abs(turn(hour % 24) - turn(1)) < 1e-6, `the moon changes speed at ${hour % 24}`);
-    // East is -z and west is +z (`town-layout.ts`).
-    assert.ok(lightAt(5.5).toSun[2] < 0 && lightAt(19.5).toSun[2] > 0);
-    assert.ok(lightAt(20.5).toSun[2] < 0 && lightAt(4.5).toSun[2] > 0);
+    // West is +z (`town-layout.ts`). Morning and evening are alike.
+    const west = (hour: number): number => lightAt(hour).toSun[2];
+    for (const hours of [0, 1, 4, 7]) assert.ok(Math.abs(west(STILL_HOUR - hours) + west(STILL_HOUR + hours)) < 1e-9);
+    assert.ok(west(5.5) < -0.9 && west(19.5) > 0.9);
+    assert.ok(west(20.5) < -0.9 && west(4.5) > 0.9);
 });
 
 test("one frame at the highest speed never changes the light much", () => {
