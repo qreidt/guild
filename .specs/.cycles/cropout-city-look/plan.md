@@ -259,3 +259,7 @@ no console errors, and a screenshot beside the prototype still. Then one commit.
 - **Task 5, changed later.** Homes are no longer always red. Since 2026-12-25 they have five
   roof colors, six wall colors and seven models. See
   [bigger-port-and-varied-houses](../bigger-port-and-varied-houses/plan.md).
+- **Task 1, changed later.** The game starts at zoom 1.1, not 0.5. The user asked for it on
+  2026-12-27, because 0.5 was too close to the ground. At 1.1 the signs of all four game
+  buildings inside the walls are in view in a 1920×1080 window. The wheel limits and the zoom
+  beside a panel are the same as before.
