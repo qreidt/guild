@@ -64,7 +64,7 @@ export interface RigInput {
     spin: number;
 }
 
-export const ZOOM_START = 0.5;
+export const ZOOM_START = 1.1;
 /** Cropout goes to 0, which puts the eye 2.6 units up, lower than our roofs. This keeps it at 5.5. */
 export const ZOOM_MIN = 0.15;
 export const ZOOM_MAX = 1.6;
