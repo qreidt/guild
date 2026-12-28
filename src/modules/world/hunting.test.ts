@@ -26,6 +26,10 @@ test("a deer is the hardest to hit, and as hard to find as a fox", () => {
     assert.deepEqual(percent(ItemID.Deer, 50), [45, 75]);
 });
 
+test("in the dark an animal is half as easy to find", () => {
+    assert.equal(findPreyChance(Location.Forest, ItemID.Rabbit, hunter(0), true), 0.45 / 2);
+});
+
 test("the levels between lie on a straight line, and it goes on above 50, up to 98%", () => {
     assert.equal(findPreyChance(Location.Forest, ItemID.Deer, hunter(25)), (0.18 + 0.45) / 2);
     assert.deepEqual(percent(ItemID.Deer, 80), [61, 96]);

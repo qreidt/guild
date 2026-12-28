@@ -41,15 +41,15 @@ export class City {
         questService.init(guild);
     }
 
-    handleTick(): void {
+    handleTick(tick: number): void {
 
         // Let every building work before managing things in the city
-        this.tickBuildings();
+        this.tickBuildings(tick);
     }
 
-    private tickBuildings(): void {
+    private tickBuildings(tick: number): void {
         this.buildings.forEach((building) => {
-            building.handleTick(this);
+            building.handleTick(this, tick);
         });
     }
 }

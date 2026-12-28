@@ -14,7 +14,7 @@ the running game shows it with no console errors.
     day 28, month 12, year 10.
   - Commit: `feat(clock): add 4x and 8x`
 
-- [ ] **2. The hours, and buildings that close.**
+- [x] **2. The hours, and buildings that close.**
   - `modules/calendar/day.ts` with its tests, `isNight()` for real, and buildings that work from 06:00
     to 18:00. `shouldTick()` leaves the mill, the mine and `Action`.
   - Foraging and tracking stop waiting for the morning in this task too, because they use the same

@@ -1,4 +1,3 @@
-import GameControllerSingleton from "../../controllers/GameController.ts";
 import {BaseBuilding, BuildingID} from "./common/Building.ts";
 import {Action, TransportAction} from "./common/Action.ts";
 import {Worker} from "./common/Worker.ts";
@@ -54,10 +53,6 @@ class TakeDownTreeAction extends Action {
         console.debug('LumberMill started chopping a new tree');
     }
 
-    protected shouldTick(): boolean {
-        return ! GameControllerSingleton.isNight();
-    }
-
     protected finished() {
         console.debug('LumberMill finished making lumber.');
     }
@@ -83,10 +78,6 @@ class MakeWoodAction extends Action {
         console.debug('LumberMill started chopping lumber into wood.');
     }
 
-    protected shouldTick(): boolean {
-        return ! GameControllerSingleton.isNight();
-    }
-
     protected finished() {
         console.debug('LumberMill finished making wood.');
     }
@@ -110,10 +101,6 @@ class SellWoodAction extends TransportAction {
 
     protected started() {
         console.debug('LumberMill dispatched a transport to sell wood.');
-    }
-
-    protected shouldTick(): boolean {
-        return ! GameControllerSingleton.isNight();
     }
 
     protected finished() {
