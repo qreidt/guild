@@ -26,10 +26,8 @@ export interface Light {
     foam: number;
 }
 
-interface Moment extends Omit<Light, "toSun" | "sun" | "sky" | "ground"> {
+interface Moment extends Omit<Light, "sun" | "sky" | "ground"> {
     hour: number;
-    /** Left out at the two moments without sun. The light swaps sides there, unseen. */
-    toSun?: Vec3;
     /** Names of colors in the palette. */
     colors: keyof typeof PALETTE.light;
 }
@@ -39,19 +37,25 @@ const NIGHT = { colors: "night", sunStrength: 0.42, skyStrength: 0.55, ambient: 
 const NOON_SUN: Vec3 = [-34, 46, 52];
 const MOON: Vec3 = [30, 50, 34];
 
-/** In the order of the day. Between two moments everything blends. */
+/**
+ * In the order of the day. Between two moments everything blends. The sun and the moon move all
+ * the time and never stand still. Where neither shines, two moments share an hour, and the light
+ * swaps sides there, unseen.
+ */
 const MOMENTS: readonly Moment[] = [
     { ...NIGHT, hour: 0, toSun: MOON },
-    { ...NIGHT, hour: 4.5, toSun: MOON },
-    { ...NIGHT, hour: 5.2, sunStrength: 0, lamps: 0.9 },
+    { ...NIGHT, hour: 4.5, toSun: [44, 40, 14] },
+    { ...NIGHT, hour: 5.2, toSun: [46, 38, 11], sunStrength: 0, lamps: 0.9 },
+    { ...NIGHT, hour: 5.2, toSun: [-71, 12, 15], sunStrength: 0, lamps: 0.9 },
     { hour: 5.8, toSun: [-70, 16, 20], colors: "dawn", sunStrength: 1.6, skyStrength: 1.1, ambient: 0.2, lamps: 0.35, foam: 0.8 },
     { ...DAY, hour: 7.5, toSun: [-60, 36, 34] },
     { ...DAY, hour: 12, toSun: NOON_SUN },
-    { ...DAY, hour: 16.5, toSun: NOON_SUN },
+    { ...DAY, hour: 16.5, toSun: [-34, 28, 59] },
     { hour: 18.5, toSun: [-34, 20, 62], colors: "evening", sunStrength: 2.9, skyStrength: 1.1, ambient: 0.2, lamps: 0.25, foam: 0.95 },
     { hour: 19.5, toSun: [-34, 12, 66], colors: "dusk", sunStrength: 1.3, skyStrength: 1, ambient: 0.16, lamps: 0.9, foam: 0.7 },
-    { ...NIGHT, hour: 20.2, sunStrength: 0 },
-    { ...NIGHT, hour: 21, toSun: MOON },
+    { ...NIGHT, hour: 20.2, toSun: [-33, 9, 68], sunStrength: 0 },
+    { ...NIGHT, hour: 20.2, toSun: [13, 38, 46], sunStrength: 0 },
+    { ...NIGHT, hour: 21, toSun: [16, 41, 44] },
     { ...NIGHT, hour: 24, toSun: MOON },
 ];
 
@@ -65,7 +69,7 @@ const unit = (v: Vec3): Vec3 => {
 /** The moments with their colors and directions worked out once, not on every frame. */
 const TABLE = MOMENTS.map((m) => {
     const { sun, sky, ground } = PALETTE.light[m.colors];
-    return { ...m, toSun: m.toSun && unit(m.toSun), sun: linearRgb(sun), sky: linearRgb(sky), ground: linearRgb(ground) };
+    return { ...m, toSun: unit(m.toSun), sun: linearRgb(sun), sky: linearRgb(sky), ground: linearRgb(ground) };
 });
 
 /** The light at an hour of the day, from 0 to 24. */
@@ -73,10 +77,9 @@ export function lightAt(hour: number): Light {
     const next = Math.max(1, TABLE.findIndex((m) => m.hour >= hour));
     const [a, b] = [TABLE[next - 1], TABLE[next]];
     const t = (hour - a.hour) / (b.hour - a.hour);
-    const [from, to] = [a.toSun ?? b.toSun!, b.toSun ?? a.toSun!];
 
     return {
-        toSun: unit(mixAll(from, to, t)),
+        toSun: unit(mixAll(a.toSun, b.toSun, t)),
         sun: mixAll(a.sun, b.sun, t),
         sunStrength: mix(a.sunStrength, b.sunStrength, t),
         sky: mixAll(a.sky, b.sky, t),

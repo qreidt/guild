@@ -33,6 +33,15 @@ test("the sun swaps for the moon only where neither shines", () => {
     assert.equal(swaps, 2);
 });
 
+test("the sun and the moon never stand still, and never rush", () => {
+    for (let hour = 0; hour < 24; hour += 0.25) {
+        const turn = Math.acos(Math.min(1, dot(lightAt(hour).toSun, lightAt(hour + 0.25).toSun))) * (180 / Math.PI);
+        if (turn > 40) continue; // The swap, which the test above checks.
+        assert.ok(turn > 0.4, `the light stands still at ${hour}`);
+        assert.ok(turn < 5, `the light rushes at ${hour}`);
+    }
+});
+
 test("one frame at the highest speed never changes the light much", () => {
     const FRAME = 1000 / 60;
     const clock: Clock = { tick: 0, running: true, tick_ms: 1000 / Math.max(...SPEEDS) };
