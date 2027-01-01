@@ -61,9 +61,17 @@ without touching engine internals.
    `clamp(1 − ticks_remaining / total_ticks, 0, 1)`.
 3. IF a worker has no active action, or its action is done, THEN the worker view SHALL
    report `status: 'idle'`, a null task label, and `0` progress.
+
+   > _Superseded_ by [show-completed-action-state](../show-completed-action-state/requirements.md)
+   > R1.4 and R1.6: a finished action shows at 100%, with the next action beside it.
+
 4. IF `total_ticks ≤ 0`, OR the action has not started (`ticks_remaining > total_ticks`,
    i.e. the `999` sentinel from [Action.ts:29](../../../src/game/city/buildings/common/Action.ts#L29)),
    THEN progress SHALL be reported as `0` (never negative, never > 1).
+
+   > _Still holds_, except that a finished action now reports `1`. See
+   > [show-completed-action-state](../show-completed-action-state/requirements.md) R1.4 and R1.7.
+
 5. WHEN each inventory entry is produced THEN it SHALL include the item id, the display
    name and unit value from `ItemRegistry[itemId]`, and the current count from
    `building.inventory.getCountByGoodId()`.

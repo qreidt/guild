@@ -23,7 +23,7 @@ function hunter(experience = 0): Adventurer {
     return adventurer;
 }
 
-/** Ticks the adventurer to the end of the action. They never get to look for other work. */
+/** Ticks the adventurer to the end of the action. The board is empty, so what they pick after it is a wait. */
 function work<A extends TrackAction | ShootAction>(adventurer: Adventurer, action: A): A {
     action.start();
     adventurer.active_action = action;

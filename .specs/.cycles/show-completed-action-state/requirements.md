@@ -5,7 +5,8 @@
 > by slug, per the [cycles README](../README.md). No steering docs exist, so
 > "Alignment" references the canonical `.specs/` docs, `CONTEXT.md` and ADR 0007.
 >
-> **Status: not started.** Branch `fix/show-completed-state`.
+> **Status: implemented** on 2027-01-01. The view layer came first and the engine hand-off
+> second. Where the engine had moved on since September, an _As built_ note says so.
 
 ## Introduction
 
@@ -84,6 +85,12 @@ moves the action to `finished_action`, calls `chooseNextAction()`, assigns the r
 `active_action` and starts it, all in one loop iteration for that worker. Workers are
 served one at a time, so the second pick sees the first start's debit.
 
+> _As built:_ not in the last tick before a building closes (ADR 0012, which is newer than
+> this cycle). Nobody takes up work, or takes goods for it, to go home. The finished action
+> stays in `active_action`, and the start-of-tick branch of the morning picks from what is on
+> the shelf then. Nobody sees the difference at night, because every row of a closed building
+> reads as resting.
+
 **R3.3** The start-of-tick branch stays for workers whose `active_action` is null.
 `Worker.isAvailable()` keeps its current definition.
 
@@ -97,6 +104,9 @@ identical inventory and money before and after this cycle. For the Apothecary an
 the same events occur in the same order; each may land one tick later per preceding
 posting or delivery, as ADR 0007 accepts.
 
+> _As built:_ completion ticks are unchanged, but the rest of this was too strict. See
+> [the determinism check](./plan.md#the-determinism-check) for what differs and why.
+
 **R3.6** The tick loop survives a hand-off with contested stock. No `start()` throw
 escapes `handleTick()` in a case that does not throw today.
 
@@ -108,6 +118,11 @@ present, in the form "finished=MineOres".
 **R4.1** `Adventurer` holds the same `finished_action` slot, and `Adventurer.handleTick()`
 performs the same end-of-tick hand-off inside its existing try/catch: clear the slot,
 tick, and if the active action finished, move it to the slot, pick and start the next.
+
+> _As built:_ two rules came after this cycle was written. A finished action teaches (ADR
+> 0008), once, and before the pick, because the pick reads the levels. And the pick asks what
+> time it is (ADR 0012), so it gets the tick in which the action starts to work, which at a
+> hand-off is the next one. With the current tick, everyone would sleep half an hour too long.
 
 **R4.2** WHEN the catch path runs THEN both slots are null. The adventurer reads idle,
 and the start-of-tick branch recovers on the next tick, as today.
@@ -126,8 +141,14 @@ that points to this cycle's R1.4 and R1.6. Their text is not rewritten.
 paragraph), and `.specs/features/console-harness/README.md` (the `inspect` and
 `adventurers` rows).
 
+> _As built:_ the interface-controls doc no longer has those two passages. Its table of panels
+> says it now. ADR 0008 said that ADR 0007 was not built yet, so that changed too.
+
 **R5.3** `.specs/.cycles/README.md` marks the cycle implemented. `CONTEXT.md` and ADR
 0007 were written during refinement and need no change.
+
+> _As built:_ ADR 0007 did change. It now says what happens when a building closes, and names
+> more cases that cost a tick.
 
 ## R6 — Verification
 
@@ -144,6 +165,8 @@ rendered height is equal in both states.
 **R6.4** Determinism: `seed 1`, `tick 100`, then `inspect` on the Lumber Mill, the Iron
 Mine and the Blacksmith, before and after commit 2. Inventory and money are identical.
 The console log shows the same Apothecary and Wren events in the same order.
+
+> _As built:_ not identical at tick 100. See [the determinism check](./plan.md#the-determinism-check).
 
 **R6.5** Roster: at Wren's arrival at the Forest, `adventurers` prints
 "Travel 100% -> next Forage", and the roster badge reads "Travel" beside a muted

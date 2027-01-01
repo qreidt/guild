@@ -22,6 +22,11 @@ design. Completion ticks are unchanged: an action of `T` ticks still finishes `T
 ticks after its start, because it receives its first tick in the tick after it
 starts, as before.
 
+Since this was written, two more cases turned up. The Blacksmith waits one tick longer for ore
+that the Iron Mine has just sold. And an adventurer who finishes in the tick before a quest is
+posted may claim another one. Goods also leave the shelf one tick earlier, so a building
+that runs low may post its quest one tick earlier.
+
 **Why not a queued slot.** Picking at the end of the tick but starting at the next
 one keeps the same lag and opens a gap between validation and `start()`.
 `Action.start()` opens a transaction that throws on insufficient stock, and nothing
@@ -37,5 +42,12 @@ the started one. The finished slot clears when the started one receives its firs
 tick. The inputs of the next action leave the shelf at the end of the tick, the
 moment the next action appears in the row.
 
-A worker is idle only before its first action, and after an adventurer drops their
-work on an error. The start-of-tick pick remains for those two cases.
+A worker is idle only before its first action, and an adventurer also after they drop their
+work on an error. The start-of-tick pick remains for those two cases, and for the morning.
+
+In the last tick before a building closes, nobody gets a next action (ADR 0012). A pick there
+would be a whole night old by the morning, and the goods for it would be gone from the shelf
+while nobody works. The finished action stays until the morning pick.
+
+An adventurer's pick depends on the hour. It goes by the tick in which the next action starts
+to work, not by the one in which the last action finished.

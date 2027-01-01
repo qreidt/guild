@@ -87,8 +87,11 @@ export class Adventurer {
     /** Where they are standing. A named place, never a coordinate. */
     public location: Location = Location.Town;
 
-    /** What they are doing right now; null when they have just finished. */
+    /** What they are doing right now. Null before their first action, and after an error. */
     public active_action: null | Action = null;
+
+    /** The action that finished in the last tick, for the roster to show. Nothing else reads it. */
+    public finished_action: null | Action = null;
 
     /**
      * The one quest they hold. A single field, not a list — one adventurer, one
@@ -138,9 +141,12 @@ export class Adventurer {
     // --- the loop ----------------------------------------------------------
 
     /**
-     * One tick of an adventurer's life: pick work if free, then do it. Mirrors
-     * `BaseBuilding.handleTick` — chosen work starts and ticks in the same tick,
-     * so nothing idles for a beat it did not earn.
+     * One tick of an adventurer's life: do the work, and once it is finished, learn
+     * from it and pick the next (ADR 0007). Mirrors `BaseBuilding.handleTick`. Someone
+     * with no work at all picks first, and starts and ticks it in the same tick.
+     *
+     * Learning comes before the pick, because the pick reads the levels. It happens once:
+     * a finished action leaves `active_action` in the same tick, by the pick or the catch.
      *
      * The catch is deliberate and narrow. `claim` and `fulfil` throw, which is
      * right for callers outside the loop, but nothing catches inside it and an
@@ -152,18 +158,25 @@ export class Adventurer {
     public handleTick(): void {
         try {
             if (this.isAvailable()) {
-                this.active_action = this.chooseNextAction();
+                this.active_action = this.chooseNextAction(gameController.tick);
                 this.active_action.start();
             }
 
+            this.finished_action = null;
             this.active_action?.tick();
 
-            // Here a finished action is seen exactly once: the next tick replaces it.
-            if (this.active_action?.isDone()) this.learnFrom(this.active_action);
+            if (this.active_action?.isDone()) {
+                this.learnFrom(this.active_action);
+
+                this.finished_action = this.active_action;
+                this.active_action = this.chooseNextAction(gameController.tick + 1);
+                this.active_action.start();
+            }
         } catch (e) {
             const message = e instanceof Error ? e.message : String(e);
             console.error(`[${this.name}] dropped their work: ${message}`);
             this.active_action = null;
+            this.finished_action = null;
         }
     }
 
@@ -213,9 +226,11 @@ export class Adventurer {
      *
      * The day comes before the quest (ADR 0012). They are only asked when they are free, so
      * a shift that is underway at dusk is finished first, and some come home late.
+     *
+     * @param now The tick in which the action gets its first work. At a hand-off that is the
+     * next one. Going by the current tick would make everyone sleep half an hour too long.
      */
-    private chooseNextAction(): Action {
-        const now = gameController.tick;
+    private chooseNextAction(now: number): Action {
         const in_town = this.location === Location.Town;
 
         if (in_town && isNight(now)) return new SleepAction(ticksUntilMorning(now));

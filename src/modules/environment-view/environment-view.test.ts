@@ -106,7 +106,7 @@ function lumberjack(active_action: Action | null, open: boolean) {
     const mill = {
         id: BuildingID.LumberMill,
         static: { name: 'Lumber Mill' },
-        workers: [{ active_action }],
+        workers: [{ active_action, finished_action: null }],
         inventory: { getCountByGoodId: () => new Map() },
     } as unknown as BaseBuilding;
 
@@ -152,6 +152,7 @@ function wren(more: Partial<Adventurer> = {}): Adventurer {
         gid: 'adventurer:1',
         claimed_quest_id: null,
         active_action: null,
+        finished_action: null,
         experience: new Map(),
         traits: [],
         inventory: { getCountByGoodId: () => new Map() },
