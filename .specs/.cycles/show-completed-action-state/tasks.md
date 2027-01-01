@@ -46,7 +46,7 @@
 
 ## Commit 2 — engine hand-off
 
-- [ ] 3. The worker slot and the building hand-off
+- [x] 3. The worker slot and the building hand-off
   - Files: `src/game/city/buildings/common/Worker.ts`,
     `src/game/city/buildings/common/Building.ts`,
     `src/modules/environment-view/environment-view.ts`, `src/console.ts` (modify)
@@ -60,7 +60,7 @@
     `validateLedger` guard, which this must not weaken_
   - _Requirements: R3.1–R3.7_
 
-- [ ] 4. The adventurer hand-off
+- [x] 4. The adventurer hand-off
   - Files: `src/game/adventurer/Adventurer.ts`,
     `src/modules/environment-view/environment-view.ts` (modify)
   - `Adventurer.finished_action`, cleared before the tick; the same third step inside
@@ -71,7 +71,7 @@
     the template_
   - _Requirements: R4.1–R4.3, R6.5_
 
-- [ ] 5. Docs, superseded clauses, and the determinism check
+- [x] 5. Docs, superseded clauses, and the determinism check
   - Files: `.specs/.cycles/cqr-53-read-only-environment-interfaces/requirements.md`,
     `.specs/.cycles/cqr-53-read-only-environment-interfaces/2d-buildings-interface/requirements.md`,
     `.specs/product.md`, `.specs/features/buildings-economy/README.md`,
@@ -83,3 +83,7 @@
     and after commit 2, identical; the Apothecary and Wren event log in the same order.
     `npx vue-tsc -b --force` clean. **Stop here for commit 2.**
   - _Requirements: R5.1–R5.3, R6.1, R6.4_
+
+> _As built (commit 2):_ the two hand-offs have tests, `handoff.test.ts` beside `Building.ts` and
+> beside `Adventurer.ts`. The user asked for a pull request here, so the agent made the commits
+> and opened it.

@@ -14,7 +14,7 @@ Commands added since this spec was written, and not described below:
 | `quests`                        | List the quest board. Prints the `QuestRow` DTO the board panel consumes, not the service's internal objects, so a DTO bug fails here rather than hiding until someone opens the panel.          | CQR-60                 |
 | `claim <questId> <claimantId>`  | Take an open quest, against a stubbed claimant. Debug-only — adventurers claim for themselves.                                                                                                   | CQR-60                 |
 | `fulfil <questId> <claimantId>` | Settle a claimed quest: move the goods to the poster and pay the reward, less the guild's cut, into a debug purse. Debug-only. It skips the planner and settles wherever the claimant stands.    | CQR-60, amended CQR-61 |
-| `adventurers`                   | List the roster, with everyone's traits and levels. Prints the `AdventurerView` DTO the roster panel consumes, for the same reason `quests` prints `QuestRow`.                                   | CQR-61                 |
+| `adventurers`                   | List the roster, with everyone's traits and levels. Prints the `AdventurerView` DTO the roster panel consumes, for the same reason `quests` prints `QuestRow`. Prints `-> next X` beside an action that just finished. | CQR-61                 |
 | `seed [n]`                      | Pin the world seed every actor stream derives from; no argument prints the current one. Works mid-run — live streams rebuild. A seed reproduces a run only against identical code (ADR 0005).    | CQR-65                 |
 | `traits [trait...]`             | Give the first adventurer these traits, e.g. `traits Proud Patient`; no argument prints the current ones. Refuses an unknown trait and both sides of a pair.                                     | adventurer-progression |
 
@@ -76,7 +76,7 @@ The harness must not duplicate game logic. Every command is a thin wrapper aroun
 | `pause`                           | `GameController.pause()`.                                                                                                          |
 | `resume`                          | `GameController.resume()`.                                                                                                         |
 | `buildings`                       | List every building in `city.buildings` with ID, name, level, money, and worker count.                                             |
-| `inspect <buildingId>`            | Dump one building: workers, each worker's current action, inventory account snapshot, money.                                       |
+| `inspect <buildingId>`            | Dump one building: workers, each worker's current action, and `finished=X` for one that just finished, inventory account snapshot, money. |
 | `inventory [accountId]`           | Without args, list all account IDs in `InventoryRepository`. With an arg, dump that account's balances and recent transactions.    |
 | `market`                          | Show the current `Market` buildings's offers and recent trade history from `marketService`.                                        |
 | `give <accountId> <itemId> <qty>` | Debug-only: commit a transaction that adds items to an account so you can test downstream flows without running production ticks.  |

@@ -76,10 +76,7 @@ export function workerProgress(action: Action | null): number {
     return Number.isFinite(progress) ? Math.min(1, Math.max(0, progress)) : 0;
 }
 
-/**
- * The two action slots a worker or an adventurer carries. Until the engine
- * hand-off lands, callers pass `null` for `finished_action`.
- */
+/** The two action slots a worker or an adventurer carries. */
 export interface ActionSlots {
     finished_action: Action | null;
     active_action: Action | null;
@@ -95,8 +92,8 @@ export interface ActionSlots {
  * | null              | finished            | active   | 1        | finished | null   |
  * | null              | null                | null     | 0        | idle     | null   |
  *
- * The third row is an action that finishes with no next action on record. The
- * row shows it once, at 100%, under its own name.
+ * The third row is an action that finished in the last tick before its building
+ * closed. Nobody takes up work then, so it has no next action (ADR 0007).
  */
 export function activity({ finished_action, active_action }: ActionSlots): Activity {
     const shown = finished_action ?? active_action;
@@ -126,7 +123,7 @@ export function mapWorker(worker: Worker, index: number, labelPrefix: string, op
     return {
         label: `${labelPrefix} ${index + 1}`,
         ...(open
-            ? activity({ finished_action: null, active_action: worker.active_action })
+            ? activity(worker)
             : resting(worker.active_action)),
     };
 }
@@ -189,7 +186,7 @@ export function mapAdventurer(
         class: AdventurerClass[adventurer.class],
         rank: AdventurerRank[adventurer.rank],
         location: adventurer.location,
-        ...activity({ finished_action: null, active_action: adventurer.active_action }),
+        ...activity(adventurer),
         funds: adventurer.money,
         traits: adventurer.traits,
         skills: mapStats(adventurer, Object.values(Proficiency)),

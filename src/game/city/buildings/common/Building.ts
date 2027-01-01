@@ -45,6 +45,14 @@ export abstract class BaseBuilding {
     /**
      * One tick of work. A closed building does nothing at all, so half-done work waits as it
      * is and goes on in the morning (ADR 0012).
+     *
+     * Whoever finishes gets their next action in the same tick (ADR 0007). The last tick of
+     * the day is the exception: nobody takes up work, or takes goods for it, to go home. Those
+     * workers are free in the morning and pick from what is on the shelf then.
+     *
+     * Pick and start stay together in both loops, one worker at a time. `start()` throws when
+     * goods are missing and nothing catches it, so the second worker has to see what the
+     * first one took.
      */
     public handleTick(_city: City, tick: number): void {
         if (! isOpen(tick)) return;
@@ -63,6 +71,16 @@ export abstract class BaseBuilding {
         for (const worker of this.workers) {
             worker.tick();
         }
+
+        if (! isOpen(tick + 1)) return;
+
+        for (const worker of this.workers) {
+            if (! worker.active_action?.isDone()) continue;
+
+            worker.finished_action = worker.active_action;
+            worker.active_action = this.chooseNextAction();
+            worker.active_action.start();
+        }
     }
 
     /**
@@ -71,7 +89,7 @@ export abstract class BaseBuilding {
      * it to join the quest system.
      *
      * Deliberately NOT part of `chooseNextAction()`. That runs only when a
-     * worker is idle, so posting from there would fall silent exactly when both
+     * worker is free, so posting from there would fall silent exactly when both
      * workers are busy consuming the very stock that is running out — the moment
      * the building most needs help. Running it here means a fully-occupied
      * building keeps asking.

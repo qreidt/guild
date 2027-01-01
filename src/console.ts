@@ -233,7 +233,8 @@ const commands: Record<string, Command> = {
                     print(
                         `    [${i}] ${actionName}  ` +
                         `remaining=${action.ticks_remaining}/${action.total_ticks}  ` +
-                        `status=${action.status}`
+                        `status=${action.status}` +
+                        (w.finished_action ? `  finished=${w.finished_action.static.name}` : '')
                     );
                 }
             });

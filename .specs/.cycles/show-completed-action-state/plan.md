@@ -71,6 +71,12 @@ the debit of B's inputs with it.
 `Worker.isAvailable()` keeps its definition. After this change an active action is
 never done at the start of a tick, so the first step fires only for an empty worker.
 
+> _As built:_ step 3 does not run in the last tick of the working day, which is the one for
+> which `isOpen(tick + 1)` is false. The buildings that came after this design needed nothing
+> new. The Market has no workers, and its export runs after the hand-offs of all others. The
+> Blacksmith and the Hunter's Lodge allow one seller at a time, and that holds for the same
+> reason as the Apothecary's guard: the second pick sees the first one's action.
+
 ## The adventurer mirrors the building
 
 `Adventurer.handleTick()` already mirrors the building loop. It gains the same slot and
@@ -84,6 +90,9 @@ try {
     if (active_action?.isDone()) { hand off as step 3 }    (new)
 } catch { active_action = null; finished_action = null }
 ```
+
+> _As built:_ learning sits between the tick and the hand-off, and the pick gets the tick in
+> which the next action starts to work. See R4.1.
 
 The catch path clears both slots. The adventurer reads idle for that tick and the first
 step recovers on the next, as today. The `'done'` plan step still returns a `Wait`, so
@@ -164,6 +173,46 @@ The Apothecary and Wren do see each other: adventurers tick after the city, and 
 posting lands in the next city tick. For them the check is the event log, not the
 snapshot: the same postings, claims, departures and deliveries in the same order, each
 at most one tick later per preceding event. R6.4 is written that way on purpose.
+
+> _As built:_ the city has grown since, and this section is too strict. What the check shows
+> is under [The determinism check](#the-determinism-check).
+
+## The determinism check
+
+Run on 2027-01-01, on `main` and with the hand-off. 100 ticks at seeds 1, 7 and 42, and 90
+days (4320 ticks) at seeds 1 to 10 and 42.
+
+**No action of the Lumber Mill or the Iron Mine finishes in another tick**, in 90 days at seeds
+1, 7 and 42. The same holds for the Blacksmith in the first 100 ticks, and every building holds
+the same gold at tick 100 of seed 1. Nothing threw and no sale failed.
+
+`inspect` at `seed 1`, `tick 100`:
+
+| | Before | After | Why |
+|---|---|---|---|
+| Lumber Mill | 0 lumber, 40 planks | the same | |
+| Iron Mine | 26 ore | the same | |
+| Blacksmith | 352 ore | 348 ore | Both smiths finish in this very tick. They take the 2 ore for their next ingots now and no longer one tick later. |
+
+The rest of the differences have four causes.
+
+- **Goods leave the shelf one tick earlier.** So a building may also notice one tick earlier
+  that it runs low, and post its quest then. At seed 1 the Apothecary asks for Kelp at tick 60
+  and not 61. The design only expected things to happen later.
+- **A pick does not see what happens in the next tick.** Before, it still saw what the buildings
+  earlier in the order did in that tick. So the Blacksmith waits one tick longer for the ore
+  that the Iron Mine sells. At seed 1 that happens first at tick 1733. A waiting hunter or
+  herbalist starts one tick later after a delivery.
+- **An adventurer chooses from the board as it is when they finish.** A quest posted in the next
+  tick comes too late, and then they may claim another one. At seed 7 Ash takes the fox at
+  tick 17. Before, they took the pheasants at tick 18. So the events are not always the same
+  ones in the same order, as R3.5 wanted.
+- **From there on the run is another one.** Different quests mean different walks and different
+  luck.
+
+None of this makes the economy better or worse. Over the 11 seeds, adventurers fulfil 1828
+quests in 90 days, and 1836 before. Single seeds go from 7 fewer to 4 more. The Blacksmith
+finishes the same number of each action at seeds 1, 7 and 42.
 
 ## Import hygiene
 

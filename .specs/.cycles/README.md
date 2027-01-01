@@ -86,8 +86,10 @@ existed. To track a future cycle with the server, author that cycle under
   Show the completed action state. A finished action stays on its worker for one tick
   and the view reports it as "idle, 0%", so the bar never reaches 100%. The request: show
   100% for that tick, together with the next action at 0%.
-  **Status: refined** on 2026-09-12, branch `fix/show-completed-state`. The decisions are
-  in [refined-brief.md](./show-completed-action-state/refined-brief.md). The hand-off
+  **Status: implemented** on 2027-01-01, branch `claude/project-thread-1xanai`. All 5 tasks
+  complete. The decisions are in
+  [refined-brief.md](./show-completed-action-state/refined-brief.md), the as-built deltas and
+  the runs before and after in [plan.md](./show-completed-action-state/plan.md). The hand-off
   timing is ADR 0007.
 - No Linear issue yet, folder
   [forage-stops-at-the-quest-quantity/](./forage-stops-at-the-quest-quantity/).

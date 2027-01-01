@@ -7,7 +7,12 @@ import type {Action} from "./Action.ts";
 export class Worker {
     public active_action: null | Action = null;
 
+    /** The action that finished in the last tick, for the panels to show. Nothing else reads it. */
+    public finished_action: null | Action = null;
+
     public tick(): void {
+        this.finished_action = null;
+
         if (! this.active_action) {
             return;
         }

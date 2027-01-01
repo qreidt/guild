@@ -37,6 +37,6 @@ Work that is dropped halfway teaches nothing. Today that only happens after an e
 Traits never change what an action teaches. They change which work somebody picks, and
 only through that what they learn.
 
-ADR 0007 is accepted and not built yet. It moves the pick of the next action into the
-tick in which the current one finishes. The teaching has to stay in front of that pick
-and run once per finished action, because the pick reads the levels.
+The next action is picked in the tick in which the current one finishes (ADR 0007). The
+teaching stays in front of that pick, because the pick reads the levels. It runs once per
+finished action, because that action leaves its place in the same tick.

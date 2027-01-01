@@ -63,6 +63,10 @@ progress row, so that I read who is working on what without character-art clutte
 3. WHEN `worker.status === 'idle'` (null task / done action) THEN the row SHALL render
    an idle treatment (muted styling, an italic "idle" in place of the task, and a 0%
    bar) and SHALL NOT display a stale task label.
+
+   > _Superseded_ by [show-completed-action-state](../../show-completed-action-state/requirements.md)
+   > R1.4 and R1.6, for a done action. A worker with no action still reads idle.
+
 4. WHEN `worker.status === 'working'` THEN the row SHALL be visually distinct from an
    idle row (e.g. active bar colour / full-strength text).
 5. The layout SHALL NOT assume exactly two workers: it SHALL render correctly for `0`,

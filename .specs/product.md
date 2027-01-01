@@ -80,7 +80,7 @@ The main player-controlled settlement. It currently stores:
 
 ### Building
 
-A city subsystem that owns workers, a building-specific money counter, and an inventory account. Buildings choose actions for idle workers on each tick. A building may also review the quest board on each tick and post a quest.
+A city subsystem that owns workers, a building-specific money counter, and an inventory account. A worker gets their next action in the tick in which the current one finishes, except in the last tick before the building closes. A building may also review the quest board on each tick and post a quest.
 
 ### Worker
 

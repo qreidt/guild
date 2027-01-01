@@ -39,7 +39,7 @@ function live(who: Adventurer, from: number, to: number): Action[] {
     for (let tick = at(from); tick % 48 !== at(to); tick++) {
         gameController.tick = tick;
         who.handleTick();
-        const action = who.active_action!;
+        const action = who.finished_action ?? who.active_action!;
         if (done[done.length - 1] !== action) done.push(action);
     }
     return done;

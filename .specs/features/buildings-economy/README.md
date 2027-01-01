@@ -22,10 +22,15 @@ Each building:
 
 ### Worker
 
-Each worker can hold one active action. A worker is available when:
+Each worker can hold one active action. When it finishes, the building picks and starts the next
+one at the end of the same tick (ADR 0007). The next action gets its first work in the tick after.
+Until then the worker also holds the finished one, for the panel to show.
 
-- it has no action, or
-- its current action is finished
+At the start of a tick, a building also gives work to every worker who is available. A worker is
+available when:
+
+- it has no action, which is the case before its first one, or
+- its action finished in the last tick before the building closed, when nobody takes up new work
 
 Workers work from 06:00 to 18:00. While the building is closed, half-done work keeps its progress (ADR 0012).
 

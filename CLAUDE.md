@@ -14,7 +14,7 @@ inventory, and a market economy.
 - `npm test` — runs every `src/**/*.test.ts` file with Node's built-in `node:test` through
   tsx. No test framework is installed. Tests sit only at agreed seams: pure functions
   such as the view-model mappers, and engine actions ticked directly under a pinned
-  seed (`ForageAction.test.ts`, `hunt.test.ts`). Verify UI and the rest of the engine via the dev
+  seed (`ForageAction.test.ts`, `hunt.test.ts`, `handoff.test.ts`). Verify UI and the rest of the engine via the dev
   server, the console harness and `vue-tsc`.
 
 ## Conventions
@@ -79,6 +79,10 @@ inventory, and a market economy.
   `modules/quests/choice.ts`, and never what they learn from it. To try a trait, type
   `traits Proud` in the console or open `/guild/?traits=Proud`. Both change Wren, the first
   adventurer.
+- **Hand-off** (`Building.ts`, `Adventurer.ts`): the next action is picked and started in the tick in
+  which the current one finishes (ADR 0007), except when the building is about to close.
+  `finished_action` holds the old one for a tick, and only the panels read it. Pick and start stay
+  together, one worker at a time: a throw in a building's `start()` stops the game.
 - **Hunting** (`src/modules/world/hunting.ts`): the chances to find and to hit each animal. A hunt
   is `TrackAction` until the hunter is close, then `ShootAction`, which always takes 1 tick. A miss
   leads back to tracking (ADR 0010). The Hunter's Lodge posts the hunts. Ash, an Archer, likes them,

@@ -52,7 +52,7 @@ test("a shift without a count runs its full length", () => {
     assert.equal(adventurer.inventory.getCount(ItemID.Bloodroot), HELD + shift.found);
 });
 
-/** Ticks the adventurer to the end of the shift. They never get to look for other work. */
+/** Ticks the adventurer to the end of the shift. The board is empty, so what they pick after it is a wait. */
 function work(adventurer: Adventurer, shift: ForageAction): void {
     shift.start();
     adventurer.active_action = shift;
