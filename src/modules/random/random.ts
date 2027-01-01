@@ -22,11 +22,19 @@ export type RandomFn = () => number;
 export function mulberry32(seed: number): RandomFn {
     let s = seed >>> 0;
     return function () {
-        s = (s + 0x6d2b79f5) | 0;
-        let t = Math.imul(s ^ (s >>> 15), 1 | s);
-        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        s = step(s);
+        return numberAt(s);
     };
+}
+
+/** The state after one more number. */
+const step = (s: number): number => (s + 0x6d2b79f5) >>> 0;
+
+/** The number that belongs to a state. */
+function numberAt(s: number): number {
+    let t = Math.imul(s ^ (s >>> 15), 1 | s);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
 }
 
 /**
@@ -48,6 +56,11 @@ let generation = 0;
 export function setWorldSeed(seed: number): void {
     world_seed = seed >>> 0;
     generation++;
+}
+
+/** Back to the seed of a new game. */
+export function resetWorldSeed(): void {
+    setWorldSeed(DEFAULT_WORLD_SEED);
 }
 
 export function getWorldSeed(): number {
@@ -85,7 +98,7 @@ export function actorSeed(id: string, seed: number = world_seed): number {
  * 300 and the adventurer standing in the forest re-rolls from the new seed.
  */
 export class RandomStream {
-    private next_fn: RandomFn | null = null;
+    private state = 0;
     private built_generation = -1;
 
     constructor(public readonly id: string) {}
@@ -93,11 +106,24 @@ export class RandomStream {
     /** The next number in [0, 1). */
     public next(): number {
         if (this.built_generation !== generation) {
-            this.next_fn = mulberry32(actorSeed(this.id));
-            this.built_generation = generation;
+            this.position = actorSeed(this.id);
         }
 
-        return this.next_fn!();
+        this.state = step(this.state);
+        return numberAt(this.state);
+    }
+
+    /**
+     * Where the stream is, for a save: one whole number from 0 up, or null when it starts from
+     * the world seed at the next draw. Setting it makes the stream go on from there.
+     */
+    public get position(): number | null {
+        return this.built_generation === generation ? this.state : null;
+    }
+
+    public set position(position: number | null) {
+        this.state = (position ?? 0) >>> 0;
+        this.built_generation = position === null ? -1 : generation;
     }
 
     /**

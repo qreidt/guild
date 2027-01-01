@@ -13,7 +13,7 @@ and city development while facing the challenges of a growing magical realm.
 - [ ] Construct and upgrade city buildings to improve your economy and defense
 - [ ] Send adventurers on quests and defend the city from threats and gather resources
 - [ ] Adventurer traits and leveling system
-- [ ] Save/load game state to local storage
+- [x] Save/load game state to local storage
 - [ ] Explore dungeons/labyrinths
 
 ## Ideas

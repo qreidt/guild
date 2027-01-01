@@ -1,5 +1,5 @@
 import { reactive } from 'vue';
-import { Adventurer, AdventurerClass } from '../../game/adventurer/Adventurer.ts';
+import { Adventurer, AdventurerClass, resetAdventurerIds } from '../../game/adventurer/Adventurer.ts';
 
 /**
  * The roster.
@@ -33,6 +33,17 @@ class AdventurerService {
     /** Everyone, in the order they joined. */
     public getAll(): readonly Adventurer[] {
         return this.roster;
+    }
+
+    /** Everyone leaves. The next look at the roster finds the people of a new game. */
+    public reset(): void {
+        this._roster = null;
+        resetAdventurerIds();
+    }
+
+    /** Replace everyone with the people of a save. */
+    public restore(roster: Adventurer[]): void {
+        this._roster = roster;
     }
 
     public handleTick(): void {

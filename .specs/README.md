@@ -16,7 +16,8 @@ This directory is the canonical product and architecture spec for the current `g
 - Randomness: one seeded stream per actor, pinned with the console `seed` command (ADR 0005)
 - Headless harness: `npm run console` drives the same simulation from a terminal
 - Implemented but not player-facing yet: equipment stats and slots, transaction-based inventory plumbing
-- Not implemented yet: persistence, recruitment, combat, expeditions, dungeon exploration, save/load
+- Saving: the whole game in local storage, as one JSON text with a version (ADR 0013)
+- Not implemented yet: recruitment, combat, expeditions, dungeon exploration
 - Build status: `npm run build` passes as of 2026-12-27. The lazy 3D chunk is 943 kB minified and trips Vite's chunk-size warning
 
 ## Document map
@@ -58,7 +59,7 @@ This directory is the canonical product and architecture spec for the current `g
 - The Adventurers panel shows each adventurer's class, location, money, traits, current action, progress, skills, attributes, claimed quest and carried goods.
 - Buildings work from 06:00 to 18:00. Adventurers come home in the evening and sleep. The city is dark from 19:30 to 05:30, with light in the windows.
 - The game starts by itself when the loading screen goes away.
-- The simulation runs entirely in memory and resets on refresh.
+- The game saves itself in the browser and goes on after a reload. `Start over` in the sidebar begins a new one, after a confirmation.
 
 ## Items and inventory refactor (PR #1)
 

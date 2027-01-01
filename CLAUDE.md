@@ -89,6 +89,11 @@ inventory, and a market economy.
   The player sets those, and may freeze the economy with them (ADR 0011). The Hunter's
   Lodge sells its surplus the same way, with a baseline of 0 for meat. Only one
   worker of a building may sell at a time, or the second sale throws and stops the game.
+- **Saving** (`src/game/save/`): the whole game is one JSON text in local storage. State that you add
+  to the engine must go into `format.ts` and `world.ts`, and a new kind of action into `actions` of
+  its building or `actionNamed()` in `Adventurer.ts`. Raise `SAVE_VERSION` when an old save would
+  load and mean something else (ADR 0013). Nothing in the engine may import `world.ts` or
+  `storage.ts`. `src/autosave.ts` is the only code that touches `localStorage`.
 - **Pictures** of items, people and buildings are image files in `src/assets/pictures/`, drawn
   from `city/kit/items.ts`, `portraits.ts` and `landmarks.ts`. After a change to a shape, open
   `/guild/icons.html` on the dev server and save them again. An item without a picture shows a

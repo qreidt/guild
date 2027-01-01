@@ -1,4 +1,4 @@
-import {BaseBuilding, BuildingID} from "./common/Building.ts";
+import {BaseBuilding, BuildingID, type ActionMakers} from "./common/Building.ts";
 import {Action, TransportAction} from "./common/Action.ts";
 import {Worker} from "./common/Worker.ts";
 import {ItemID} from "../../../modules/items/id.ts";
@@ -21,6 +21,14 @@ export class LumberMill extends BaseBuilding {
         ];
 
         this.inventory = InventoryAccountService.init(BuildingID.LumberMill);
+    }
+
+    public get actions(): ActionMakers {
+        return {
+            [TakeDownTreeAction.name]: () => new TakeDownTreeAction(),
+            [MakeWoodAction.name]: () => new MakeWoodAction(),
+            [SellWoodAction.name]: () => new SellWoodAction(0),
+        };
     }
 
     protected chooseNextAction(): Action {

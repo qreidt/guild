@@ -4,6 +4,7 @@ import questService from "../../../modules/quests/quest.service.ts";
 import type { QuestID } from "../../../modules/quests/common.ts";
 // Type-only on purpose — see the note in `TravelAction.ts`.
 import type { Adventurer } from "../Adventurer.ts";
+import type { ActionDetails } from "../../save/format.ts";
 
 /** Handing goods over a counter and being paid for them. */
 const DELIVER_TICKS = 1;
@@ -33,6 +34,10 @@ export class DeliverAction extends Action {
         public readonly quest_id: QuestID,
     ) {
         super();
+    }
+
+    protected details(): ActionDetails {
+        return { quest: this.quest_id };
     }
 
     protected finished(): void {

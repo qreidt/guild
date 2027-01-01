@@ -4,6 +4,7 @@ import { travelCost, type Location } from "../../../modules/world/location.ts";
 // Type-only on purpose: `Adventurer` imports this module for its value, so a
 // value import here would close a runtime cycle. Erased at compile time.
 import type { Adventurer } from "../Adventurer.ts";
+import type { ActionDetails } from "../../save/format.ts";
 
 /**
  * Going somewhere. The only adventurer action whose cost is a distance.
@@ -27,6 +28,10 @@ export class TravelAction extends Action {
     ) {
         super();
         this.total_ticks = travelCost(adventurer.location, destination);
+    }
+
+    protected details(): ActionDetails {
+        return { location: this.destination };
     }
 
     protected started(): void {

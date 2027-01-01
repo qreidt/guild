@@ -1,4 +1,4 @@
-import {BaseBuilding, BuildingID} from "./common/Building.ts";
+import {BaseBuilding, BuildingID, type ActionMakers} from "./common/Building.ts";
 import {Worker} from "./common/Worker.ts";
 import {Action, TransportAction, WaitAction} from "./common/Action.ts";
 import {InventoryAccountService} from "../../../modules/inventory/inventory.service.ts";
@@ -82,6 +82,13 @@ export class HuntersLodge extends BaseBuilding {
                 value * quantity,
             );
         }
+    }
+
+    public get actions(): ActionMakers {
+        return {
+            [CutUpAnimalAction.name]: () => new CutUpAnimalAction(ItemID.Rabbit, new Map()),
+            [SellSurplusAction.name]: () => new SellSurplusAction(new Map()),
+        };
     }
 
     private get wallet(): Wallet {

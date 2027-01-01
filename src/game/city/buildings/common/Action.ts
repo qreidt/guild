@@ -7,6 +7,7 @@ import {ItemRegistry} from "../../../../modules/items/registry.ts";
 import marketService from "../../../../modules/market/market.service.ts";
 import {MarketInsufficientFundsError, type Wallet} from "../../../../modules/market/common.ts";
 import type {Lesson} from "../../../../modules/progression/lessons.ts";
+import type {ActionDetails, SavedAction} from "../../../save/format.ts";
 
 let global_id = 0;
 
@@ -112,6 +113,40 @@ export abstract class Action {
             this.commitTransaction();
             this.finished();
         }
+    }
+
+    /** How far it is, as plain data for a save. */
+    public save(): SavedAction {
+        return {
+            name: this.static.name,
+            status: this.status,
+            total_ticks: this.total_ticks,
+            ticks_remaining: this.ticks_remaining,
+            ticks_worked: this.ticks_worked,
+            input: this.input && [...this.input],
+            output: this.output && [...this.output],
+            transaction: this.transaction_id,
+            details: this.details(),
+        };
+    }
+
+    /**
+     * Go on where a save left off, in place of `start()`. What is in `details()` is not put
+     * back here: whoever makes the action from a save gives it that.
+     */
+    public restore(saved: SavedAction): void {
+        this.status = saved.status;
+        this.total_ticks = saved.total_ticks;
+        this.ticks_remaining = saved.ticks_remaining;
+        this.ticks_worked = saved.ticks_worked;
+        this.input = saved.input && new Map(saved.input);
+        this.output = saved.output && new Map(saved.output);
+        this.transaction_id = saved.transaction;
+    }
+
+    /** What a save needs to know about this kind of action, on top of its progress. */
+    protected details(): ActionDetails {
+        return {};
     }
 
     protected getBuilding(): BaseBuilding {

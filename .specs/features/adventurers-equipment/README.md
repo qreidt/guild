@@ -27,7 +27,6 @@ The repository does not currently contain:
 - missions beyond gather and hunt quests
 - combat
 - rank progression, which needs the rank tests
-- persistence of adventurer state
 
 ## Adventurer model
 

@@ -4,8 +4,6 @@ import {ItemRegistry} from "../items/registry.ts";
 import type {ItemID} from "../items/id.ts";
 import type {EquippableItem} from "../items/item.ts";
 
-let global_transaction_id = 0;
-
 /**
  * InventoryService
  *
@@ -194,6 +192,27 @@ export class InventoryRepository {
     /** Temporary account storing goods before said transaction is committed */
     public readonly transactions: Map<string, BaseTransaction> = new Map();
 
+    /** The number of the next transaction. A save keeps it, so no id comes up twice. */
+    public next_transaction = 0;
+
+    /** Empty every account, for a new game. */
+    public reset(): void {
+        this.restore([], [], 0);
+    }
+
+    /** Replace every account and every open transaction. */
+    public restore(
+        accounts: Iterable<[InventoryID, InventoryAccount]>,
+        transactions: Iterable<[TransactionID, BaseTransaction]>,
+        next_transaction: number,
+    ): void {
+        this.accounts.clear();
+        this.transactions.clear();
+        for (const [id, account] of accounts) this.accounts.set(id, account);
+        for (const [id, transaction] of transactions) this.transactions.set(id, transaction);
+        this.next_transaction = next_transaction;
+    }
+
     /**
      * Creates a transaction and assigns it a unique transaction ID.
      * The transaction is stored, and goods are taken from the specified origin.
@@ -202,8 +221,7 @@ export class InventoryRepository {
      * @return {TransactionID} - The unique identifier for the newly created transaction.
      */
     public createTransaction(transaction: BaseTransaction): TransactionID {
-        // const id = (global_id++).toString();
-        const id = `${global_transaction_id++}:${transaction.origin ?? '-'}:${transaction.destination}`;
+        const id = `${this.next_transaction++}:${transaction.origin ?? '-'}:${transaction.destination}`;
         this.transactions.set(id, transaction);
 
         if (transaction.origin) {

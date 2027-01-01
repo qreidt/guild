@@ -210,3 +210,10 @@ existed. To track a future cycle with the server, author that cycle under
   Day and night. Buildings close at 18:00, adventurers walk home and sleep, and the city is dark from
   19:30 to 05:30 with light in the windows. The player also gets 4x and 8x.
   **Status: implemented** on 2026-12-27, branch `t3/day-night-cycle`. All 8 tasks complete. The decisions, what night costs and the as-built deltas are in [plan.md](./day-and-night/plan.md).
+- No Linear issue yet, folder [save-and-load/](./save-and-load/).
+  Save and load the game. A reload used to reset everything. Now the game saves itself in local
+  storage every 10 seconds and when the page closes, and goes on from there. A save that cannot be
+  read starts a new game and is kept aside. The sidebar has a "Start over" button that asks first.
+  **Status: implemented** on 2027-01-01, branch `claude/project-thread-vlj2c8`. All 3 tasks
+  complete. The decisions and the as-built notes are in [plan.md](./save-and-load/plan.md), and the
+  rule for bad saves is ADR 0013.

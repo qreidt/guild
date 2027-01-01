@@ -15,6 +15,7 @@ import {levelFor} from "../../modules/progression/experience.ts";
 import type {Stat} from "../../modules/progression/stats.ts";
 import {rollTraits, type Trait} from "../../modules/progression/traits.ts";
 import {RandomStream} from "../../modules/random/random.ts";
+import type {SavedAction} from "../save/format.ts";
 import {Location, travelCost} from "../../modules/world/location.ts";
 import {TravelAction} from "./actions/TravelAction.ts";
 import {ForageAction} from "./actions/ForageAction.ts";
@@ -24,6 +25,11 @@ import {DeliverAction} from "./actions/DeliverAction.ts";
 import {SleepAction} from "./actions/SleepAction.ts";
 
 let global_id = 1;
+
+/** The next adventurer is number 1 again, for a new game. */
+export function resetAdventurerIds(): void {
+    global_id = 1;
+}
 
 export enum AdventurerRank {
     Iron,
@@ -76,10 +82,8 @@ type AdventurerEquipment = Map<AdventurerEquipmentSlot, EquippableItem>;
  * the roster is ticked as a sibling to the city, not from inside it.
  */
 export class Adventurer {
-    public id: number = global_id++;
-
     /** Stable id used as their inventory account, quest claimant and seed. */
-    public readonly gid: ClaimantID = `adventurer:${this.id}`;
+    public readonly gid: ClaimantID;
 
     public rank: AdventurerRank = AdventurerRank.Iron;
     public class: AdventurerClass = AdventurerClass.Scout;
@@ -104,7 +108,7 @@ export class Adventurer {
      * never perturb their foraging, and so a fixed seed replays their run
      * exactly — see ADR 0005.
      */
-    public readonly random: RandomStream = new RandomStream(this.gid);
+    public readonly random: RandomStream;
 
     public max_health: number = 30;
     public current_damage: number = 0;
@@ -121,7 +125,7 @@ export class Adventurer {
      * Two or three, for life. They have a stream of their own, so the roll leaves the luck
      * in `random` alone. Only the console and `?traits=` ever change them.
      */
-    public traits: readonly Trait[] = rollTraits(new RandomStream(`${this.gid}:spawn`));
+    public traits: readonly Trait[];
 
     public inventory: InventoryAccountService;
 
@@ -130,8 +134,15 @@ export class Adventurer {
     constructor(
         public name: string,
         adventurer_class: AdventurerClass = AdventurerClass.Scout,
+        /** Given only when someone comes back from a save. */
+        public readonly id: number = global_id,
     ) {
+        global_id = Math.max(global_id, id + 1);
+
+        this.gid = `adventurer:${id}`;
         this.class = adventurer_class;
+        this.random = new RandomStream(this.gid);
+        this.traits = rollTraits(new RandomStream(`${this.gid}:spawn`));
         this.inventory = new InventoryAccountService(this.gid);
     }
 
@@ -256,6 +267,38 @@ export class Adventurer {
                 this.claimed_quest_id = null;
                 return new WaitAction();
         }
+    }
+
+    /**
+     * An action of the kind a save names, with everything but its progress. Null when the save
+     * names an unknown kind, or leaves out what that kind needs. Every action of
+     * `chooseNextAction()` except waiting is in here.
+     */
+    public actionNamed({ name, total_ticks, details }: SavedAction): Action | null {
+        const { item, location, quest } = details;
+
+        if (name === SleepAction.name) return new SleepAction(total_ticks);
+        if (name === DeliverAction.name) return quest === undefined ? null : new DeliverAction(this, quest);
+
+        if (location === undefined) return null;
+        if (name === TravelAction.name) return new TravelAction(this, location);
+
+        if (item === undefined) return null;
+        if (name === TrackAction.name) return new TrackAction(this, item, location);
+
+        if (name === ForageAction.name) {
+            const forage = new ForageAction(this, item, location, details.until);
+            forage.found = details.found ?? 0;
+            return forage;
+        }
+
+        if (name === ShootAction.name) {
+            const shot = new ShootAction(this, item, location);
+            shot.hit = details.hit ?? false;
+            return shot;
+        }
+
+        return null;
     }
 
     private currentQuest(): Quest | null {

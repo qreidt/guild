@@ -28,6 +28,7 @@ The current codebase is the city-simulation slice of the full game, plus the fir
 - six buildings: Lumber Mill, Iron Mine, Blacksmith, Apothecary, Adventurers' Guild and Market
 - workers that execute time-based actions
 - in-memory inventories and inventory transactions
+- automatic saving in the browser, and a way to start over
 - a goods catalog with raw materials, iron equipment, and the Apothecary's herbs and potions
 - a Market that buys producer output, sells stock to buildings and exports at catalog prices. The player sets how much of each item it keeps
 - a quest board where a building posts a funded gather quest for goods it cannot make
@@ -38,7 +39,6 @@ The following core game systems are not yet integrated into the playable surface
 
 - adventurer recruitment, parties and ranks
 - combat and mission resolution
-- save/load
 - local economy balancing
 - city growth or population simulation
 - construction and upgrades

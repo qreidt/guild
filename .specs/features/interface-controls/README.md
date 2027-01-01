@@ -38,12 +38,23 @@ It is plain HTML in `index.html`, so it shows before the scripts and the fonts a
 - a pause button. It shows a pause icon while the game runs and a play icon while it is paused.
   Its tooltip and its name for a screen reader are "Pause" or "Resume"
 - `1x`, `4x`, `6x`, `8x` and `12x`, with the current speed in cream. For a screen reader they are a group,
-  "Game speed", and the current one is pressed. The speed is back at 1x after a reload
+  "Game speed", and the current one is pressed. A reload keeps the speed
 
 ## Sidebar
 
 `Buildings` lists every building of the city with a picture. `People` has one row,
 `Adventurers`. A row opens its panel and takes the color of that panel's roof.
+
+Below them, `Start over` begins a new game. It asks first, in a dialog where `Keep playing` has the
+focus. `Escape` closes the dialog and leaves an open panel open.
+
+## Saving
+
+The game saves itself every 10 seconds and when the page is hidden or closed. After a reload it goes
+on from there, and runs even if it was paused. No time passes while the page is closed.
+
+A message in the lower left of the city says when a saved game could not be read and a new one
+started, or when the browser does not store the game.
 
 ## Main area
 
@@ -116,6 +127,7 @@ water, the ring's pulse and the panel's entrance stop too.
 
 `/guild/?traits=Proud,Patient` gives the first adventurer, Wren, these traits. With a typo they keep
 their own traits, and the browser console says what was wrong.
+The traits are saved with the game, so they stay until you start over.
 
 ## Visual style
 
