@@ -48,7 +48,7 @@ The console harness is a **testing and debugging surface**, not a second game cl
 ## Non-goals
 
 - No Vue, no rendering, no DOM.
-- No persistence or save/load — state still resets on process exit.
+- No save/load. The browser saves the game, and the console starts a new one each time.
 - Not a replacement for a real test runner; it is a manual/interactive harness.
 - Does not fork the game logic; it imports the same singletons as `App.vue`.
 

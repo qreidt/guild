@@ -6,17 +6,17 @@
 - TypeScript in `type: module` mode
 - Vite for dev/build tooling
 - Tailwind CSS v4 through `@tailwindcss/vite`
-- No backend, no database, no persistent storage
+- No backend and no database. The game is saved in the browser's local storage
 
 ## Runtime model
 
 The application is a client-only SPA.
 
 - `index.html` holds the loading screen as plain HTML and CSS, so it shows before any script runs. `App.vue` fades it out and starts the game once the city is drawn or has failed
-- `src/main.ts` mounts `App.vue`. After that it gives the first adventurer the traits in `?traits=`, if the address has it
+- `src/main.ts` loads the save, mounts `App.vue` and starts the automatic saving. After that it gives the first adventurer the traits in `?traits=`, if the address has it
 - `App.vue` wraps singleton class instances in Vue reactivity
 - gameplay state lives in plain TypeScript classes rather than a store library
-- all state is ephemeral and resets on browser refresh
+- a reload continues from the last save, or starts a new game when there is none that can be read
 
 ## High-level module map
 
@@ -44,6 +44,14 @@ The application is a client-only SPA.
 - `game/city/buildings/**`: concrete building implementations, workers, and actions
 - `game/adventurer/Adventurer.ts`: the adventurer, with rank, class, experience, traits, equipment, wallet, inventory, and the loop from claiming a quest to delivering it. Adds up what each finished action teaches (ADR 0008). Maps an `ObjectiveStep` to an `Action`. The only objective kind it names is the one an Archer likes
 - `game/adventurer/actions/**`: `TravelAction` (table cost), `ForageAction` (per-tick roll, deferred settlement, finishes early at the quest quantity), `TrackAction` (per-tick roll, ends when the hunter is close), `ShootAction` (1 tick, hit or miss), `DeliverAction` (settles the quest), `SleepAction` (until 05:30, teaches nothing). All extend the building `Action` base, and each says in `teaches` what a tick of it is worth
+
+### Saving
+
+- `autosave.ts`: saves every 10 seconds and when the page is hidden or closed, and starts over. The only code that touches `localStorage`
+- `game/save/format.ts`: the version and the shape of a save, and `check.ts` the checks it is built from
+- `game/save/world.ts`: takes the state out of the engine, puts it back and resets the engine. Nothing in the engine imports it
+- `game/save/storage.ts`: reads and writes the save, and falls back to a new game (ADR 0013)
+- `components/StartOver.vue`, `components/SaveNotice.vue`: the button with its confirmation, and the message when a save cannot be read or written
 
 ### Items module
 
@@ -169,17 +177,18 @@ This keeps the prototype simple, but it tightly couples the UI to mutable single
 
 ## Non-functional characteristics
 
-- Persistence: none
+- Persistence: one JSON text in local storage, 19 kB after a month in the game and 138 kB after a year
 - Testing: no automated test runner; a headless console harness (`npm run console`, planned) provides a manual REPL against the same domain singletons used by the UI
 - Networking: none at runtime
-- Save compatibility: not applicable yet
+- Save compatibility: a save of another version starts a new game
 - Performance: trivial current state; all simulation is local and low-volume
 
 ## Known technical gaps
 
 ### Architectural limitations
 
-- No persistence layer exists, so the game cannot be saved or resumed.
+- Fulfilled quests are never dropped, so the board and the save grow with time.
+- Two tabs with the game share one save, and the last one to write wins.
 - No formal state management library is used, so cross-component growth will increase coupling pressure.
 - Several action classes rely on partially configured transaction metadata, so accounting behavior is not yet robust enough to serve as a stable economy foundation.
 - `validateLedger` in `InventoryRepository` uses `forEach` with an early `return false` inside the callback, which exits only the callback — validation always returns `true`. Economy integrity is not enforced until this is fixed.

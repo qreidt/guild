@@ -21,6 +21,7 @@
 
     <template #left-menu>
       <LeftMenu :buildings="city.buildings" :open="open_panel" @open="open_panel = $event" />
+      <StartOver class="mt-3" @confirm="startOver" />
     </template>
 
     <CityStage :view="city_view" :open="open_panel" :clock="c" @pick="pick" @settled="showPage" />
@@ -32,6 +33,7 @@
     >
       <OpenPanel ref="panel" :id="open_panel" @close="close" />
     </div>
+    <SaveNotice />
   </Layout>
 </template>
 
@@ -39,6 +41,8 @@
 import Layout from "./Layout.vue";
 import GameClock from "./components/GameClock.vue";
 import GoldAmount from "./components/GoldAmount.vue";
+import SaveNotice from "./components/SaveNotice.vue";
+import StartOver from "./components/StartOver.vue";
 import PauseButton from "./components/PauseButton.vue";
 import SpeedPicker from "./components/SpeedPicker.vue";
 import {nextTick, onMounted, onUnmounted, reactive, ref, useTemplateRef} from "vue";
@@ -46,6 +50,7 @@ import GameControllerSingleton, {GameController} from "./game/controllers/GameCo
 import LeftMenu from "./components/left-menu/LeftMenu.vue";
 import CityStage from "./components/environment/CityStage.vue";
 import {useCityView, useGuildGold} from "./components/environment/useEnvironmentView.ts";
+import {startOver} from "./autosave.ts";
 import OpenPanel from "./components/panels/OpenPanel.vue";
 import type {PanelID} from "./components/panels/panels.ts";
 

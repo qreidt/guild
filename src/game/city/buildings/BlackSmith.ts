@@ -1,4 +1,4 @@
-import {BaseBuilding, BuildingID} from "./common/Building.ts";
+import {BaseBuilding, BuildingID, type ActionMakers} from "./common/Building.ts";
 import {Worker} from "./common/Worker.ts";
 import {Action, TransportAction, WaitAction} from "./common/Action.ts";
 import {InventoryAccountService} from "../../../modules/inventory/inventory.service.ts";
@@ -54,7 +54,7 @@ export class BlackSmith extends BaseBuilding {
             && (marketService.getStock().get(ItemID.IronOre) ?? 0) >= ORE_BATCH
             && !busy.some((action) => action instanceof BuyFromMarketAction)
         ) {
-            return new BuyFromMarketAction(this, new Map([[ItemID.IronOre, ORE_BATCH]]), 14);
+            return this.buyOre();
         }
 
         const sale = busy.find((action) => action instanceof SellSurplusAction);
@@ -83,6 +83,19 @@ export class BlackSmith extends BaseBuilding {
         return new WaitAction();
     }
 
+    private buyOre(): BuyFromMarketAction {
+        return new BuyFromMarketAction(this, new Map([[ItemID.IronOre, ORE_BATCH]]), 14);
+    }
+
+    public get actions(): ActionMakers {
+        return {
+            ...Object.fromEntries(PRODUCTION_LIST.map(({action}) => [action.name, () => new action()])),
+            [MakeIngotAction.name]: () => new MakeIngotAction(),
+            [SellSurplusAction.name]: () => new SellSurplusAction(new Map()),
+            [BuyFromMarketAction.name]: () => this.buyOre(),
+        };
+    }
+
     /** What the smiths are doing right now. */
     private actionsUnderway(): Action[] {
         return this.workers
@@ -108,7 +121,7 @@ class MakeIngotAction extends Action {
         [ItemID.IronOre, 2],
     ]);
 
-    static output_destination = BuildingID.BlackSmith;
+    output_destination = BuildingID.BlackSmith;
     static output = new Map([
         [ItemID.IronIngot, 1],
     ]);

@@ -23,8 +23,6 @@ import {
     type Wallet,
 } from './common.ts';
 
-let global_id = 1;
-
 /**
  * The public quest board.
  *
@@ -37,6 +35,9 @@ let global_id = 1;
 class QuestService {
     private readonly quests: Quest[] = [];
 
+    /** The number of the next quest. A save keeps it, so no id comes up twice. */
+    public next_id = 1;
+
     private guild: AdventurersGuild | null = null;
 
     /**
@@ -45,6 +46,18 @@ class QuestService {
      */
     public init(guild: AdventurersGuild): void {
         this.guild = guild;
+    }
+
+    /** An empty board and no guild, for a new game. */
+    public reset(): void {
+        this.guild = null;
+        this.restore([], 1);
+    }
+
+    /** Replace the whole board. */
+    public restore(quests: readonly Quest[], next_id: number): void {
+        this.quests.splice(0, this.quests.length, ...quests);
+        this.next_id = next_id;
     }
 
     /**
@@ -83,7 +96,7 @@ class QuestService {
         wallet.add(-reward);
 
         const quest: Quest = {
-            id: `quest:${global_id++}`,
+            id: `quest:${this.next_id++}`,
             poster,
             claimant: null,
             objective,

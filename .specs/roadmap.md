@@ -20,6 +20,7 @@ The project is at prototype stage. The city produces goods, trades them through 
 - the Blacksmith sells what it makes above its baseline, so its smiths no longer stop after ten days (blacksmith-sells-surplus)
 - the Adventurers' Guild keeps a cut of every reward, its first income (guild-cut)
 - the Hunter's Lodge posts hunts and sells the meat, and Ash, an Archer, joined Wren (hunters-lodge)
+- the game saves itself and goes on after a reload (save-and-load)
 
 ### 1. Stabilize the prototype
 
@@ -48,10 +49,12 @@ The project is at prototype stage. The city produces goods, trades them through 
 - resolve outcomes such as loot, kills, and damage
 - connect expeditions back into the city economy
 
-### 5. Add persistence
+### 5. Persistence
 
-- save and load game state through local storage
-- preserve city, building, inventory, and adventurer progression
+Shipped. The whole game is saved in local storage by itself (save-and-load). Still open:
+
+- convert saves from one version to the next
+- drop old fulfilled quests, because the save grows with each of them
 
 ## Planned buildings from design notes
 
@@ -113,5 +116,4 @@ Expected boss examples:
 ## Roadmap risks
 
 - the current economy model is not stable enough yet to support larger content additions safely
-- the app needs a persistent save format before progression systems become meaningful
 - the world and combat specs are broader than the current UI and architecture, so expansion should stay incremental

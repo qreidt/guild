@@ -101,11 +101,9 @@ in `Market.reserves`, and `STARTING_RESERVES` in `exportable.ts` fills them.
 
 - **Only ore has a reserve at the start.** `STARTING_RESERVES` in `exportable.ts` has one entry. A building that wants to buy something else needs its own.
 - **The warning only shows in the Market panel.** Nothing tells a player who has another panel open.
-- **Reserves are lost on reload**, like everything else in the game.
 - **Export price multiplier is neutral.** `EXPORT_PRICE_MULTIPLIER` in `market.service.ts` defaults to `1.0`, meaning export exactly refunds what the market paid producers — it prevents bankruptcy but does not let the market fund structural growth. A real balance pass should tune this below 1.0 in combination with a producer sell price also below 1.0 of buyer cost to create a true spread. Held at 1.0 until there is data to tune against.
 - **Export sink is a memory leak.** The `market:export` destination account is write-only and never garbage-collected. Acceptable at prototype scale; a real caravan/trade entity (or a dedicated `takeGoods`-only path on the repository) would replace it.
 - Dynamic supply/demand pricing, buy/sell spread.
-- Persistence of trade history across reload.
 - Market UI polish (charts, filters, pagination).
 - Market workers, transport time for the Market itself.
 - Migrating per-building wallets to a unified city treasury.

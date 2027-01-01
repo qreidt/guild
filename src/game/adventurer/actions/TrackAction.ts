@@ -6,6 +6,7 @@ import { findPreyChance } from "../../../modules/world/hunting.ts";
 import type { Location } from "../../../modules/world/location.ts";
 // Type-only on purpose — see the note in `TravelAction.ts`.
 import type { Adventurer } from "../Adventurer.ts";
+import type { ActionDetails } from "../../save/format.ts";
 
 /** Three hours at most, as long as a forage shift. */
 const TRACK_SHIFT_TICKS = 6;
@@ -29,6 +30,10 @@ export class TrackAction extends Action {
         public readonly location: Location,
     ) {
         super();
+    }
+
+    protected details(): ActionDetails {
+        return { item: this.prey, location: this.location };
     }
 
     protected afterTick(): void {

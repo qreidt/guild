@@ -145,6 +145,16 @@ One of each product, made above the baselines. The next round starts when every 
 has its one.
 _Avoid_: Batch, cycle, set
 
+### Saving
+
+**Save**:
+The whole game at one moment, kept in the browser. There is one, and the game writes it by itself.
+_Avoid_: Slot, snapshot, backup
+
+**Start over**:
+To throw the save away and begin a new game. Only the player does that.
+_Avoid_: Reset, restart, new save
+
 ### People
 
 **Worker**:

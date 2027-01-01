@@ -34,6 +34,12 @@ class MarketService {
         this.market = market;
     }
 
+    /** No Market and no trades, for a new game. */
+    public reset(): void {
+        this.market = null;
+        this.recentTrades.length = 0;
+    }
+
     public getStock(): Map<ItemID, number> {
         return this.market!.inventory.getCountByGoodId();
     }

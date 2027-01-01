@@ -1,4 +1,4 @@
-import {BaseBuilding, BuildingID} from "./common/Building.ts";
+import {BaseBuilding, BuildingID, type ActionMakers} from "./common/Building.ts";
 import {Worker} from "./common/Worker.ts";
 import {Action, TransportAction, WaitAction} from "./common/Action.ts";
 import type {Worker as BuildingWorker} from "./common/Worker.ts";
@@ -191,6 +191,13 @@ export class Apothecary extends BaseBuilding {
                 );
             }
         }
+    }
+
+    public get actions(): ActionMakers {
+        return {
+            ...Object.fromEntries(PRODUCTION_LIST.map(({action}) => [action.name, () => new action()])),
+            [SellEverydayGoodsAction.name]: () => new SellEverydayGoodsAction(new Map()),
+        };
     }
 
     private get wallet(): Wallet {

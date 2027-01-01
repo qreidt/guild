@@ -7,6 +7,7 @@ import { forageFindChance } from "../../../modules/world/forage.ts";
 import type { Location } from "../../../modules/world/location.ts";
 // Type-only on purpose — see the note in `TravelAction.ts`.
 import type { Adventurer } from "../Adventurer.ts";
+import type { ActionDetails } from "../../save/format.ts";
 
 /** One shift of searching: three hours, then you take stock of what you have. */
 const FORAGE_SHIFT_TICKS = 6;
@@ -48,6 +49,10 @@ export class ForageAction extends Action {
     ) {
         super();
         this.output_destination = adventurer.gid;
+    }
+
+    protected details(): ActionDetails {
+        return { item: this.item, location: this.location, until: this.until, found: this.found };
     }
 
     protected afterTick(): void {

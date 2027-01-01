@@ -97,6 +97,14 @@ export class GameController {
         this.autoTick();
     }
 
+    /** Stop, and go back to the first tick with a city that is not built yet. */
+    public reset(): void {
+        this.pause();
+        this.tick = 0;
+        this.speed = 1;
+        this._city = null;
+    }
+
     private clearTimeout(): void {
         if (this.timeout_id) clearTimeout(this.timeout_id);
     }

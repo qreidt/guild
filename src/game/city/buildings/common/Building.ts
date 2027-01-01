@@ -19,6 +19,9 @@ export interface IBuilding {
     building_id: BuildingID;
 }
 
+/** How to make each kind of action, by its `static name`. */
+export type ActionMakers = Record<string, () => Action>;
+
 export abstract class BaseBuilding {
     public abstract level: number;
     public abstract money: number;
@@ -81,4 +84,15 @@ export abstract class BaseBuilding {
     }
 
     protected abstract chooseNextAction(): Action;
+
+    /**
+     * Every kind of action that `chooseNextAction()` can return, except waiting. A save names
+     * the kind, and this makes one to put the saved progress into. That also replaces the goods,
+     * so it does not matter which ones are given here.
+     *
+     * An action that is missing here makes every save with it unreadable.
+     */
+    public get actions(): ActionMakers {
+        return {};
+    }
 }

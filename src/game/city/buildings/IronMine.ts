@@ -1,4 +1,4 @@
-import {BaseBuilding, BuildingID} from "./common/Building.ts";
+import {BaseBuilding, BuildingID, type ActionMakers} from "./common/Building.ts";
 import {Action, TransportAction} from "./common/Action.ts";
 import {Worker} from "./common/Worker.ts";
 import {ItemID} from "../../../modules/items/id.ts";
@@ -17,6 +17,13 @@ export class IronMine extends BaseBuilding {
             new Worker(),
             //new Worker(),
         ];
+    }
+
+    public get actions(): ActionMakers {
+        return {
+            [MineOres.name]: () => new MineOres(),
+            [SellOres.name]: () => new SellOres(0),
+        };
     }
 
     protected chooseNextAction(): Action {

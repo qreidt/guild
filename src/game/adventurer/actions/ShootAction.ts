@@ -5,6 +5,7 @@ import { hitChance } from "../../../modules/world/hunting.ts";
 import type { Location } from "../../../modules/world/location.ts";
 // Type-only on purpose — see the note in `TravelAction.ts`.
 import type { Adventurer } from "../Adventurer.ts";
+import type { ActionDetails } from "../../save/format.ts";
 
 /**
  * One shot at the animal the hunter got close to.
@@ -28,6 +29,10 @@ export class ShootAction extends Action {
         public readonly location: Location,
     ) {
         super();
+    }
+
+    protected details(): ActionDetails {
+        return { item: this.prey, location: this.location, hit: this.hit };
     }
 
     protected finished(): void {
