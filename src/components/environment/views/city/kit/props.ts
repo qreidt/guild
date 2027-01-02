@@ -81,6 +81,49 @@ export function hide(k: BuildingKit, hex: string, s = 1): void {
     k.pop();
 }
 
+/** A hide tied into a wooden frame to dry. */
+export function hideFrame(k: BuildingKit, x: number, z: number, ry: number, s: number, hex: string = PALETTE.animals.pelts.deer[0]): void {
+    k.push(x, 0, z, 0, ry, 0, s).push(0, 0, 0, -0.16);
+    for (const side of [-1, 1]) k.cylinder(0.06, 0.05, 1.75, side * 0.62, 0, 0, PALETTE.timber, { sides: 7 });
+    for (const y of [0.24, 1.55]) k.cylinder(0.05, 0.05, 1.5, -0.75, y, 0, PALETTE.timber, { sides: 7, rz: -Math.PI / 2 });
+    k.push(0, 0.92, 0.03);
+    hide(k, hex, 1.02);
+    k.pop();
+    for (const side of [-1, 1]) {
+        for (const up of [-0.5, 0.5]) {
+            k.stick([side * 0.48, 0.92 + up * 0.75, 0.03], [side * 0.62, 0.92 + up * 1.1, 0], 0.014, 0.014, WOOD.rope, 4);
+        }
+    }
+    k.pop();
+    for (const side of [-1, 1]) k.stick([side * 0.5, 0, -0.75], [side * 0.6, 1.3, -0.2], 0.04, 0.04, PALETTE.timberDark, 6);
+    k.pop();
+}
+
+/** An arrow, `length` long, that stands on its point. */
+export function arrow(k: BuildingKit, length: number, vane: string = PALETTE.snow, s = 1): void {
+    k.push(0, 0, 0, 0, 0, 0, s);
+    k.cylinder(0.012, 0.055, 0.14, 0, 0, 0, PALETTE.steel, { sides: 6, ao: 0 });
+    k.cylinder(0.022, 0.022, length - 0.14, 0, 0.14, 0, WOOD.cut, { sides: 6, ao: 0.1 });
+    for (const turn of [0, Math.PI / 2]) k.box(0.17, 0.3, 0.02, 0, length - 0.36, 0, vane, { bevel: 0.006, taper: 0.7, ry: turn, ao: 0.1 });
+    k.pop();
+}
+
+/** A bow that stands upright with its string toward -x, `h` high. `bind` is the color of its grip. */
+export function bow(k: BuildingKit, h: number, wood: string, bind: string, r = 0.05): void {
+    const steps = 10;
+    const at = (i: number): Vec3 => {
+        const t = (i / steps) * 2 - 1;
+        // The tips curl forward a little.
+        return [h * (0.3 * (1 - t * t) + 0.05 * Math.max(0, Math.abs(t) - 0.75) * 4), ((t + 1) / 2) * h, 0];
+    };
+    for (let i = 0; i < steps; i++) {
+        const thick = (j: number): number => r * (1 - 0.55 * Math.abs((j / steps) * 2 - 1));
+        k.stick(at(i), at(i + 1), thick(i), thick(i + 1), wood, 7);
+    }
+    k.stick(at(0), at(steps), r * 0.2, r * 0.2, PALETTE.canvas, 4);
+    k.cylinder(r * 1.35, r * 1.35, h * 0.16, h * 0.3, h * 0.42, 0, bind, { sides: 8, ao: 0.1 });
+}
+
 /** Rope in a flat ring. */
 export function coil(k: BuildingKit, x: number, y: number, z: number): void {
     for (let i = 0; i < 3; i++) k.cylinder(0.32 - i * 0.03, 0.32 - i * 0.03, 0.09, x, y + i * 0.08, z, i % 2 ? PALETTE.wood.rope : PALETTE.items.sack[1], { sides: 11 });

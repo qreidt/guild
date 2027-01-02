@@ -91,8 +91,12 @@ inventory, and a market economy.
   (ADR 0009). `src/modules/production/rounds.ts` picks what to make and what to sell.
   `src/modules/market/exportable.ts` says what an export takes: everything above the reserves.
   The player sets those, and may freeze the economy with them (ADR 0011). The Hunter's
-  Lodge sells its surplus the same way, with a baseline of 0 for meat. Only one
+  Lodge sells everything its animals give. Only one
   worker of a building may sell at a time, or the second sale throws and stops the game.
+- **Workshops** (`common/Workshop.ts`): the Tannery and the Fletcher buy pelts, planks, feathers and
+  antlers on the Market. They have one worker each, and a second one would need the Blacksmith's
+  guards. A material that a building buys needs an entry in `STARTING_RESERVES`, or an export
+  takes it first. The design is in `.specs/.cycles/tannery-and-fletcher/plan.md`.
 - **Pictures** of items, people and buildings are image files in `src/assets/pictures/`, drawn
   from `city/kit/items.ts`, `portraits.ts` and `landmarks.ts`. After a change to a shape, open
   `/guild/icons.html` on the dev server and save them again. An item without a picture shows a

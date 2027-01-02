@@ -9,8 +9,8 @@ This directory is the canonical product and architecture spec for the current `g
 - Product type: browser-based fantasy city management prototype
 - Frontend stack: Vue 3 + TypeScript + Vite + Tailwind CSS v4. Three.js and TresJS load in one lazy chunk, for the 3D city only
 - Playable surface: a 3D city that is always on screen, a panel over it for each building and for the adventurers, a clock with pause and speed controls, and a field per item for what the Market keeps
-- Simulation scope: city state, seven buildings with workers and time-based actions, in-memory inventory accounts, a Market that buys, sells and exports at catalog prices, a quest board with rewards paid up front and a cut for the guild, and two adventurers who get better at their work
-- Buildings: Lumber Mill, Iron Mine, Blacksmith, Apothecary, Hunter's Lodge, Adventurers' Guild, Market
+- Simulation scope: city state, nine buildings with workers and time-based actions, in-memory inventory accounts, a Market that buys, sells and exports at catalog prices, a quest board with rewards paid up front and a cut for the guild, and two adventurers who get better at their work
+- Buildings: Lumber Mill, Iron Mine, Blacksmith, Apothecary, Hunter's Lodge, Tannery, Fletcher, Adventurers' Guild, Market
 - Quests: the board, posting and settlement rules ship (CQR-60), and adventurers claim, forage and deliver against it (CQR-61). There are two objective kinds, gather and hunt
 - Adventurers: Wren, a Scout, and Ash, an Archer, are there from the start, in one panel. Finished work teaches them skills and attributes. Their traits choose their quests, and an Archer likes to hunt. Recruitment, parties, combat, rank progression, equipping and wages are all later work
 - Randomness: one seeded stream per actor, pinned with the console `seed` command (ADR 0005)
@@ -51,10 +51,10 @@ This directory is the canonical product and architecture spec for the current `g
 - The app is one page: a top bar, and a sidebar beside the 3D city.
 - A loading screen covers the page until the city is drawn. If the city cannot load, the main area says so and the rest of the page keeps working.
 - The top bar shows the gold of the Adventurers' Guild, the date and time, a pause button and the speeds 1x, 4x, 6x, 8x and 12x. Clicking `City` closes the open panel.
-- The sidebar lists the seven buildings under "Buildings" and the adventurers under "People", each with a picture.
+- The sidebar lists the nine buildings under "Buildings" and the adventurers under "People", each with a picture.
 - The 3D city is an authored grid map with walls, roads, houses and one model per building. A click on a building or its sign opens its panel, and the camera flies there.
 - The panel of a production building shows its money, one progress row per worker and the inventory. The Adventurers' Guild shows its quest board instead.
-- The Market's panel shows the stock with unit prices, how much the Market keeps of each item, and one line that says why goods disappear. It is the only panel with a control: the player sets the kept amounts. The Market exports by itself when it has less than 200g, and never below those amounts. They start at 100 for iron ore, so the Blacksmith can buy some, and at 0 for the rest. The panel warns when the Market needs gold and has nothing above them.
+- The Market's panel shows the stock with unit prices, how much the Market keeps of each item, and one line that says why goods disappear. It is the only panel with a control: the player sets the kept amounts. The Market exports by itself when it has less than 200g, and never below those amounts. They start above 0 for what the Blacksmith, the Tannery and the Fletcher buy, such as 100 iron ore, and at 0 for the rest. The panel warns when the Market needs gold and has nothing above them.
 - The Adventurers panel shows each adventurer's class, location, money, traits, current action, progress, skills, attributes, claimed quest and carried goods.
 - Buildings work from 06:00 to 18:00. Adventurers come home in the evening and sleep. The city is dark from 19:30 to 05:30, with light in the windows.
 - The game starts by itself when the loading screen goes away.

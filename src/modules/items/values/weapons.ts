@@ -75,7 +75,7 @@ export class ReinforcedWoodBow extends Weapon {
     static id = ItemID.ReinforcedWoodBow;
     static name = 'Reinforced Wood Bow';
     static type = WeaponType.Bow;
-    static value = 10;
+    static value = 18;
     static range = 30;
     static base_damage_value = 10;
     static weight = 5;

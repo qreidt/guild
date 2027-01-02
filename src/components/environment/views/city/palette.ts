@@ -87,6 +87,8 @@ export const PALETTE = {
     roofHerb: "#8c6bb4",
     roofHerbDark: "#73549a",
     roofLodge: "#7a2f4a",
+    roofTannery: "#4a2f2a",
+    roofFletcher: "#2b6e5c",
     roofMill: "#c9803f",
     roofStore: "#dba545",
     roofStoreDark: "#b98633",
@@ -152,6 +154,10 @@ export const PALETTE = {
         tea: "#b3692f",
         linen: ["#fbf3e0", "#eadfc4", "#c4b490"],
         balm: "#7fb26a",
+        /** The light side, the dark side and the seams. */
+        leather: ["#b8763f", "#8a5230", "#f0d9a8"],
+        /** What the pelts soak in. */
+        tan: ["#8a4f2a", "#a8693a", "#6d3b22"],
         sack: ["#cfa972", "#b98f58"],
         coin: { rim: "#c98512", edge: "#eaa51c", face: "#f0ae22", shine: "#ffc93c" },
     },

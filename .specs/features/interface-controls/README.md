@@ -61,7 +61,7 @@ close button, over a plaster wall. The wall scrolls when the content does not fi
 
 | Panel | Content |
 |---|---|
-| Lumber Mill, Iron Mine, Blacksmith, Apothecary, Hunter's Lodge | A row per worker with portrait, action and progress, then the inventory. Items that ran out are in a short list below |
+| Lumber Mill, Iron Mine, Blacksmith, Apothecary, Hunter's Lodge, Tannery, Fletcher | A row per worker with portrait, action and progress, then the inventory. Items that ran out are in a short list below |
 | Adventurers' Guild | Claimed quests, then open ones, and how much of each reward the guild keeps. A button unfolds the fulfilled ones, newest first |
 | Market | Every item it has ever held, with its count, a "Keep" field and its price, then one line that says why goods disappear. A warning on top when the Market has less than 200 gold and nothing above the kept amounts |
 | Adventurers | A row per adventurer with portrait, name, rank, class, location, action and progress. A click on a row unfolds the rest: money, traits, skills, attributes, quest and what they carry. A skill or an attribute shows once it has earned something |

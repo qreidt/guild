@@ -181,6 +181,10 @@ const BUILDING_PLOTS: Partial<Record<BuildingID, BuildingPlot>> = {
     // At the wood's edge, outside the north gate. The hunters come out of the forest behind
     // it, and a short path joins it to the road to the mine.
     [BuildingID.HuntersLodge]: { anchor: [-18, 5], offset: [0, 0], scale: 1.0, tone: "#7a2f4a", yard: { x: 0, z: 0, w: 7, d: 6.8 } },
+    // By the east wall, as far from the homes as the town allows, because of the smell.
+    [BuildingID.Tannery]: { anchor: [-7, -5], offset: [0, 0], scale: 1.0, tone: "#4a2f2a", yard: { x: 0, z: 0, w: 6.4, d: 6.2 } },
+    // Just inside the north gate, across the road from the Apothecary.
+    [BuildingID.Fletcher]: { anchor: [-8, -2], offset: [0, 0], scale: 1.0, tone: "#2b6e5c", yard: { x: 0, z: 0, w: 5.8, d: 5.6 } },
     // In the north-east, inside the north gate. It stood beside the Market until the
     // harbor took that ground.
     [BuildingID.AdventurersGuild]: { anchor: [-6, -2], offset: [0, 0], scale: 1.0, tone: "#c2a15a", yard: { x: 0, z: 0, w: 6.2, d: 6.2 } },

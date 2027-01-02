@@ -25,7 +25,7 @@ The intended fantasy is:
 The current codebase is the city-simulation slice of the full game, plus the first adventurer. The implemented scope today is:
 
 - one city with fixed starting stats
-- six buildings: Lumber Mill, Iron Mine, Blacksmith, Apothecary, Adventurers' Guild and Market
+- nine buildings: Lumber Mill, Iron Mine, Blacksmith, Apothecary, Hunter's Lodge, Tannery, Fletcher, Adventurers' Guild and Market
 - workers that execute time-based actions
 - in-memory inventories and inventory transactions
 - a goods catalog with raw materials, iron equipment, and the Apothecary's herbs and potions

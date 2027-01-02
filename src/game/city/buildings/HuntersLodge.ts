@@ -12,8 +12,8 @@ import {gatherQuantityFor} from "../../../modules/quests/sizing.ts";
 import {huntLocationFor} from "../../../modules/world/hunting.ts";
 
 /**
- * Asks for animals, cuts them up and sells the meat. It keeps a few pelts, feathers and
- * antlers for the workshops that will need them, and sells what is above that.
+ * Asks for animals, cuts them up and sells everything they give. The Tannery and the
+ * Fletcher buy the pelts, feathers and antlers they need from the Market.
  *
  * Its workers never hunt. Adventurers bring the animals, through quests.
  */
@@ -51,7 +51,7 @@ export class HuntersLodge extends BaseBuilding {
     protected chooseNextAction(): Action {
         const shelf = this.inventory.getCountByGoodId();
 
-        const surplus = surplusOf(KEPT, shelf);
+        const surplus = surplusOf(SOLD, shelf);
         if (surplus.size > 0 && !this.workers.some(isSelling)) return new SellSurplusAction(surplus);
 
         for (const [animal, parts] of CUTS) {
@@ -100,15 +100,10 @@ const CUTS: ReadonlyMap<ItemID, GoodLedger> = new Map<ItemID, GoodLedger>([
     [ItemID.Deer, new Map([[ItemID.Meat, 8], [ItemID.DeerPelt, 1], [ItemID.Antler, 1]])],
 ]);
 
-/** How many of each the lodge keeps. A part that is not in here never gets sold. */
-const KEPT: readonly ProductLine[] = [
-    { product: ItemID.Meat, baseline: 0 },
-    { product: ItemID.RabbitPelt, baseline: 4 },
-    { product: ItemID.FoxPelt, baseline: 2 },
-    { product: ItemID.DeerPelt, baseline: 4 },
-    { product: ItemID.Feather, baseline: 10 },
-    { product: ItemID.Antler, baseline: 4 },
-];
+/** What the lodge sells. It keeps none of it. */
+const SOLD: readonly ProductLine[] = [
+    ItemID.Meat, ItemID.RabbitPelt, ItemID.FoxPelt, ItemID.DeerPelt, ItemID.Feather, ItemID.Antler,
+].map((product) => ({ product, baseline: 0 }));
 
 function isSelling({ active_action }: Worker): boolean {
     return active_action instanceof SellSurplusAction && !active_action.isDone();
@@ -129,7 +124,7 @@ class CutUpAnimalAction extends Action {
     }
 }
 
-/** One trip to the Market with everything the lodge does not keep. */
+/** One trip to the Market with everything on the shelf that is not an animal. */
 class SellSurplusAction extends TransportAction {
     static name = 'SellSurplus';
     static building_id = BuildingID.HuntersLodge;

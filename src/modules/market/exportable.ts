@@ -12,10 +12,18 @@ export const EXPORT_BELOW = 200;
 /**
  * The reserves the Market starts with. An item that is not here has a reserve of 0.
  *
- * An export would otherwise take the ore that the Blacksmith is about to buy.
+ * An export would otherwise take what the Blacksmith, the Tannery and the Fletcher are
+ * about to buy. Together these are worth 416g, and the Market starts with 1,000g. Trades
+ * and exports never change what its gold and goods are worth together, so with these
+ * reserves it always has something to export when its gold runs low.
  */
 export const STARTING_RESERVES: ReadonlyMap<ItemID, number> = new Map([
     [ItemID.IronOre, 100],
+    [ItemID.WoodPlank, 40],
+    [ItemID.RabbitPelt, 12],
+    [ItemID.DeerPelt, 4],
+    [ItemID.Feather, 24],
+    [ItemID.Antler, 4],
 ]);
 
 /** What an export may take: everything above the reserves. */

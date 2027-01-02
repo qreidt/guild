@@ -20,6 +20,7 @@ The project is at prototype stage. The city produces goods, trades them through 
 - the Blacksmith sells what it makes above its baseline, so its smiths no longer stop after ten days (blacksmith-sells-surplus)
 - the Adventurers' Guild keeps a cut of every reward, its first income (guild-cut)
 - the Hunter's Lodge posts hunts and sells the meat, and Ash, an Archer, joined Wren (hunters-lodge)
+- the Tannery and the Fletcher make armor, bows and arrows from what hunters bring (tannery-and-fletcher)
 
 ### 1. Stabilize the prototype
 
@@ -62,11 +63,10 @@ Built:
 - Black Smith
 - Apothecary
 - Hunter's Lodge
+- Tannery
+- Fletcher
 
-Not yet built:
-
-- Tannery, which can use the pelts the Hunter's Lodge keeps
-- Fletcher, which can use its feathers and antlers
+Every building in the notes is built. The Alchemist's Lab there became the Apothecary.
 
 ## Planned world content from design notes
 

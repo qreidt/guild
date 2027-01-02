@@ -3,7 +3,7 @@ import { PALETTE } from "../palette.ts";
 import { deer, fox, pheasant, rabbit } from "./animals.ts";
 import { BuildingKit } from "./building-kit.ts";
 import type { MeshData } from "./mesh-data.ts";
-import { antlers, hide, logs } from "./props.ts";
+import { antlers, arrow, bow, hide, logs } from "./props.ts";
 
 /**
  * The goods a building can hold, one small shape each, plus the coin and a sack that
@@ -230,44 +230,53 @@ function mail(k: BuildingKit): void {
     k.pop();
 }
 
-function pants(k: BuildingKit): void {
+/** The colors of a piece of armor. */
+interface Gear {
+    main: string;
+    dark: string;
+    trim: string;
+}
+const IRON_GEAR: Gear = { main: STEEL, dark: STEEL_DARK, trim: BRASS };
+const LEATHER_GEAR: Gear = { main: C.leather[0], dark: C.leather[1], trim: C.leather[2] };
+
+function pants(k: BuildingKit, { main, dark, trim }: Gear = IRON_GEAR): void {
     k.push(0, 0, 0, 0, FRONT - 0.3);
     for (const s of [-1, 1]) {
-        k.box(0.32, 0.8, 0.36, s * 0.22, 0, 0, STEEL_DARK, { bevel: 0.06, taper: 1.12 });
-        k.blob(0.17, s * 0.22, 0.4, 0.17, STEEL, { sz: 0.6, smooth: true, lumps: 0, ao: 0.15 });
-        k.box(0.36, 0.09, 0.4, s * 0.22, 0, 0, STEEL, { bevel: 0.03 });
+        k.box(0.32, 0.8, 0.36, s * 0.22, 0, 0, dark, { bevel: 0.06, taper: 1.12 });
+        k.blob(0.17, s * 0.22, 0.4, 0.17, main, { sz: 0.6, smooth: true, lumps: 0, ao: 0.15 });
+        k.box(0.36, 0.09, 0.4, s * 0.22, 0, 0, main, { bevel: 0.03 });
     }
-    k.box(0.84, 0.3, 0.44, 0, 0.72, 0, STEEL, { bevel: 0.07 });
+    k.box(0.84, 0.3, 0.44, 0, 0.72, 0, main, { bevel: 0.07 });
     k.box(0.88, 0.12, 0.48, 0, 0.92, 0, PALETTE.timberDark, { bevel: 0.03 });
-    k.box(0.2, 0.17, 0.08, 0, 0.895, 0.24, BRASS, { bevel: 0.03 });
+    k.box(0.2, 0.17, 0.08, 0, 0.895, 0.24, trim, { bevel: 0.03 });
     k.pop();
 }
 
-function boots(k: BuildingKit): void {
+function boots(k: BuildingKit, { main, dark, trim }: Gear = IRON_GEAR): void {
     k.push(0, 0, 0, 0, 0.35);
     for (const [x, z] of [[-0.24, -0.12], [0.24, 0.1]]) {
         k.push(x, 0, z);
         k.box(0.3, 0.09, 0.72, 0, 0, 0.14, PALETTE.timberDark, { bevel: 0.03 });
-        k.box(0.3, 0.26, 0.68, 0, 0.07, 0.14, STEEL, { bevel: 0.09 });
-        k.box(0.3, 0.6, 0.34, 0, 0.2, -0.04, STEEL_DARK, { bevel: 0.07, taper: 1.08 });
-        k.box(0.36, 0.13, 0.4, 0, 0.74, -0.04, BRASS, { bevel: 0.04 });
+        k.box(0.3, 0.26, 0.68, 0, 0.07, 0.14, main, { bevel: 0.09 });
+        k.box(0.3, 0.6, 0.34, 0, 0.2, -0.04, dark, { bevel: 0.07, taper: 1.08 });
+        k.box(0.36, 0.13, 0.4, 0, 0.74, -0.04, trim, { bevel: 0.04 });
         k.pop();
     }
     k.pop();
 }
 
-function gauntlet(k: BuildingKit): void {
+function gauntlet(k: BuildingKit, { main, dark, trim }: Gear = IRON_GEAR): void {
     k.push(0, 0, 0, 0, FRONT - 0.25);
-    k.cylinder(0.36, 0.23, 0.42, 0, 0, 0, STEEL, { sides: 12, cap: PALETTE.soot });
-    k.cylinder(0.385, 0.375, 0.08, 0, 0, 0, BRASS, { sides: 12 });
-    k.box(0.5, 0.38, 0.26, 0, 0.42, 0, STEEL_DARK, { bevel: 0.07, taper: 1.05 });
-    k.box(0.4, 0.2, 0.08, 0, 0.5, 0.13, STEEL, { bevel: 0.03 });
+    k.cylinder(0.36, 0.23, 0.42, 0, 0, 0, main, { sides: 12, cap: PALETTE.soot });
+    k.cylinder(0.385, 0.375, 0.08, 0, 0, 0, trim, { sides: 12 });
+    k.box(0.5, 0.38, 0.26, 0, 0.42, 0, dark, { bevel: 0.07, taper: 1.05 });
+    k.box(0.4, 0.2, 0.08, 0, 0.5, 0.13, main, { bevel: 0.03 });
     [0.28, 0.36, 0.33, 0.24].forEach((length, i) => {
         const x = (i - 1.5) * 0.13;
-        k.box(0.115, length * 0.6, 0.17, x, 0.78, 0, STEEL, { bevel: 0.03 });
-        k.box(0.1, length * 0.55, 0.14, x, 0.78 + length * 0.58, 0, STEEL_DARK, { bevel: 0.03 });
+        k.box(0.115, length * 0.6, 0.17, x, 0.78, 0, main, { bevel: 0.03 });
+        k.box(0.1, length * 0.55, 0.14, x, 0.78 + length * 0.58, 0, dark, { bevel: 0.03 });
     });
-    k.box(0.13, 0.34, 0.17, 0.27, 0.48, 0.02, STEEL, { bevel: 0.04, rz: -0.6 });
+    k.box(0.13, 0.34, 0.17, 0.27, 0.48, 0.02, main, { bevel: 0.04, rz: -0.6 });
     k.pop();
 }
 
@@ -354,6 +363,75 @@ function antler(k: BuildingKit): void {
     k.pop();
 }
 
+/** A rolled hide on a flat one, tied with a cord. */
+function leather(k: BuildingKit): void {
+    const [light, dark, seam] = C.leather;
+    k.push(0, 0, 0, 0, FRONT - 0.25);
+    k.box(1.15, 0.07, 0.8, 0, 0, 0.1, dark, { bevel: 0.02, skew: 0.04 });
+    k.box(1.05, 0.06, 0.72, 0.03, 0.065, 0.08, light, { bevel: 0.02, skew: 0.04 });
+    k.cylinder(0.23, 0.23, 1.1, -0.55, 0.34, -0.08, light, { sides: 14, rz: -QUARTER, cap: dark });
+    k.cylinder(0.1, 0.1, 1.13, -0.565, 0.34, -0.08, dark, { sides: 10, rz: -QUARTER, cap: light });
+    for (const x of [-0.3, 0.24]) k.cylinder(0.245, 0.245, 0.06, x, 0.34, -0.08, seam, { sides: 14, rz: -QUARTER });
+    k.pop();
+}
+
+function leatherCap(k: BuildingKit): void {
+    const { main, dark, trim } = LEATHER_GEAR;
+    k.push(0, 0, 0, 0, FRONT - 0.35);
+    k.cylinder(0.44, 0.44, 0.2, 0, 0.3, 0, main, { sides: 16 });
+    k.blob(0.445, 0, 0.5, 0, main, { sy: 0.9, smooth: true, lumps: 0, ao: 0.1 });
+    k.cylinder(0.47, 0.47, 0.1, 0, 0.28, 0, dark, { sides: 16 });
+    k.blob(0.09, 0, 0.91, 0, dark, { sy: 0.6, smooth: true, lumps: 0 });
+    k.box(0.42, 0.34, 0.1, 0, 0.3, 0.42, dark, { bevel: 0.04, taper: 0.8, rx: -0.15 });
+    for (const s of [-1, 1]) {
+        k.box(0.1, 0.42, 0.34, s * 0.42, -0.06, 0, main, { bevel: 0.04 });
+        k.blob(0.05, s * 0.48, 0.24, 0, trim, BRIGHT);
+    }
+    k.pop();
+}
+
+function leatherVest(k: BuildingKit): void {
+    const { main, dark, trim } = LEATHER_GEAR;
+    k.push(0, 0, 0, 0, FRONT - 0.3);
+    k.box(0.8, 0.98, 0.44, 0, 0, 0, main, { bevel: 0.1, taper: 0.95 });
+    k.box(0.84, 0.13, 0.48, 0, 0.3, 0, dark, { bevel: 0.03 });
+    k.box(0.17, 0.17, 0.07, 0, 0.28, 0.24, BRASS, { bevel: 0.03 });
+    for (const s of [-1, 1]) k.box(0.34, 0.16, 0.46, s * 0.42, 0.8, 0, dark, { bevel: 0.05, rz: s * -0.35 });
+    // Laces down the front.
+    for (let i = 0; i < 4; i++) {
+        for (const s of [-1, 1]) k.box(0.2, 0.035, 0.03, 0, 0.5 + i * 0.1, 0.225, trim, { bevel: 0.01, rz: s * 0.45, ao: 0 });
+    }
+    k.cylinder(0.18, 0.2, 0.06, 0, 0.95, 0, dark, { sides: 12, cap: PALETTE.soot });
+    k.pop();
+}
+
+function woodBow(k: BuildingKit): void {
+    k.push(-0.28, 0, 0, 0, FRONT).push(0, 0, 0, 0, 0, -0.35);
+    bow(k, 1.5, WOOD.board, C.leather[1], 0.07);
+    k.pop(2);
+}
+
+/** A darker bow with antler at the grip and at both tips. */
+function reinforcedBow(k: BuildingKit): void {
+    k.push(-0.28, 0, 0, 0, FRONT).push(0, 0, 0, 0, 0, -0.35);
+    bow(k, 1.5, WOOD.bark, PALETTE.bone, 0.08);
+    for (const y of [0.02, 1.48]) k.blob(0.075, 0.075, y, 0, PALETTE.bone, { ...BRIGHT, sy: 1.6, lumps: 0 });
+    for (const y of [0.44, 1.06]) k.cylinder(0.088, 0.088, 0.07, 0.4, y, 0, BRASS, { sides: 8 });
+    k.pop(2);
+}
+
+function arrows(k: BuildingKit): void {
+    k.push(0, 0, 0, 0, FRONT);
+    PALETTE.animals.feathers.forEach(([vane], i) => {
+        // They cross where the cord holds them.
+        k.push(0, 0.55, i * 0.05 - 0.05, 0, 0, (1 - i) * 0.42).push(0, -0.55, 0);
+        arrow(k, 0.95, vane, 1.25);
+        k.pop(2);
+    });
+    k.box(0.17, 0.12, 0.2, 0, 0.5, 0, WOOD.rope, { bevel: 0.03 });
+    k.pop();
+}
+
 function sack(k: BuildingKit): void {
     k.blob(0.5, 0, 0.42, 0, C.sack[0], { sy: 0.86, smooth: true, lumps: 0.07, ao: 0.45 });
     k.cylinder(0.24, 0.17, 0.16, 0, 0.76, 0, C.sack[1], { sides: 10 });
@@ -393,6 +471,14 @@ const DRAWINGS: Partial<Record<ItemID, Draw>> = {
     [ItemID.IronBoots]: boots,
     [ItemID.IronGauntlet]: gauntlet,
 
+    [ItemID.LeatherHelmet]: leatherCap,
+    [ItemID.LeatherChest]: leatherVest,
+    [ItemID.LeatherPants]: (k) => pants(k, LEATHER_GEAR),
+    [ItemID.LeatherBoots]: (k) => boots(k, LEATHER_GEAR),
+    [ItemID.LeatherGlove]: (k) => gauntlet(k, LEATHER_GEAR),
+    [ItemID.WoodBow]: woodBow,
+    [ItemID.ReinforcedWoodBow]: reinforcedBow,
+
     [ItemID.Bloodroot]: bunch(C.herbLeaf.bloodroot, C.bloom.bloodroot),
     [ItemID.Manabloom]: bunch(C.herbLeaf.manabloom, C.bloom.manabloom),
     [ItemID.Mint]: bunch(C.herbLeaf.mint),
@@ -417,6 +503,8 @@ const DRAWINGS: Partial<Record<ItemID, Draw>> = {
     [ItemID.DeerPelt]: pelt(PALETTE.animals.pelts.deer),
     [ItemID.Feather]: feathers,
     [ItemID.Antler]: antler,
+    [ItemID.Leather]: leather,
+    [ItemID.Arrow]: arrows,
 
     [ItemID.HealthPotion]: potion(C.potion.health),
     [ItemID.ManaPotion]: potion(C.potion.mana),

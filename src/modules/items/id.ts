@@ -87,6 +87,10 @@ export enum ItemID {
     Feather = 'Feather',
     Antler = 'Antler',
 
+    // What the workshops make of it
+    Leather = 'Leather',
+    Arrow = 'Arrow',
+
     // Everyday goods
     KelpSoap = 'KelpSoap',
     CoughSyrup = 'CoughSyrup',
