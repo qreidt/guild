@@ -161,6 +161,9 @@ Not part of these tasks. It gets its own plan, because combat needs health, weap
 
 ## As-built deltas
 
+- **D6, changed on 2027-01-02.** The Tannery and the Fletcher are built and buy on the Market, so the
+  lodge now sells its pelts, feathers and antlers too and keeps none.
+
 ![The lodge in the finished game](./visual-plan/stills/built.jpg)
 
 The finished game gives every number in the two tables above, for all three months.

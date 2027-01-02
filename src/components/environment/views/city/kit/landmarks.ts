@@ -5,6 +5,7 @@ import type { Vec3 } from "./kit.ts";
 import type { MeshData } from "./mesh-data.ts";
 import { HARBOR_HOUSES } from "./harbor.ts";
 import { huntersLodge, LODGE_SMOKE } from "./lodge.ts";
+import { fletcher, FLETCHER_SMOKE, tannery, TANNERY_SMOKE } from "./workshops.ts";
 import { barrel, crate, flag, logs, posts, steps } from "./props.ts";
 
 /**
@@ -325,6 +326,8 @@ export const LANDMARKS: Partial<Record<BuildingID, MeshData>> = {
     [BuildingID.BlackSmith]: build(130, blacksmith),
     [BuildingID.Apothecary]: build(131, apothecary),
     [BuildingID.HuntersLodge]: build(301, huntersLodge),
+    [BuildingID.Tannery]: build(302, tannery),
+    [BuildingID.Fletcher]: build(303, fletcher),
     [BuildingID.LumberMill]: build(132, lumberMill),
     [BuildingID.IronMine]: build(104, ironMine),
 };
@@ -334,6 +337,8 @@ export const CHIMNEYS: Partial<Record<BuildingID, readonly Vec3[]>> = {
     [BuildingID.BlackSmith]: [[1.35, 4.45, -0.9]],
     [BuildingID.Apothecary]: [[1.15, 4.05, -0.7]],
     [BuildingID.HuntersLodge]: [LODGE_SMOKE],
+    [BuildingID.Tannery]: [TANNERY_SMOKE],
+    [BuildingID.Fletcher]: [FLETCHER_SMOKE],
 };
 
 /** Decorative structures, keyed by the `model` of their plot in `town-layout.ts`. */

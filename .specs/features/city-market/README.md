@@ -14,7 +14,7 @@ Introduce a single city-wide **Market** building that acts as the canonical sink
 - **Money**: each building and the Market keep their own `money` counters (no unified treasury yet).
 - **Pricing**: static — `ItemRegistry[id].value` for both buy and sell sides. No spread, no dynamic pricing.
 - **Directions**: sell (producer → market), buy (building/adventurer → market), and export (market → world sink). An export sells everything above the reserves, at `ItemRegistry.value * EXPORT_PRICE_MULTIPLIER`. The Market does it by itself when it has less than 200g at the end of its tick. The player cannot start one.
-- **Reserves**: how much of each item an export leaves in the Market. They start at 100 for Iron Ore and at 0 for everything else. Without the ore the Market exports it before the Blacksmith can buy any. The player sets them in the "Keep" column of the Market panel, to any whole number from 0 up. A reserve only holds back exports, so buyers can still take from it.
+- **Reserves**: how much of each item an export leaves in the Market. They start at 100 for Iron Ore, 40 for Wood Plank, 24 for Feather, 12 for Rabbit Pelt and 4 each for Deer Pelt and Antler, and at 0 for everything else. Without them the Market exports these before the Blacksmith, the Tannery and the Fletcher can buy any. The player sets them in the "Keep" column of the Market panel, to any whole number from 0 up. A reserve only holds back exports, so buyers can still take from it.
 - **Warning**: the panel warns when the Market has less than 200g and nothing above its reserves. It never breaks a reserve to get gold, so high reserves can freeze the city ([ADR 0011](../../../docs/adr/0011-the-player-may-freeze-the-economy.md)).
 - **Equipment**: traded like any other good, by the count. The Blacksmith sells its surplus here ([ADR 0009](../../../docs/adr/0009-the-blacksmiths-surplus-is-sold-on-the-market.md)). The Apothecary's potions stay off the Market (ADR 0004).
 - **Delivery**: producer sell actions (`TransportAction`) delegate to `MarketService.sell`; worker travel ticks are preserved.
@@ -99,7 +99,7 @@ in `Market.reserves`, and `STARTING_RESERVES` in `exportable.ts` fills them.
 
 ## Known gaps / out of scope for this iteration
 
-- **Only ore has a reserve at the start.** `STARTING_RESERVES` in `exportable.ts` has one entry. A building that wants to buy something else needs its own.
+- **Only what a building buys has a reserve at the start**, in `STARTING_RESERVES` in `exportable.ts`. A building that wants to buy something else needs its own entry. A test keeps all of them together well below the 1,000g the Market starts with.
 - **The warning only shows in the Market panel.** Nothing tells a player who has another panel open.
 - **Reserves are lost on reload**, like everything else in the game.
 - **Export price multiplier is neutral.** `EXPORT_PRICE_MULTIPLIER` in `market.service.ts` defaults to `1.0`, meaning export exactly refunds what the market paid producers — it prevents bankruptcy but does not let the market fund structural growth. A real balance pass should tune this below 1.0 in combination with a producer sell price also below 1.0 of buyer cost to create a true spread. Held at 1.0 until there is data to tune against.

@@ -1,7 +1,7 @@
 import { PALETTE } from "../palette.ts";
 import type { BuildingKit } from "./building-kit.ts";
 import type { BlobOptions, Vec3 } from "./kit.ts";
-import { antlers, barrel, hide, logs } from "./props.ts";
+import { antlers, barrel, hideFrame, logs } from "./props.ts";
 
 /** The Hunter's Lodge: a long log house with antlers over the door, and a yard to work in. */
 
@@ -85,24 +85,6 @@ function trophy(k: BuildingKit, x: number, y: number, z: number, s: number): voi
     k.box(0.15, 0.25, 0.14, 0, -0.3, 0.09, BONE, { bevel: 0.05, ao: 0.1 });
     for (const side of [-1, 1]) k.blob(0.04, side * 0.075, -0.05, 0.21, PALETTE.soot, { ...SMOOTH, ao: 0 });
     antlers(k, 0, 0.06, 0.06);
-    k.pop();
-}
-
-/** A deer hide tied into a wooden frame to dry. */
-function hideFrame(k: BuildingKit, x: number, z: number, ry: number, s: number): void {
-    k.push(x, 0, z, 0, ry, 0, s).push(0, 0, 0, -0.16);
-    for (const side of [-1, 1]) k.cylinder(0.06, 0.05, 1.75, side * 0.62, 0, 0, PALETTE.timber, { sides: 7 });
-    for (const y of [0.24, 1.55]) k.cylinder(0.05, 0.05, 1.5, -0.75, y, 0, PALETTE.timber, { sides: 7, rz: -QUARTER });
-    k.push(0, 0.92, 0.03);
-    hide(k, ANIMALS.pelts.deer[0], 1.02);
-    k.pop();
-    for (const side of [-1, 1]) {
-        for (const up of [-0.5, 0.5]) {
-            k.stick([side * 0.48, 0.92 + up * 0.75, 0.03], [side * 0.62, 0.92 + up * 1.1, 0], 0.014, 0.014, WOOD.rope, 4);
-        }
-    }
-    k.pop();
-    for (const side of [-1, 1]) k.stick([side * 0.5, 0, -0.75], [side * 0.6, 1.3, -0.2], 0.04, 0.04, PALETTE.timberDark, 6);
     k.pop();
 }
 

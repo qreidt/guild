@@ -32,6 +32,8 @@ At application startup, the game controller creates one city with:
   - `BlackSmith`
   - `Apothecary`
   - `HuntersLodge`
+  - `Tannery`
+  - `Fletcher`
   - `AdventurersGuild`
   - `Market`
 

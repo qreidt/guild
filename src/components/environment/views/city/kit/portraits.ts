@@ -1,6 +1,7 @@
 import { PALETTE } from "../palette.ts";
 import { BuildingKit } from "./building-kit.ts";
 import type { MeshData } from "./mesh-data.ts";
+import { arrow } from "./props.ts";
 
 /**
  * Head and shoulders of the workers and adventurers, for the panels. Drawn into image
@@ -82,6 +83,26 @@ function quiver(k: BuildingKit): void {
     k.pop();
 }
 
+/** A leather cap, and an apron with its strap around the neck. */
+function tannerApron(k: BuildingKit): void {
+    const [light, dark] = PALETTE.items.leather;
+    k.blob(0.272, 0, 0.7, -0.02, dark, { sy: 0.72, smooth: true, lumps: 0.02, ao: 0.2 });
+    k.cylinder(0.28, 0.28, 0.06, 0, 0.68, -0.01, light, { sides: 14 });
+    k.box(0.3, 0.3, 0.05, 0, 0, 0.18, light, { bevel: 0.02, taper: 0.85 });
+    for (const s of [-1, 1]) k.box(0.05, 0.16, 0.05, s * 0.11, 0.27, 0.145, dark, { bevel: 0.01, rz: s * 0.25, rx: -0.3 });
+}
+
+/** A flat green cap with an arrow behind the ear. */
+function fletcherCap(k: BuildingKit): void {
+    k.push(0, 0.8, 0, -0.1, 0, 0.08);
+    k.cylinder(0.3, 0.33, 0.1, 0, 0, 0, PALETTE.roofFletcher, { sides: 14 });
+    k.cylinder(0.33, 0.2, 0.08, 0, 0.1, 0, PALETTE.roofFletcher, { sides: 14 });
+    k.pop();
+    k.push(0.285, 0.69, 0.3, -1.35);
+    arrow(k, 0.95, PALETTE.awnings[0], 0.62);
+    k.pop();
+}
+
 function portrait(shirt: string, skin: string, hair: string, hat?: Hat): MeshData {
     const k = new BuildingKit(9);
     k.box(0.5, 0.42, 0.36, 0, 0, 0, shirt, { bevel: 0.1, taper: 0.8 });
@@ -103,6 +124,8 @@ export const PORTRAITS: Readonly<Record<string, MeshData>> = {
     "Herbalist-2": portrait(PALETTE.roofHerb, SKIN[2], HAIR[1]),
     "Hunter-1": portrait(PALETTE.roofLodge, SKIN[0], HAIR[0], furHat),
     "Hunter-2": portrait(PALETTE.roofLodge, SKIN[3], RED_HAIR, hood),
+    "Tanner-1": portrait(PALETTE.plasterDark, SKIN[2], HAIR[0], tannerApron),
+    "Fletcher-1": portrait(PALETTE.leaves[3], SKIN[1], HAIR[1], fletcherCap),
     Wren: portrait(WREN_GREEN, SKIN[3], HAIR[0], featherCap),
     Ash: portrait(ASH_YELLOW, SKIN[0], ASH_HAIR, quiver),
     /** Anyone without a portrait of their own. */

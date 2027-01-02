@@ -196,10 +196,24 @@ the quests nor the adventurers — it is where they meet. It earns a cut of ever
 _Avoid_: Guild (ambiguous with the game itself), guild hall, lodge (that is the Hunter's Lodge)
 
 **Hunter's Lodge**:
-The building that posts hunts, cuts up the prey and sells the meat. Its workers are called
+The building that posts hunts, cuts up the prey and sells what it gives. Its workers are called
 hunters and never hunt. Adventurers do. "Lodge" alone means this building, never the
 Adventurers' Guild.
 _Avoid_: Butcher, hunting guild, camp
+
+**Workshop**:
+A building that buys materials on the Market, makes its products in rounds and sells the
+surplus. The Tannery and the Fletcher are workshops.
+_Avoid_: Factory, crafter, shop (nobody buys from it directly)
+
+**Tannery**:
+The workshop that tans pelts into leather and makes armor from it. Its worker is a tanner.
+_Avoid_: Leatherworker, furrier
+
+**Fletcher**:
+The workshop that makes arrows and bows. Its one worker is called a fletcher too. "The
+Fletcher" always means the building.
+_Avoid_: Bowyer, archery shop
 
 **Location**:
 A named place someone can be, and travel between. Says nothing about danger or

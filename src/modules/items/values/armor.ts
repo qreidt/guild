@@ -132,7 +132,7 @@ export class LeatherChest extends Armor {
     static name = 'Leather Chest';
     static type = ArmorType.Chest;
     static base_armor_value = 10;
-    static value = 10;
+    static value = 25;
     static weight = 5;
 }
 
@@ -142,7 +142,7 @@ export class LeatherPants extends Armor {
     static name = 'Leather Pants';
     static type = ArmorType.Pants;
     static base_armor_value = 10;
-    static value = 10;
+    static value = 20;
     static weight = 5;
 }
 

@@ -418,6 +418,25 @@ export class Antler extends Item {
 }
 
 // ---------------------------------------------------------------------------
+// What the workshops make of it. Leather goes into armor, and the Tannery sells none. An
+// arrow is counted and has no wear of its own, because an archer gets through so many.
+// ---------------------------------------------------------------------------
+
+export class Leather extends Item {
+    static id = ItemID.Leather;
+    static name = 'Leather';
+    static value = 5;
+    static weight = 1;
+}
+
+export class Arrow extends Item {
+    static id = ItemID.Arrow;
+    static name = 'Arrow';
+    static value = 2;
+    static weight = 1;
+}
+
+// ---------------------------------------------------------------------------
 // Everyday goods — the Apothecary's townsfolk line, taken to market the moment
 // they are made. `value` IS the sale price; the market prices every trade at
 // `ItemRegistry[item].value`, so there is no second field to set.
@@ -511,6 +530,7 @@ export default {
     Rabbit, Pheasant, Fox, Deer,
     // What prey gives
     Meat, RabbitPelt, FoxPelt, DeerPelt, Feather, Antler,
+    Leather, Arrow,
     // Everyday goods
     KelpSoap, CoughSyrup, WillowBarkTea, MossBandage, PineBalm,
     SleepingDraught, SulfurOintment,

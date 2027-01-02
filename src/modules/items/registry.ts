@@ -96,6 +96,10 @@ export const ItemRegistry: Record<ItemID, IItem> = {
     [ItemID.Feather]: Goods.Feather,
     [ItemID.Antler]: Goods.Antler,
 
+    // What the workshops make of it
+    [ItemID.Leather]: Goods.Leather,
+    [ItemID.Arrow]: Goods.Arrow,
+
     // Everyday goods
     [ItemID.KelpSoap]: Goods.KelpSoap,
     [ItemID.CoughSyrup]: Goods.CoughSyrup,

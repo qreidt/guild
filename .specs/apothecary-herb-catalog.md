@@ -11,7 +11,7 @@ ingredient catalog until the Apothecary cycle is opened.
   `roadmap.md` now reads "Apothecary". The original design notes in the repo-root
   `_.md` still say "Alchemist's Lab"; those are historical intake and stay as-is.
 - **Scope:** herbs → potions only. Meat/pelts deferred to the planned **Hunter's Lodge**
-  and **Tannery** (both already on the roadmap). The Hunter's Lodge was built on 2026-12-26.
+  and **Tannery** (both already on the roadmap). The Hunter's Lodge was built on 2026-12-26 and the Tannery on 2027-01-02.
 - **Ingredients:** foraged only for now. Monster-harvested reagents (slime residue,
   spore caps, bones) come in a later pass.
 - **Output:** potions **stockpile** in the building's inventory. No sales line, no

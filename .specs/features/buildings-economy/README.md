@@ -146,7 +146,7 @@ Current role:
 
 - post hunts, for adventurers to claim
 - cut up the animals they bring
-- sell the meat at once, and keep a few pelts, feathers and antlers for the Tannery and the Fletcher
+- sell everything they give, for the Tannery, the Fletcher and the export
 
 Current worker count:
 
@@ -161,17 +161,54 @@ It starts with 200g and an empty shelf.
 | Fox      | 1 for 24g | 1 fox pelt                    |       38g |
 | Deer     | 1 for 32g | 8 meat, 1 deer pelt, 1 antler |       52g |
 
-It keeps 4 rabbit pelts, 2 fox pelts, 4 deer pelts, 10 feathers and 4 antlers, and no meat.
+It keeps none of it.
 
 Current action selection logic. The first line that applies wins:
 
-1. Sell what is above those numbers, in 4 ticks, when the other hunter is not already selling.
+1. Sell everything that is not an animal, in 4 ticks, when the other hunter is not already selling.
 2. Cut up one animal, in 4 ticks.
 3. Wait.
 
 It posts a quest for an animal once it has none of it left and no quest out for it. So at most four of its quests are on the board.
 
-Its hunters wait 70% of the time. After three months it has 3,044g.
+Its hunters wait 70% of the time. After three months it has 1,716g.
+
+### Tannery and Fletcher
+
+Current role:
+
+- buy materials on the Market
+- make a round of products, and sell what is above the baselines
+
+Current worker count:
+
+- 1 each. Both share `common/Workshop.ts`, which is only safe with one worker
+
+Each starts with 200g. The Tannery also has 15 leather, and the Fletcher 28 planks, 16 feathers and 2 antlers.
+
+| Product             | Made in   | Takes                | Ticks | Price | Baseline |
+|---------------------|-----------|----------------------|------:|------:|---------:|
+| Leather Helmet      | Tannery   | 2 leather            |     8 |   10g |        1 |
+| Leather Chest       | Tannery   | 5 leather            |     8 |   25g |        1 |
+| Leather Pants       | Tannery   | 4 leather            |     8 |   20g |        1 |
+| Leather Boots       | Tannery   | 2 leather            |     8 |   10g |        1 |
+| Leather Glove       | Tannery   | 2 leather            |     8 |   10g |        1 |
+| 12 Arrows           | Fletcher  | 2 planks, 8 feathers |     6 |   24g |       24 |
+| Wood Bow            | Fletcher  | 6 planks             |     8 |   10g |        2 |
+| Reinforced Wood Bow | Fletcher  | 6 planks, 1 antler   |    12 |   18g |        2 |
+
+The Tannery makes 1 leather from a rabbit pelt in 2 ticks and 3 from a deer pelt in 4. It buys no fox pelts, because one costs more than any leather armor sells for.
+
+Current action selection logic. The first line that applies wins:
+
+1. Sell the surplus, in 4 ticks, when every product is above its baseline.
+2. Make the next product, by the Blacksmith's rule, when its materials are there.
+3. Tan a pelt, deer first. Only the Tannery does this.
+4. Buy materials, in 4 ticks: up to 4 deer and 8 rabbit pelts, or 2 antlers, 16 feathers and 28 planks.
+5. Sell an unfinished round, when there is no gold for materials that the Market has.
+6. Wait.
+
+They wait a bit more than half of the time. After three months the Tannery has 245g and the Fletcher 458g.
 
 ## Goods catalog in active economy
 
@@ -203,9 +240,11 @@ Everything weighs 1.
 | Feather    | Feather     |     2 |
 | Antler     | Antler      |     6 |
 
+Leather (5g) and Arrow (2g) are made from these. Both weigh 1 and are counted.
+
 ### Produced equipment (`modules/items/values/weapons.ts`, `armor.ts`)
 
-The current available equipment set. Damage and armor are placeholders pending differentiation. Iron Mail, Shield, Pants and Plate are priced by the iron they take, and the Wood Staff costs 30g. Everything else costs 10g:
+The current available equipment set. Damage and armor are placeholders pending differentiation. Iron Mail, Shield, Pants and Plate are priced by the iron they take. The Leather Chest (25g), the Leather Pants (20g) and the Reinforced Wood Bow (18g) are priced by their materials too, and the Wood Staff costs 30g. Everything else costs 10g:
 
 **Weapons:** Iron Sword, Iron Dagger, Iron Spear, Wood Bow, Reinforced Wood Bow, Wood Staff
 
@@ -232,6 +271,6 @@ The active economy uses an in-memory account system.
 - The lumber mill's `TakeDownTreeAction` is coded with an input of one `WoodPlank` and no output, which does not match the documented design intent and would block the lumber loop from bootstrapping correctly.
 - Some actions do not fully configure `input_origin` and `output_destination`, so transaction behavior is not yet a reliable source of truth for all recipes.
 - The Blacksmith's gold only grows, by about 440g a month. Nothing in the city takes it yet.
-- The Hunter's Lodge's gold only grows, by about 950g a month. The user wants that for now, because the plenty helps with testing.
+- The Hunter's Lodge's gold only grows, by about 570g a month. The user wants that for now, because the plenty helps with testing.
 - The Adventurers' Guild's gold only grows too, by about 330g a month from its cut of the rewards. It has nothing to spend it on yet.
 - Transactions of single equipment pieces, the `instances`, are explicitly marked as not implemented.
